@@ -6,7 +6,10 @@
     <title>8. Osztály - Egyenlet levezetés ellenőrző</title>
     <!-- MathLive a szép matematikai bevitelhez -->
     <script defer src="https://unpkg.com"></script>
-    <!-- Pyodide a böngészőben futó Python + SymPy-hoz -->
+    <!-- Nerdamer szimbolikus algebrai motor (gyors, tiszta JS) -->
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
     <script src="https://jsdelivr.net"></script>
     <style>
         body {
@@ -59,7 +62,6 @@
             transition: background 0.2s;
         }
         button:hover { background-color: #27ae60; }
-        button:disabled { background-color: #95a5a6; cursor: not-allowed; }
         .feedback {
             margin-top: 15px;
             padding: 12px;
@@ -78,139 +80,109 @@
             font-size: 1.2em;
             border-radius: 4px;
         }
-        #loader { color: #e67e22; font-weight: bold; margin-bottom: 15px; }
     </style>
 </head>
 <body>
 
 <div class="card">
     <h2>Egyenlet megoldása lépésről lépésre</h2>
-    <div id="loader">⏳ Matematikai ellenőrző motor betöltése (első alkalommal pár másodperc)...</div>
     
     <p>Oldd meg a következő egyenletet a racionális számok halmazán! Írd be a következő lépést a mezőbe:</p>
     <div class="problem-box" id="initial-problem">5(2 - x) = 12x</div>
 
-    <!-- Korábbi helyes lépések listája -->
     <div id="steps-history"></div>
 
-    <!-- Aktuális beviteli mező -->
     <div class="step-row">
         <math-field id="math-input" placeholder="Írd ide a következő sort..."></math-field>
-        <button id="check-btn" onclick="checkStep()" disabled>Lépés ellenőrzése</button>
+        <button id="check-btn" onclick="checkStep()">Lépés ellenőrzése</button>
     </div>
 
     <div id="feedback-box" class="feedback"></div>
 </div>
 
 <script>
-    let pyodide;
-    // Az eredeti egyenlet Python számára érthető formában
-    let currentValidEq = "5*(2 - x) = 12*x"; 
+    // Az eredeti egyenlet megoldása (10/17)
+    const targetSolution = "10/17";
 
-    // 1. Pyodide és SymPy inicializálása
-    async function initMathEngine() {
-        try {
-            pyodide = await loadPyodide();
-            await pyodide.loadPackage("sympy");
-            
-            // Python ellenőrző függvény definiálása
-            await pyodide.runPythonAsync(`
-                import sympy as sp
-                from sympy.parsing.latex import parse_latex
-                
-                x = sp.Symbol('x')
-
-                def verify_step(prev_eq_str, user_latex):
-                    try:
-                        # Előző helyes egyenlet feldolgozása
-                        lhs_prev, rhs_prev = prev_eq_str.split('=')
-                        prev_expr = sp.sympify(lhs_prev) - sp.sympify(rhs_prev)
-                        prev_sol = sp.solve(prev_expr, x)
-
-                        # Felhasználó LaTeX bevitelének tisztítása és feldolgozása
-                        if '=' not in user_latex:
-                            return "HINT: Egy egyenletnek mindig van bal és jobb oldala (hiányzik az '=' jel)!"
-                        
-                        parts = user_latex.split('=')
-                        if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
-                            return "HINT: Kérlek, mindkét oldalra írj kifejezést!"
-
-                        # LaTeX átalakítása SymPy kifejezéssé
-                        user_lhs = parse_latex(parts[0])
-                        user_rhs = parse_latex(parts[1])
-                        user_expr = sp.simplify(user_lhs - user_rhs)
-                        user_sol = sp.solve(user_expr, x)
-
-                        # Ekvivalencia ellenőrzése (ugyanaz-e a megoldáshalmaz)
-                        if prev_sol == user_sol:
-                            # Ellenőrizzük, hogy eljutott-e a végeredményig (pl. x = 10/17)
-                            if (user_lhs == x and user_rhs.is_number) or (user_rhs == x and user_lhs.is_number):
-                                return "SOLVED:" + str(user_lhs) + " = " + str(user_rhs)
-                            return "OK:" + str(user_lhs) + " = " + str(user_rhs)
-                        else:
-                            # Rávezetés tipikus hibákra
-                            if "10 - x" in str(user_lhs) or "10-x" in user_latex.replace(" ", ""):
-                                return "HINT: Figyelj a zárójelfelbontásra! Az 5-tel a zárójel MINDKÉT tagját meg kell szorozni (5 · (-x) = -5x)."
-                            if "10 + 5*x" in str(user_lhs):
-                                return "HINT: Vigyázz az előjelre! Pozitív szám szorozva negatívval negatív lesz: 5 · (-x) = -5x."
-                            if "7*x" in str(user_rhs) or "7x" in user_latex.replace(" ", ""):
-                                return "HINT: Ha a -5x-et átviszed a másik oldalra (mindkét oldalhoz hozzáadsz 5x-et), akkor 12x + 5x lesz belőle, nem kivonás!"
-                            
-                            return "ERR: Ez a sor sajnos nem egyenértékű az előzővel. Ellenőrizd a számolást és az előjeleket!"
-                    except Exception as e:
-                        return "PARSE_ERR: Nem tudtam értelmezni a képletet. Használj szabványos jelöléseket (pl. 10 - 5x = 12x)!"
-            `);
-
-            document.getElementById('loader').style.display = 'none';
-            document.getElementById('check-btn').disabled = false;
-        } catch (err) {
-            document.getElementById('loader').innerText = "❌ Hiba történt a motor betöltésekor: " + err;
-        }
+    // LaTeX átalakítása Nerdamer számára érthető formátumra
+    function cleanLatexToMath(latex) {
+        let str = latex
+            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '(($1)/($2))') // Törtek átalakítása
+            .replace(/\\cdot/g, '*')
+            .replace(/\\left\(/g, '(')
+            .replace(/\\right\)/g, ')')
+            .replace(/\\,/g, '')
+            .replace(/\s+/g, '');
+        return str;
     }
 
-    initMathEngine();
-
-    // 2. Lépés ellenőrzése gombnyomásra
-    async function checkStep() {
+    function checkStep() {
         const mf = document.getElementById('math-input');
         const feedbackBox = document.getElementById('feedback-box');
         const userLatex = mf.value;
 
         if (!userLatex.trim()) return;
+        feedbackBox.className = "feedback";
 
-        // Python függvény meghívása
-        pyodide.globals.set("prev_eq", currentValidEq);
-        pyodide.globals.set("u_latex", userLatex);
-        let result = await pyodide.runPythonAsync(`verify_step(prev_eq, u_latex)`);
-
-        feedbackBox.className = "feedback"; // Reset osztályok
-
-        if (result.startsWith("OK:")) {
-            // Helyes köztes lépés
-            currentValidEq = result.substring(3);
-            addHistoryStep(userLatex);
-            mf.value = "";
-            feedbackBox.classList.add("success");
-            feedbackBox.innerText = "✅ Helyes lépés! Írd be a következő sort.";
-        } 
-        else if (result.startsWith("SOLVED:")) {
-            // Kész a feladat!
-            addHistoryStep(userLatex);
-            mf.disabled = true;
-            document.getElementById('check-btn').disabled = true;
-            feedbackBox.classList.add("success");
-            feedbackBox.innerText = "🎉 Gratulálok! Sikeresen és helyesen levezetted az egyenletet!";
-        } 
-        else if (result.startsWith("HINT:")) {
-            // Rávezető segítség
-            feedbackBox.classList.add("info");
-            feedbackBox.innerText = "💡 Segítség: " + result.substring(5);
-        } 
-        else {
-            // Általános hiba
-            feedbackBox.classList.add("error");
-            feedbackBox.innerText = "❌ " + result.replace("ERR:", "").replace("PARSE_ERR:", "");
+        // 1. Alapvető formai ellenőrzés
+        if (!userLatex.includes('=')) {
+            showFeedback("info", "💡 Segítség: Egy egyenletnek mindig van bal és jobb oldala (hiányzik az '=' jel)!");
+            return;
         }
+
+        const cleanStr = cleanLatexToMath(userLatex);
+        const parts = cleanStr.split('=');
+
+        if (parts.length !== 2 || !parts || !parts) {
+            showFeedback("info", "💡 Segítség: Kérlek, az egyenlőségjel mindkét oldalára írj kifejezést!");
+            return;
+        }
+
+        try {
+            // 2. Egyenlet megoldása Nerdamerrel
+            const userSol = nerdamer.solve(cleanStr, 'x').toString();
+            // A Nerdamer '[10/17]' formátumban adja vissza a gyököt
+            const extractedSol = userSol.replace(/[\[\]]/g, '');
+
+            // Összehasonlítjuk a gyököket (szimbolikusan kivonjuk őket, ha 0, akkor egyezik)
+            const diff = nerdamer(`(${extractedSol}) - (${targetSolution})`).evaluate().toString();
+
+            if (diff === '0') {
+                // Helyes a lépés! Nézzük meg, kész van-e (pl. x = 10/17 vagy 10/17 = x)
+                const isSolved = (parts === 'x' && !parts.includes('x')) || 
+                                 (parts === 'x' && !parts.includes('x'));
+
+                addHistoryStep(userLatex);
+
+                if (isSolved) {
+                    mf.disabled = true;
+                    document.getElementById('check-btn').disabled = true;
+                    showFeedback("success", "🎉 Gratulálok! Sikeresen és helyesen levezetted az egyenletet!");
+                } else {
+                    mf.value = "";
+                    showFeedback("success", "✅ Helyes lépés! Írd be a következő sort.");
+                }
+            } else {
+                // 3. Rávezető segítség tipikus 8. osztályos hibákra
+                if (cleanStr.includes("10-x")) {
+                    showFeedback("info", "💡 Segítség: Figyelj a zárójelfelbontásra! Az 5-tel a zárójel MINDKÉT tagját meg kell szorozni (5 · (-x) = -5x).");
+                } else if (cleanStr.includes("10+5x") || cleanStr.includes("10+5*x")) {
+                    showFeedback("info", "💡 Segítség: Vigyázz az előjelre! Pozitív szám szorozva negatívval negatív lesz: 5 · (-x) = -5x.");
+                } else if (cleanStr.includes("7x") || cleanStr.includes("7*x")) {
+                    showFeedback("info", "💡 Segítség: Ha a -5x-et átviszed a másik oldalra (mindkét oldalhoz hozzáadsz 5x-et), akkor 12x + 5x lesz belőle, nem kivonás!");
+                } else {
+                    showFeedback("error", "❌ Ez a sor sajnos nem egyenértékű az előzővel. Ellenőrizd a számolást és az előjeleket!");
+                }
+            }
+        } catch (err) {
+            showFeedback("error", "❌ Nem tudtam értelmezni a képletet. Használj szabványos jelöléseket (pl. 10 - 5x = 12x)!");
+        }
+    }
+
+    function showFeedback(type, message) {
+        const feedbackBox = document.getElementById('feedback-box');
+        feedbackBox.className = "feedback " + type;
+        feedbackBox.innerText = message;
     }
 
     function addHistoryStep(latexStr) {
@@ -224,6 +196,3 @@
 
 </body>
 </html>
-
-
-

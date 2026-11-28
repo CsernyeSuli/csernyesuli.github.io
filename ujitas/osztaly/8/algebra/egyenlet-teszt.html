@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>8. Osztály - Egyenlet levezetés ellenőrző</title>
-    <!-- MathLive a szép matematikai bevitelhez -->
-    <script defer src="https://unpkg.com"></script>
-    <!-- Nerdamer szimbolikus algebrai motor (gyors, tiszta JS) -->
+    <!-- Nerdamer szimbolikus algebrai motor -->
     <script src="https://jsdelivr.net"></script>
     <script src="https://jsdelivr.net"></script>
     <script src="https://jsdelivr.net"></script>
@@ -31,9 +29,10 @@
             background: #eef5fd;
             border-left: 5px solid #3498db;
             padding: 15px;
-            font-size: 1.3em;
+            font-size: 1.4em;
             font-weight: bold;
             margin-bottom: 20px;
+            letter-spacing: 1px;
         }
         .step-row {
             display: flex;
@@ -41,15 +40,20 @@
             gap: 10px;
             margin-bottom: 12px;
         }
-        math-field {
+        input[type="text"] {
             flex-grow: 1;
             font-size: 1.3em;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border: 2px solid #ccc;
             border-radius: 8px;
             background: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
         }
-        math-field:focus-within { border-color: #3498db; outline: none; }
+        input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
         button {
             background-color: #2ecc71;
             color: white;
@@ -62,6 +66,7 @@
             transition: background 0.2s;
         }
         button:hover { background-color: #27ae60; }
+        button:disabled { background-color: #95a5a6; cursor: not-allowed; }
         .feedback {
             margin-top: 15px;
             padding: 12px;
@@ -73,11 +78,13 @@
         .feedback.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }
         .feedback.info { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; display: block; }
         .history-step {
-            padding: 8px 12px;
+            padding: 10px 14px;
             background: #f8f9fa;
             border-left: 4px solid #2ecc71;
             margin-bottom: 8px;
-            font-size: 1.2em;
+            font-size: 1.3em;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
             border-radius: 4px;
         }
     </style>
@@ -87,13 +94,13 @@
 <div class="card">
     <h2>Egyenlet megoldása lépésről lépésre</h2>
     
-    <p>Oldd meg a következő egyenletet a racionális számok halmazán! Írd be a következő lépést a mezőbe:</p>
+    <p>Oldd meg a következő egyenletet a racionális számok halmazán! Írd be a következő lépést a mezőbe (törtet a <b>/</b> jellel írhatsz, pl. <code>10/17</code>):</p>
     <div class="problem-box" id="initial-problem">5(2 - x) = 12x</div>
 
     <div id="steps-history"></div>
 
     <div class="step-row">
-        <math-field id="math-input" placeholder="Írd ide a következő sort..."></math-field>
+        <input type="text" id="math-input" placeholder="Pl.: 10 - 5x = 12x" autocomplete="off">
         <button id="check-btn" onclick="checkStep()">Lépés ellenőrzése</button>
     </div>
 
@@ -101,69 +108,57 @@
 </div>
 
 <script>
-    // Az eredeti egyenlet megoldása (10/17)
     const targetSolution = "10/17";
+    const inputEl = document.getElementById('math-input');
 
-    // LaTeX átalakítása Nerdamer számára érthető formátumra
-    function cleanLatexToMath(latex) {
-        let str = latex
-            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '(($1)/($2))') // Törtek átalakítása
-            .replace(/\\cdot/g, '*')
-            .replace(/\\left\(/g, '(')
-            .replace(/\\right\)/g, ')')
-            .replace(/\\,/g, '')
-            .replace(/\s+/g, '');
-        return str;
-    }
+    // Enter billentyűre is ellenőrizzen
+    inputEl.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkStep();
+        }
+    });
 
     function checkStep() {
-        const mf = document.getElementById('math-input');
-        const feedbackBox = document.getElementById('feedback-box');
-        const userLatex = mf.value;
+        const userText = inputEl.value.trim();
+        if (!userText) return;
 
-        if (!userLatex.trim()) return;
-        feedbackBox.className = "feedback";
+        // Szóközök eltávolítása és vessző cseréje pontra (tizedesjegyekhez)
+        const cleanStr = userText.replace(/\s+/g, '').replace(/,/g, '.');
 
-        // 1. Alapvető formai ellenőrzés
-        if (!userLatex.includes('=')) {
+        if (!cleanStr.includes('=')) {
             showFeedback("info", "💡 Segítség: Egy egyenletnek mindig van bal és jobb oldala (hiányzik az '=' jel)!");
             return;
         }
 
-        const cleanStr = cleanLatexToMath(userLatex);
         const parts = cleanStr.split('=');
 
-        if (parts.length !== 2 || !parts || !parts) {
+        if (parts.length !== 2 || !parts[0] || !parts[1]) {
             showFeedback("info", "💡 Segítség: Kérlek, az egyenlőségjel mindkét oldalára írj kifejezést!");
             return;
         }
 
         try {
-            // 2. Egyenlet megoldása Nerdamerrel
             const userSol = nerdamer.solve(cleanStr, 'x').toString();
-            // A Nerdamer '[10/17]' formátumban adja vissza a gyököt
             const extractedSol = userSol.replace(/[\[\]]/g, '');
-
-            // Összehasonlítjuk a gyököket (szimbolikusan kivonjuk őket, ha 0, akkor egyezik)
             const diff = nerdamer(`(${extractedSol}) - (${targetSolution})`).evaluate().toString();
 
             if (diff === '0') {
-                // Helyes a lépés! Nézzük meg, kész van-e (pl. x = 10/17 vagy 10/17 = x)
-                const isSolved = (parts === 'x' && !parts.includes('x')) || 
-                                 (parts === 'x' && !parts.includes('x'));
+                const isSolved = (parts[0] === 'x' && !parts[1].includes('x')) || 
+                                 (parts[1] === 'x' && !parts[0].includes('x'));
 
-                addHistoryStep(userLatex);
+                addHistoryStep(userText);
 
                 if (isSolved) {
-                    mf.disabled = true;
+                    inputEl.disabled = true;
                     document.getElementById('check-btn').disabled = true;
                     showFeedback("success", "🎉 Gratulálok! Sikeresen és helyesen levezetted az egyenletet!");
                 } else {
-                    mf.value = "";
+                    inputEl.value = "";
+                    inputEl.focus();
                     showFeedback("success", "✅ Helyes lépés! Írd be a következő sort.");
                 }
             } else {
-                // 3. Rávezető segítség tipikus 8. osztályos hibákra
                 if (cleanStr.includes("10-x")) {
                     showFeedback("info", "💡 Segítség: Figyelj a zárójelfelbontásra! Az 5-tel a zárójel MINDKÉT tagját meg kell szorozni (5 · (-x) = -5x).");
                 } else if (cleanStr.includes("10+5x") || cleanStr.includes("10+5*x")) {
@@ -185,11 +180,11 @@
         feedbackBox.innerText = message;
     }
 
-    function addHistoryStep(latexStr) {
+    function addHistoryStep(textStr) {
         const historyDiv = document.getElementById('steps-history');
         const stepEl = document.createElement('div');
         stepEl.className = 'history-step';
-        stepEl.innerHTML = `<math-field read-only style="border:none; background:transparent; padding:0;">${latexStr}</math-field>`;
+        stepEl.innerText = textStr;
         historyDiv.appendChild(stepEl);
     }
 </script>

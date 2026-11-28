@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ellenőrző logika – Egységtesztek (8. osztály)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .summary { margin-bottom: 20px; padding: 12px 16px; border-radius: 10px; background: #1e293b; font-weight: 600; }
+    .pass { color: #34d399; }
+    .fail { color: #f87171; }
+    .case { padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; background: #1e293b; border-left: 4px solid #64748b; font-size: 14px; }
+    .case.ok { border-left-color: #34d399; }
+    .case.bad { border-left-color: #f87171; }
+    code { background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h1>8. osztály – Egyenletek &amp; egyenlőtlenségek ellenőrző tesztek</h1>
+  <div id="summary" class="summary">Futtatás…</div>
+  <div id="results"></div>
+
+  <script src="./ellenorzo.js"></script>
+  <script>
+    (function () {
+      const E = window.ELLENORZO;
+      const tests = [];
+
+      function test(name, fn) {
+        tests.push({ name: name, fn: fn });
+      }
+
+      // 1. 1. csoport: halmazos próbálgatás & azonosság
+      test('1a) x^2 + 1 = 5 az A={-2,-1,0,1,2} halmazon -> {-2, 2}', function () {
+        const res = E.solveOverFiniteSet('x^2 + 1 = 5', [-2, -1, 0, 1, 2]);
+        const got = res.solutionSet.map(function (q) { return q.toString(); });
+        if (JSON.stringify(got) !== JSON.stringify(['-2', '2'])) {
+          throw new Error('Kapott: ' + JSON.stringify(got));
+        }
+      });
+
+      test('1d) 2/(x-1) = 1 kizárja x=1-et nullával osztás miatt', function () {
+        const res = E.solveOverFiniteSet('2/(x - 1) = 1', [-2, -1, 0, 1, 2, 3]);
+        const got = res.solutionSet.map(function (q) { return q.toString(); });
+        if (JSON.stringify(got) !== JSON.stringify(['3']) || res.excludedByDomain.length !== 1) {
+          throw new Error('Kapott: ' + JSON.stringify(got) + ', kizárt: ' + res.excludedByDomain.length);
+        }
+      });
+
+      test('1e) 3x - 4 = 3(x - 2) + 2 azonosság minden megadott elemre', function () {
+        const res = E.solveOverFiniteSet('3x - 4 = 3(x - 2) + 2', ['1/3', '-1', '-1/3', '1']);
+        if (res.solutionSet.length !== 4) {
+          throw new Error('Várt 4 elem, kapott: ' + res.solutionSet.length);
+        }
+      });
+
+      // 2. 2. csoport: egyenlőtlenségek tesztértékeken és halmazon
+      test('2a) x^2 + 1 < 5 az A={-3..3} halmazon -> {-1, 0, 1}', function () {
+        const res = E.solveOverFiniteSet('x^2 + 1 < 5', [-3, -2, -1, 0, 1, 2, 3]);
+        const got = res.solutionSet.map(function (q) { return q.toString(); });
+        if (JSON.stringify(got) !== JSON.stringify(['-1', '0', '1'])) {
+          throw new Error('Kapott: ' + JSON.stringify(got));
+        }
+      });
+
+      test('2b) x - 5 < x + 5 azonos egyenlőtlenség', function () {
+        const res = E.solveOverFiniteSet('x - 5 < x + 5', [-3, -2, -1, 0, 1, 2, 3]);
+        if (res.solutionSet.length !== 7) {
+          throw new Error('Várt 7 elem, kapott: ' + res.solutionSet.length);
+        }
+      });
+
+// Helye: teszt.html -> a 2c) tesztesetben
+      test('2c) 3/(x - 2) >= x kizárja x=2-t és helyesen szűr', function () {
+        const res = E.solveOverFiniteSet('3/(x - 2) >= x', [-3, -2, -1, 0, 1, 2, 3]);
+        const got = res.solutionSet.map(function (q) { return q.toString(); });
+        if (JSON.stringify(got) !== JSON.stringify(['-3', '-2', '-1', '3']) || res.excludedByDomain.length !== 1) {
+          throw new Error('Kapott: ' + JSON.stringify(got) + ', kizárt: ' + res.excludedByDomain.length);
+        }
+      });
+      // 3. 3. csoport: alaphalmaz Z, tizedes tört, nincs megoldás
+      test('3a) x + 12,5 = 7,3 -> x = -5,2 eleme Z-nek? Nem -> nincs megoldás az alaphalmazon', function () {
+        const chk = E.checkFinalAnswer('x + 12,5 = 7,3', 'x = -5,2', 'Z');
+        if (chk.correct) throw new Error('Nem lehetne helyes Z-ben.');
+        const noSol = E.checkFinalAnswer('x + 12,5 = 7,3', 'nincs megoldás az alaphalmazon', 'Z');
+        if (!noSol.correct) throw new Error('Nincs megoldás az alaphalmazon legyen helyes.');
+      });
+
+      test('3f) 42 / (-x) = 14 -> x = -3 eleme Z-nek', function () {
+        const chk = E.checkFinalAnswer('42 : (-x) = 14', 'x = -3', 'Z');
+        if (!chk.correct) throw new Error('Várt helyes x = -3');
+      });
+
+      test('3i) 2,1 : x = 0 -> nincs megoldás', function () {
+        const chk = E.checkFinalAnswer('2,1 : x = 0', 'nincs megoldás', 'Z');
+        if (!chk.correct) throw new Error('Várt helyes: nincs megoldás');
+      });
+
+      // 4. 4. csoport: lépésenkénti ekvivalencia és hibatípusok
+      test('4a) 5(2 - x) = 12x helyes levezetése', function () {
+        const s1 = E.checkStep('5(2 - x) = 12x', '10 - 5x = 12x');
+        const s2 = E.checkStep('10 - 5x = 12x', '10 = 17x');
+        const fin = E.checkFinalAnswer('5(2 - x) = 12x', 'x = 10/17', 'Q');
+        if (!s1.validStep || !s2.validStep || !fin.correct) {
+          throw new Error('Hiba a helyes lépéseknél');
+        }
+      });
+
+      test('Hibatípus: zárójelbontásnál elfelejtett előjelváltás -(3+2x) -> -3+2x', function () {
+        const res = E.checkStep('5 - 2x - (3 + 2x) = 2', '5 - 2x - 3 + 2x = 2');
+        if (res.validStep || res.errorCode !== 'ZAROJEL_ELOJEL') {
+          throw new Error('Kapott: ' + JSON.stringify(res));
+        }
+      });
+
+      test('Hibatípus: zárójel egyik tagjának kihagyott szorzása 2(x-3) -> 2x-3', function () {
+        const res = E.checkStep('2(x - 3) + 48 = 10', '2x - 3 + 48 = 10');
+        if (res.validStep || res.errorCode !== 'ZAROJEL_SZORZAS') {
+          throw new Error('Kapott: ' + JSON.stringify(res));
+        }
+      });
+
+      test('Hibatípus: áthozásnál elfelejtett előjelcsere', function () {
+        const res = E.checkStep('10 - 5x = 12x', '10 = 12x - 5x');
+        if (res.validStep || res.errorCode !== 'ATHOZAS_ELOJEL') {
+          throw new Error('Kapott: ' + JSON.stringify(res));
+        }
+      });
+
+      test('Hibatípus: egyenlőtlenségnél nem fordított relációjel (-2x > 6 -> -2x > 6 vs x > -3)', function () {
+        const res = E.checkStep('-2x > 6', 'x > -3');
+        if (res.validStep || res.errorCode !== 'RELACIO_FORDITAS') {
+          throw new Error('Kapott: ' + JSON.stringify(res));
+        }
+      });
+
+      test('3. szint: helyes, de nem halad a lépés (ugyanannyi zárójel és művelet)', function () {
+        const res = E.checkStep('2(x + 1) = 8', '2(1 + x) = 8');
+        if (!res.validStep || res.status !== 'no_progress') {
+          throw new Error('Kapott: ' + JSON.stringify(res));
+        }
+      });
+
+      test('Szintaktikai hiba: nyitott zárójel nem számít hibás lépésnek (syntax_error)', function () {
+        const res = E.checkStep('5(2 - x) = 12x', '5(2 - x = 12x');
+        if (res.status !== 'syntax_error' || res.errorCode !== 'UNCLOSED_PAREN') {
+          throw new Error('Kapott: ' + JSON.stringify(res));
+        }
+      });
+
+      test('Beágyazott zárójelek [ ] és { } + elhagyott szorzás 4h)', function () {
+        const s1 = E.checkStep('4x - 2 - {x - [3 - (x - 1)]} = 3x - 6', '4x - 2 - {x - [3 - x + 1]} = 3x - 6');
+        const s2 = E.checkStep('4x - 2 - {x - [3 - x + 1]} = 3x - 6', '4x - 2 - {x - 4 + x} = 3x - 6');
+        if (!s1.validStep || !s2.validStep) {
+          throw new Error('Hiba beágyazott zárójelnél');
+        }
+      });
+
+      const outEl = document.getElementById('results');
+      const sumEl = document.getElementById('summary');
+      let passed = 0;
+
+      tests.forEach(function (t, idx) {
+        const div = document.createElement('div');
+        try {
+          t.fn();
+          passed++;
+          div.className = 'case ok';
+          div.innerHTML = '<span class="pass">✔ #' + (idx + 1) + '</span> ' + t.name;
+        } catch (err) {
+          div.className = 'case bad';
+          div.innerHTML = '<span class="fail">✘ #' + (idx + 1) + '</span> ' + t.name + ' — <code>' + err.message + '</code>';
+        }
+        outEl.appendChild(div);
+      });
+
+      sumEl.innerHTML = 'Eredmény: <span class="' + (passed === tests.length ? 'pass' : 'fail') + '">' +
+        passed + ' / ' + tests.length + '</span> teszt sikeres.';
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4. csoport – Teszt</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./ellenorzo.js"></script>
+  <script src="./csoport4.js"></script>
+  <script>
+    const FALLBACK = [
+      { csoport: 4, azonosito: "4a", szoveg: "5(2 - x) = 12x", alaphalmaz: "Q", kovetkezoLepes: "10 - 5x = 12x", tippek: ["Bontsd fel a zárójelet.", "Vidd az x-es tagokat az egyik oldalra."] },
+      { csoport: 4, azonosito: "4b", szoveg: "5 - 2x - (3 + 2x) = 2", alaphalmaz: "Q", kovetkezoLepes: "5 - 2x - 3 - 2x = 2", tippek: ["A zárójel előtt mínusz áll: előjelváltás minden tagnál.", "Vond össze az egynemű tagokat."] },
+      { csoport: 4, azonosito: "4c", szoveg: "21 + 7x = 2(x - 3) + 48 - 4(3 - x)", alaphalmaz: "Q", kovetkezoLepes: "21 + 7x = 2x - 6 + 48 - 12 + 4x", tippek: ["Bontsd fel mindkét zárójelet a jobb oldalon.", "Vond össze az x-es és szám tagokat."] },
+      { csoport: 4, azonosito: "4d", szoveg: "4(x + 1) + 2(x - 3) = 3(x - 2) + 3(x + 5)", alaphalmaz: "Q", kovetkezoLepes: "4x + 4 + 2x - 6 = 3x - 6 + 3x + 15", tippek: ["Bontsd fel a zárójeleket mindkét oldalon.", "Egyszerűsítsd külön a két oldalt."] },
+      { csoport: 4, azonosito: "4e", szoveg: "(-2)(2 - x + 1) - (3 - x) = 5 - (x - 2) - 3(5 - x)", alaphalmaz: "Q", kovetkezoLepes: "-4 + 2x - 2 - 3 + x = 5 - x + 2 - 15 + 3x", tippek: ["Figyelj a -2 szorzásra és a mínuszos zárójelekre.", "Vond össze az azonos tagokat."] },
+      { csoport: 4, azonosito: "4f", szoveg: "(12x - 30) : (-6) - (1 - 2x) = 5x - (x - 12)", alaphalmaz: "Q", kovetkezoLepes: "-2x + 5 - 1 + 2x = 5x - x + 12", tippek: ["Oszd el a (12x - 30) tagjait (-6)-tal.", "Bontsd fel a többi zárójelet is."] },
+      { csoport: 4, azonosito: "4g", szoveg: "4(18 - 5x) - 12(3x - 7) = 15(2x - 16) - 6(x + 14)", alaphalmaz: "Q", kovetkezoLepes: "72 - 20x - 36x + 84 = 30x - 240 - 6x - 84", tippek: ["Szorozz be minden zárójelet a -12 és -6 előjelére figyelve.", "Vond össze az x-es és konstans tagokat."] },
+      { csoport: 4, azonosito: "4h", szoveg: "4x - 2 - {x - [3 - (x - 1)]} = 3x - 6", alaphalmaz: "Q", kovetkezoLepes: "4x - 2 - {x - [4 - x]} = 3x - 6", tippek: ["Belülről kifelé bontsd fel a zárójeleket: ( ), majd [ ], végül { }.", "Ügyelj a zárójelek előtti mínuszokra."] }
+    ];
+    fetch('./feladatok.json')
+      .then(r => r.json())
+      .then(d => d.feladatok.filter(f => f.csoport === 4))
+      .catch(() => FALLBACK)
+      .then(tasks => EGYENLET_CSOPORT4.createGroup4View(document.getElementById('app'), tasks, {
+        onFinishGroup: s => alert(s.score + '/' + s.total)
+      }));
+  </script>
+</body>
+</html>

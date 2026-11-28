@@ -1,0 +1,346 @@
+{
+  "cim": "Egyenletek, egyenlőtlenségek algebrai megoldása",
+  "evfolyam": 8,
+  "feladatok": [
+    {
+      "csoport": 1,
+      "azonosito": "1a",
+      "szoveg": "x^2 + 1 = 5",
+      "alaphalmaz": ["-2", "-1", "0", "1", "2"],
+      "alaphalmazCimke": "A = {-2; -1; 0; 1; 2}",
+      "tipus": "halmaz_egyenlet",
+      "azonossag": false,
+      "tippek": [
+        "Helyettesítsd be egyesével az A halmaz elemeit az x helyére, és nézd meg, mikor lesz a bal oldal értéke 5.",
+        "Ne feledd: (-2)^2 = 4 és 2^2 = 4."
+      ]
+    },
+    {
+      "csoport": 1,
+      "azonosito": "1b",
+      "szoveg": "2x + 4 = 3x + 6",
+      "alaphalmaz": ["-2", "-1", "1", "0"],
+      "alaphalmazCimke": "A = {-2; -1; 1; 0}",
+      "tipus": "halmaz_egyenlet",
+      "azonossag": false,
+      "tippek": [
+        "Számold ki mindkét oldalt külön-külön a megadott x értékekre.",
+        "Akkor eleme a megoldáshalmaznak, ha a bal és a jobb oldal egyenlő."
+      ]
+    },
+    {
+      "csoport": 1,
+      "azonosito": "1c",
+      "szoveg": "(x - 3)(x + 1) = x + 1",
+      "alaphalmaz": ["-2", "-1", "0", "1", "4"],
+      "alaphalmazCimke": "A = {-2; -1; 0; 1; 4}",
+      "tipus": "halmaz_egyenlet",
+      "azonossag": false,
+      "tippek": [
+        "Előbb a zárójeleken belüli műveleteket végezd el, majd szorozz.",
+        "Figyelj az előjelekre negatív x esetén (pl. x = -2)."
+      ]
+    },
+    {
+      "csoport": 1,
+      "azonosito": "1d",
+      "szoveg": "2/(x - 1) = 1",
+      "alaphalmaz": ["-2", "-1", "0", "1", "2", "3"],
+      "alaphalmazCimke": "A = {-2; -1; 0; 1; 2; 3}",
+      "tipus": "halmaz_egyenlet",
+      "azonossag": false,
+      "tippek": [
+        "Nézd meg, melyik x értéknél válik nullává a nevező (x - 1) – az nem lehet megoldás.",
+        "A többi értéknél nézd meg, mikor lesz a tört értéke 1."
+      ]
+    },
+    {
+      "csoport": 1,
+      "azonosito": "1e",
+      "szoveg": "3x - 4 = 3(x - 2) + 2",
+      "alaphalmaz": ["1/3", "-1", "-1/3", "1"],
+      "alaphalmazCimke": "A = {1/3; -1; -1/3; 1}",
+      "tipus": "halmaz_egyenlet",
+      "azonossag": true,
+      "tippek": [
+        "Bontsd fel a jobb oldalon a zárójelet és vond össze az egynemű tagokat.",
+        "Ha a két oldal minden x-re azonos alakú, azonosságról van szó."
+      ]
+    },
+    {
+      "csoport": 1,
+      "azonosito": "1f",
+      "szoveg": "(x - 5)(x + 5) = x^2 - 25",
+      "alaphalmaz": ["-15", "-10", "-5", "0", "5", "10", "15"],
+      "alaphalmazCimke": "A = {-15; -10; -5; 0; 5; 10; 15}",
+      "tipus": "halmaz_egyenlet",
+      "azonossag": true,
+      "tippek": [
+        "Szorozd össze a bal oldalon a két zárójelet.",
+        "Hasonlítsd össze a bal és a jobb oldalt: minden elemre teljesül-e?"
+      ]
+    },
+    {
+      "csoport": 2,
+      "azonosito": "2a",
+      "szoveg": "x^2 + 1 < 5",
+      "alaphalmaz": ["-3", "-2", "-1", "0", "1", "2", "3"],
+      "alaphalmazCimke": "A = {-3; …; 3}",
+      "tipus": "halmaz_egyenlotlenseg",
+      "azonossag": false,
+      "tippek": [
+        "Helyettesítsd be az A halmaz elemeit, és vizsgáld meg, kisebb-e a bal oldal 5-nél.",
+        "Az x^2 mindig nemnegatív szám."
+      ]
+    },
+    {
+      "csoport": 2,
+      "azonosito": "2b",
+      "szoveg": "x - 5 < x + 5",
+      "alaphalmaz": ["-3", "-2", "-1", "0", "1", "2", "3"],
+      "alaphalmazCimke": "A = {-3; …; 3}",
+      "tipus": "halmaz_egyenlotlenseg",
+      "azonossag": true,
+      "tippek": [
+        "Mindkét oldalból vonj ki x-et: -5 < 5 marad.",
+        "Ha minden elemre igaz, azonos egyenlőtlenség."
+      ]
+    },
+    {
+      "csoport": 2,
+      "azonosito": "2c",
+      "szoveg": "3/(x - 2) >= x",
+      "alaphalmaz": ["-3", "-2", "-1", "0", "1", "2", "3"],
+      "alaphalmazCimke": "A = {-3; …; 3}",
+      "tipus": "halmaz_egyenlotlenseg",
+      "azonossag": false,
+      "tippek": [
+        "Az x = 2 értéknél a nevező nulla lenne, ezért kiesik.",
+        "A többi elemnél hasonlítsd össze a 3/(x - 2) törtet az x értékével."
+      ]
+    },
+    {
+      "csoport": 2,
+      "azonosito": "2d",
+      "szoveg": "(x - 4)(x - 2) < 0",
+      "alaphalmaz": ["-1", "0", "1", "2", "3", "4", "5"],
+      "alaphalmazCimke": "A = {-1; …; 5}",
+      "tipus": "halmaz_egyenlotlenseg",
+      "azonossag": false,
+      "tippek": [
+        "Két tényező szorzata akkor negatív, ha az egyik pozitív, a másik negatív.",
+        "Próbáld ki a 2 és 4 közötti, illetve az azon kívüli egész számokat."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3a",
+      "szoveg": "x + 12,5 = 7,3",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Vond ki mindkét oldalból 12,5-öt.",
+        "Nézd meg, hogy a kapott szám egész szám-e (ℤ)."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3b",
+      "szoveg": "x - 2,3 = 5,4",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Adj hozzá mindkét oldalhoz 2,3-at.",
+        "Ellenőrizd, hogy egész szám lett-e."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3c",
+      "szoveg": "3,2 - x = 4,2",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Vond ki mindkét oldalból 3,2-t, így -x marad a bal oldalon.",
+        "Változtass előjelet, hogy x-et kapj."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3d",
+      "szoveg": "-8x = 14,4",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Oszd el mindkét oldalt (-8)-cal.",
+        "Nézd meg, egész szám-e a hányados."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3e",
+      "szoveg": "x · (-2,5) = -15",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Oszd el mindkét oldalt (-2,5)-del.",
+        "Negatív számot negatív számmal osztva pozitív eredményt kapsz."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3f",
+      "szoveg": "42 : (-x) = 14",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Szorozz be (-x)-szel (x ≠ 0), majd ossz el 14-gyel.",
+        "Figyelj a mínusz előjelre (-x = 3)."
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3g",
+      "szoveg": "12x = -30",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Oszd el mindkét oldalt 12-vel, és egyszerűsítsd a törtet.",
+        "Egész szám-e -30/12?"
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3h",
+      "szoveg": "x : (-7,2) = 0",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Melyik számot (-7,2)-vel elosztva kapunk 0-t?"
+      ]
+    },
+    {
+      "csoport": 3,
+      "azonosito": "3i",
+      "szoveg": "2,1 : x = 0",
+      "alaphalmaz": "Z",
+      "alaphalmazCimke": "ℤ (egész számok)",
+      "tipus": "egyenlet_halmaz",
+      "tippek": [
+        "Lehet-e egy nemnulla számot (2,1) úgy elosztani, hogy a hányados 0 legyen?"
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4a",
+      "szoveg": "5(2 - x) = 12x",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "10 - 5x = 12x",
+      "tippek": [
+        "Bontsd fel a bal oldalon a zárójelet: szorozd meg 5-tel a 2-t és a (-x)-et is.",
+        "Vidd az x-es tagokat az egyik oldalra, a számokat a másikra."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4b",
+      "szoveg": "5 - 2x - (3 + 2x) = 2",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "5 - 2x - 3 - 2x = 2",
+      "tippek": [
+        "A zárójel előtt mínusz áll: a zárójelen belüli mindkét tag előjele megváltozik.",
+        "Vond össze az egynemű tagokat a bal oldalon."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4c",
+      "szoveg": "21 + 7x = 2(x - 3) + 48 - 4(3 - x)",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "21 + 7x = 2x - 6 + 48 - 12 + 4x",
+      "tippek": [
+        "Bontsd fel mindkét zárójelet a jobb oldalon, figyelve a -4 előjelére.",
+        "Vond össze a jobb oldalon az x-es tagokat és a számokat."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4d",
+      "szoveg": "4(x + 1) + 2(x - 3) = 3(x - 2) + 3(x + 5)",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "4x + 4 + 2x - 6 = 3x - 6 + 3x + 15",
+      "tippek": [
+        "Bontsd fel a zárójeleket mindkét oldalon.",
+        "Egyszerűsítsd külön a bal és külön a jobb oldalt."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4e",
+      "szoveg": "(-2)(2 - x + 1) - (3 - x) = 5 - (x - 2) - 3(5 - x)",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "-4 + 2x - 2 - 3 + x = 5 - x + 2 - 15 + 3x",
+      "tippek": [
+        "Előbb egyszerűsíthetsz zárójelen belül, vagy szorzással bonthatod fel a zárójeleket.",
+        "Ügyelj a mínusz előjelekre a zárójelek előtt és a szorzásoknál."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4f",
+      "szoveg": "(12x - 30) : (-6) - (1 - 2x) = 5x - (x - 12)",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "-2x + 5 - 1 + 2x = 5x - x + 12",
+      "tippek": [
+        "Oszd el a (12x - 30) mindkét tagját (-6)-tal, és bontsd fel a többi zárójelet is.",
+        "Vond össze az azonos típusú tagokat mindkét oldalon."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4g",
+      "szoveg": "4(18 - 5x) - 12(3x - 7) = 15(2x - 16) - 6(x + 14)",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "72 - 20x - 36x + 84 = 30x - 240 - 6x - 84",
+      "tippek": [
+        "Szorozz be minden zárójelet az előtte álló számmal (figyelve a -12 és -6 előjelére).",
+        "Vonjuk össze az x-es és konstans tagokat mindkét oldalon."
+      ]
+    },
+    {
+      "csoport": 4,
+      "azonosito": "4h",
+      "szoveg": "4x - 2 - {x - [3 - (x - 1)]} = 3x - 6",
+      "alaphalmaz": "Q",
+      "alaphalmazCimke": "ℚ (racionális számok)",
+      "tipus": "levezetes_egyenlet",
+      "kovetkezoLepes": "4x - 2 - {x - [4 - x]} = 3x - 6",
+      "tippek": [
+        "Haladj belülről kifelé: előbb a kerek zárójelet (x - 1), majd a szögletest [ ], végül a kapcsos zárójelet { } bontsd fel.",
+        "A mínusz előjel a zárójel előtt minden tag előjelét megváltoztatja."
+      ]
+    }
+  ]
+}

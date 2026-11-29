@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematika Portál - Főoldal</title>
+    <!-- KARBANTARTÁS KAPCSOLÓ -->
+    <script>
+        // Ha ezt true-ra állítod, azonnal bekapcsol a karbantartási nézet!
+        // Ha false, az oldal a szokásos módon működik.
+        const KARBANTARTAS_AKTIV = false; 
+
+        if (KARBANTARTAS_AKTIV) {
+            // Azonnal átirányít vagy bebetonozza a karbantartási képernyőt
+            document.addEventListener("DOMContentLoaded", function() {
+                document.body.innerHTML = `
+                    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #030712; color: #f3f4f6; font-family: sans-serif; padding: 1rem;">
+                        <div style="max-width: 28rem; width: 100%; border: 1px solid rgba(245, 158, 11, 0.5); background-color: rgba(15, 23, 42, 0.9); padding: 2rem; border-radius: 1rem; text-align: box; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+                            <div style="font-size: 3rem; margin-bottom: 1rem; text-align: center;">🛠️</div>
+                            <h1 style="font-size: 1.5rem; font-weight: bold; color: #fbbf24; text-align: center; margin-bottom: 0.75rem;">Rendszer karbantartás</h1>
+                            <p style="color: #cbd5e1; text-align: center; font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem;">
+                                A feladatkezelő rendszerünkben jelenleg ütemezett karbantartás vagy frissítés zajlik. Kérlek, próbálkozz újra később!
+                            </p>
+                            <div style="text-align: center;">
+                                <button onclick="location.reload()" style="background-color: #34d399; color: #030712; font-weight: bold; padding: 0.6rem 1.2rem; border: none; border-radius: 0.75rem; cursor: pointer;">
+                                    Újrapróbálás
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>// Biztosítjuk, hogy a kód csak akkor fusson le, ha a HTML már teljesen betöltődött
+    window.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("felveteliModal");
+    const openBtn = document.getElementById("felveteliBtn");
+    const closeBtn = document.getElementById("closeModal");
+    const startQuizBtn = document.getElementById("startQuizBtn");
+    // Ellenőrizzük a konzolon, hogy minden elemet megtalált-e a program
+    console.log("Modal elemek:", { openBtn, modal, startQuizBtn });
+
+    // Modal megnyitása
+    if (openBtn && modal) {
+        openBtn.addEventListener("click", (e) => {
+            e.preventDefault(); // Megakadályozza az oldal esetleges újratöltődését
+            modal.style.display = "flex";
+        });
+    }
+
+    // Bezárás X gombbal
+    if (closeBtn && modal) {
+        closeBtn.addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+    }
+
+    // Bezárás külső (háttérre történő) kattintásra
+    window.addEventListener("click", (e) => {
+        if (e.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+
+    // Átirányítás az Indítás gombra kattintva
+    if (startQuizBtn) {
+        startQuizBtn.addEventListener("click", (e) => {
+            e.preventDefault(); // Biztosítjuk, hogy ne nyomódjon le hibásan semmi más
+            
+            // Megkeressük a kiválasztott rádiógombot
+            const checkedOption = document.querySelector('input[name="feladatsor"]:checked');
+            
+            if (checkedOption) {
+                console.log("Átirányítás ide:", checkedOption.value);
+                window.location.href = checkedOption.value;
+            } else {
+                alert("Kérlek, válassz ki egy feladatsort a listából!");
+            }
+        });
+    } else {
+        console.error("Hiba: Nem található a 'startQuizBtn' azonosítójú gomb a HTML-ben!");
+    }
+});
+    </script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --accent-blue: #0284c7;
+            --accent-gold: #d97706;
+            --border-color: #334155;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%);
+            color: white;
+            text-align: center;
+            padding: 0.5rem 1rem;
+        }
+
+        header h1 {
+            margin: 0 0 4px 0;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* FŐGOMBOK FENT */
+        nav {
+            background-color: #1e293b;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            background-color: var(--accent-blue);
+            color: white;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Kiemelt Felvételihez gomb */
+        nav a.btn-felveteli {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+            color: white;
+            border: 2px solid #f472b6;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        nav a.btn-felveteli:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+        }
+
+        nav a.btn-zrinyi-nav {
+            background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+            border: 2px solid var(--accent-gold);
+            color: #f59e0b;
+        }
+
+        nav a.btn-zrinyi-nav:hover {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+
+        nav a:hover {
+            background-color: #38bdf8;
+            color: #0f172a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .class-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 220px;
+        }
+
+        .class-card h3 {
+            margin-top: 0;
+            color: #38bdf8;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .montage-placeholder {
+            color: #94a3b8;
+            font-style: italic;
+            margin: 15px 0;
+            flex-grow: 1;
+        }
+
+        .btn-link {
+            display: inline-block;
+            background-color: #334155;
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            text-align: center;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-link:hover {
+            background-color: var(--accent-blue);
+        }
+
+        .competition-card {
+            background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+            border: 2px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .competition-card h3 {
+            color: #f59e0b;
+            margin-top: 0;
+        }
+
+        .btn-competition {
+            display: inline-block;
+            background-color: #d97706;
+            color: #0f172a;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-competition:hover {
+            background-color: #f59e0b;
+        }
+        /* Felvételihez gomb alapstílusa (ha még nem lenne meg) */
+.btn-felveteli {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-felveteli:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(236, 72, 153, 0.7);
+}
+
+/* Modal Háttér (Overlay) */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Modal Ablak */
+.modal-content {
+    background: linear-gradient(145deg, #1e1b4b, #111827);
+    border: 2px solid #a855f7;
+    box-shadow: 0 0 35px rgba(168, 85, 247, 0.4);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 550px;
+    padding: 30px;
+    position: relative;
+    color: #f3f4f6;
+    font-family: sans-serif;
+}
+
+/* Bezáró gomb */
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 28px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.modal-close:hover {
+    color: #ec4899;
+}
+
+/* Címek és ikon */
+.modal-icon {
+    font-size: 40px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.modal-title {
+    text-align: center;
+    background: linear-gradient(to right, #f472b6, #c084fc);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 10px 0;
+    font-size: 24px;
+}
+.modal-subtitle {
+    text-align: center;
+    color: #9ca3af;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+/* Lépések kezelése */
+.modal-step {
+    display: none;
+}
+.modal-step.active {
+    display: block;
+}
+
+/* Választó opciók (Radio list) */
+.quiz-list {
+    margin-bottom: 25px;
+}
+.quiz-option {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+.quiz-option:hover {
+    background: rgba(168, 85, 247, 0.1);
+    border-color: #a855f7;
+}
+.quiz-option input[type="radio"] {
+    margin-right: 15px;
+    accent-color: #ec4899;
+    transform: scale(1.2);
+}
+
+/* Tájékoztató szöveg (2. kép mintájára) */
+.modal-info-text {
+    background: rgba(15, 23, 42, 0.6);
+    border-left: 4px solid #ec4899;
+    padding: 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #d1d5db;
+    margin-bottom: 20px;
+}
+.modal-info-text strong {
+    color: #f472b6;
+}
+
+/* Input mezők */
+.input-group {
+    margin-bottom: 15px;
+}
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    background: #0f172a;
+    border: 1px solid #4b5563;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+.input-group input:focus {
+    border-color: #a855f7;
+    outline: none;
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+}
+
+/* Akció gombok */
+.modal-submit-btn {
+    width: 100%;
+    background: linear-gradient(to right, #a855f7, #ec4899);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+    transition: opacity 0.2s;
+}
+.modal-submit-btn:hover {
+    opacity: 0.9;
+}
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Matematika Portál</h1>
+        <p>Üdvözöljük a felkészítő és tananyag portálon!</p>
+    </header>
+
+    <!-- FELSŐ GOMBOK (Ékezetmentes, helyes hivatkozásokkal) -->
+    <nav>
+        <!-- <a href="8_osztaly/8-osztaly-felveteli-2026-2.html" class="btn-felveteli">
+            <i class="fa-solid fa-graduation-cap"></i> Felvételihez </a> -->
+        <!-- Módosított Felvételihez gomb -->
+        <button id="felveteliBtn" class="btn-felveteli">🏆 Felvételihez</button>
+        <a href="6-osztaly.html">6. Osztály</a>
+        <a href="ujitas/osztaly/7/index.html">7. Osztály</a>
+        <a href="ujitas/osztaly/8/index.html">8. Osztály</a>
+        <a href="#zri-card" class="btn-zrinyi-nav">Zrínyi</a>
+        <a href="jatekok/jatekok.html" class="nav-btn" style="background: linear-gradient(135deg, #10b981, #0284c7); color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold;">🎮 Játékok</a>
+
+    </nav>
+
+    <div class="container">
+        
+        <h2 style="text-align: center; margin-bottom: 20px;">Aktuális osztály-összefoglalók</h2>
+        
+        <div class="class-grid">
+            
+            <div class="class-card">
+                <h3>6. Osztály</h3>
+                <div class="montage-placeholder">
+                    [ Műveleteksorok egész számokkal ]
+                </div>
+                <a href="6-osztaly.html" class="btn-link">Megnyitás ➔</a>
+            </div>
+
+            <div class="class-card">
+                <h3>7. Osztály</h3>
+                <div class="montage-placeholder">
+                    [ Tovább tanulás előtt állsz. Nézz bele az írásbeli felcételi feladatokba, hogy felkészülj a következő évre! ]
+                </div>
+                <a href="felveteli-felkeszito.html" class="btn-link">Megnyitás ➔</a>
+            </div>
+
+            <div class="class-card">
+                <h3>8. Osztály</h3>
+                <div class="montage-placeholder">
+                    Középiskolai Felvételi Felkészítő
+                </div>
+                <a href="felveteli-felkeszito.html" class="btn-link">Megnyitás ➔</a>
+            </div>
+
+        </div>
+
+        <div id="zri-card" class="competition-card">
+            <h3>🏆 Zrínyi Ilona Matematika Verseny</h3>
+            <p style="color: #cbd5e1;">Kipróbálnád a Zrínyi Ilona matekversenyen magad. Itt a lehetőség, kattints az alábbi gombra és már kezdheted is!</p>
+            <a href="zrinyi-valaszto.html" class="btn-competition">Zrínyi Választó Megnyitása ➔</a>
+        </div>
+
+    </div>
+<!-- Felvételi Választó Modal -->
+<div id="felveteliModal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close" id="closeModal">&times;</button>
+        
+        <div class="modal-icon">🎓</div>
+        <h2 class="modal-title">Középiskolai Felvételi Felkészítő</h2>
+        <p class="modal-subtitle">Válaszd ki a gyakorolni kívánt feladatsort!</p>
+
+        <!-- Azonnali választás és indítás -->
+        <div class="quiz-list">
+    <label class="quiz-option">
+        <input type="radio" name="feladatsor" value="felveteli-felkeszito.html" checked>
+        <span>Középiskolai Felvételi feladatsor</span>
+    </label>
+    <label class="quiz-option">
+        <input type="radio" name="feladatsor" value="felveteli-gyakorlo-3.html">
+        <span>8. Osztály – Központi Írásbeli Gyakorló 11. 27. </span>
+    </label>
+    <label class="quiz-option">
+        <input type="radio" name="feladatsor" value="8_osztaly/8-osztaly-felveteli-2026-2.html">
+        <span>8. Osztály - Felvételi 2026/2 feladatsor</span>
+    </label>
+    <label class="quiz-option">
+        <input type="radio" name="feladatsor" value="8_osztaly/8-osztaly-felveteli-2022-2.html">
+        <span>8. Osztály - Felvételi 2022/2 feladatsor</span>
+    </label>
+</div>
+        
+        <button id="startQuizBtn" class="modal-submit-btn">Indítás</button>
+    </div>
+</div>
+</body>
+</html>

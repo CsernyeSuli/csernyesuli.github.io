@@ -474,19 +474,23 @@ function normalizeMathText(raw) {
     return { kind: 'contradiction', a: a, b: b };
   }
 
-  function equationsEquivalent(relA, relB) {
+function equationsEquivalent(relA, relB) {
     const infoA = analyzeLinearEquation(relA);
     const infoB = analyzeLinearEquation(relB);
 
     if (infoA.kind === 'domain_restricted' || infoB.kind === 'domain_restricted') {
-      // Nevezős vagy magasabb fokú eset: kiterjesztett tesztpontokon vetjük össze
       return compareBySamplePoints(relA, relB, '=');
     }
     if (infoA.kind !== infoB.kind) return false;
     if (infoA.kind === 'unique') return infoA.root.eq(infoB.root);
-    return true; // mindkettő identity vagy contradiction
+    if (infoA.kind === 'identity') return true;
+    if (infoA.kind === 'contradiction') {
+      // Ellentmondásnál (0*x + b = 0, b != 0) csak akkor fogadjuk el, ha b nem változott meg elszámolás miatt
+      // (vagy a bal és jobb oldal különbsége megegyezik)
+      return infoA.b.eq(infoB.b) || infoA.b.neg().eq(infoB.b);
+    }
+    return false;
   }
-
   /* ===================== EGYENLŐTLENSÉG & TESZTÉRTÉKES KIÉRTÉKELÉS ===================== */
   function defaultTestPoints() {
     return [
@@ -766,7 +770,7 @@ for (const m of mulParenMatches) {
       if (infoPrev.kind === 'unique' && infoCurr.kind === 'unique' && !infoPrev.root.eq(infoCurr.root)) {
         return {
           code: 'OSSZEVONAS_HIBA',
-          message: 'A sor nem ekvivalens az előzővel – ellenőrizd az összevonást, a szorzást és az előjeleket.'
+          message: 'Itt elszámoltál valamit – ellenőrizd az összevonást, a szorzást és az előjeleket!'
         };
       }
     }

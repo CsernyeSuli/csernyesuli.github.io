@@ -31,7 +31,7 @@
     el.textContent = tex;
   }
 
-  const KEYPAD_CHARS = ['x', '(', ')', '[', ']', ':', '·', '=', '<', '>', '≤', '≥'];
+  const KEYPAD_CHARS = ['x', '+', '-', '(', ')', '[', ']', ':', '·', '/', '=', '<', '>', '≤', '≥'];
 
   function createGroup4View(container, tasks, options) {
     const E = getMotor();
@@ -213,17 +213,36 @@ if (!document.getElementById('eq4-auto-style')) {
       const hintCnt = card.querySelector('#hint-cnt-' + task.azonosito);
       const statusPill = card.querySelector('#status-' + task.azonosito);
 
+// Helye: csoport4.js -> hintBtn kattintáskezelőjének helyére
       hintBtn.addEventListener('click', function () {
-        const hints = Array.isArray(task.tippek) && task.tippek.length
-          ? task.tippek
-          : ['Bontsd fel a zárójeleket, majd vond össze az azonos tagokat!'];
-        const idx = Math.min(st.hintsUsed, hints.length - 1);
+        const currentExpr = st.lines.length ? st.lines[st.lines.length - 1] : task.szoveg;
+        const hasParens = /[()\[\]{}]/.test(currentExpr);
+        const hints = Array.isArray(task.tippek) ? task.tippek : [];
+        let chosenHint = '';
+
+        if (hasParens && hints.length > 0) {
+          chosenHint = hints[0];
+        } else if (!hasParens) {
+          const sides = currentExpr.split('=');
+          const leftSide = sides[0] || '';
+          const rightSide = sides[1] || '';
+          const manyTerms = (leftSide.match(/[+-]/g) || []).length >= 2 || (rightSide.match(/[+-]/g) || []).length >= 2;
+          if (manyTerms) {
+            chosenHint = 'Vond össze az egynemű tagokat (az x-eseket egymással, a számokat egymással) mindkét oldalon!';
+          } else if (/x/i.test(leftSide) && /x/i.test(rightSide)) {
+            chosenHint = 'Rendezd az x-es tagokat az egyik oldalra, a számokat pedig a másik oldalra (áthozáskor válts előjelet)!';
+          } else {
+            chosenHint = 'Oszd el mindkét oldalt az x előtti számmal (vagy ha kiesett az x, nézd meg, igaz-e az állítás)!';
+          }
+        } else {
+          chosenHint = hints[Math.min(st.hintsUsed, hints.length - 1)] || 'Vond össze az azonos tagokat!';
+        }
+
         st.hintsUsed++;
         hintCnt.textContent = 'Tippek: ' + st.hintsUsed;
         hintBox.hidden = false;
-        hintBox.textContent = 'Tipp: ' + hints[idx];
+        hintBox.textContent = 'Tipp: ' + chosenHint;
       });
-
       function appendNextInputRow(stepIndex) {
         const row = document.createElement('div');
         row.className = 'eq4-step-row';
@@ -257,20 +276,21 @@ if (!document.getElementById('eq4-auto-style')) {
           const prevLine = st.lines.length ? st.lines[st.lines.length - 1] : task.szoveg;
           const res = E.checkStep(prevLine, lineVal);
 
+// Helye: csoport4.js -> checkBtn kattintáskezelőjében a res = E.checkStep(...) utáni rész
           // Szintaktikai hiba nem számít hibás lépésnek
           if (res.status === 'syntax_error') {
             setFeedback('syntax', 'Formai hiba: ' + res.message);
             return;
           }
 
-          st.lines.push(lineVal);
           st.seconds = Math.round((Date.now() - st.startedAt) / 1000);
 
           if (!res.validStep) {
             st.consecutiveErrors++;
             st.errorTypes.push(res.errorCode || 'NOT_EQUIVALENT');
             st.history.push({ line: lineVal, status: 'invalid', errorCode: res.errorCode, message: res.message });
-            setFeedback('error', 'A(z) ' + st.lines.length + '. sorban még van egy kis hiba: ' + res.message);
+            setFeedback('error', 'A(z) ' + (stepIndex + 1) + '. sorban még van egy kis hiba: ' + res.message);
+
             if (st.consecutiveErrors >= 3 && task.kovetkezoLepes) {
               rescueBox.hidden = false;
               rescueBox.innerHTML = '<strong>Segítség (3 egymást követő hiba után):</strong> A következő helyes lépés lehet: <code>' + escapeHtml(task.kovetkezoLepes) + '</code>';
@@ -278,18 +298,11 @@ if (!document.getElementById('eq4-auto-style')) {
             return;
           }
 
-          // Helyes lépés (vagy 3. szint: nem halad)
+          // Csak a helyes sor kerül be az elfogadott lépések közé
+          st.lines.push(lineVal);
           st.consecutiveErrors = 0;
           rescueBox.hidden = true;
-          st.history.push({ line: lineVal, status: res.status, message: res.message });
-
-          if (res.status === 'no_progress') {
-            setFeedback('warn', res.message);
-          } else {
-            setFeedback('ok', 'Helyes lépés.');
-          }
-
-          input.disabled = true;
+          st.history.push({ line: lineVal, status: res.status, message: res.message });          input.disabled = true;
           checkBtn.disabled = true;
 
           // Megvizsgáljuk, kész-e a levezetés (x = szám vagy „nincs megoldás” vagy „azonosság”)

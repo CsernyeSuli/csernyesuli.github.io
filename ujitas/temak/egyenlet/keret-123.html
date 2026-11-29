@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1–3. csoport – Teszt</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./ellenorzo.js"></script>
+  <script src="./csoport123.js"></script>
+  <script>
+    const FALLBACK_3 = [
+      { csoport: 3, azonosito: "3a", szoveg: "2x + 5 = 11", alaphalmaz: "Z", tippek: ["Vond ki mindkét oldalból az 5-öt."] },
+      { csoport: 3, azonosito: "3b", szoveg: "3x + 4 = 1", alaphalmaz: "Z", tippek: ["Figyelj arra, hogy a megoldás negatív egész szám is lehet."] }
+    ];
+    fetch('./feladatok.json')
+      .then(r => r.json())
+      .then(d => d.feladatok.filter(f => f.csoport === 3))
+      .catch(() => FALLBACK_3)
+      .then(tasks => EGYENLET_CSOPORT123.createGroup123View(document.getElementById('app'), 3, tasks, {
+        onFinishGroup: s => console.log('Kész:', s),
+        onReturnToSelector: () => alert('Vissza a választóhoz')
+      }));
+  </script>
+</body>
+</html>

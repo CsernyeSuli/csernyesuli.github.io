@@ -346,9 +346,9 @@
         <div class="hud">
             <span>Diák: <strong id="hud-user">-</strong></span>
             <span>|</span>
-            <span>Feladat: <strong id="hud-pos">1 / 9</strong></span>
+            <span>Feladat: <strong id="hud-pos">1 / 11</strong></span>
             <span>|</span>
-            <span>Pontszám: <strong id="hud-score" class="ok-num">0</strong> / 43</span>
+            <span>Pontszám: <strong id="hud-score" class="ok-num">0</strong> / 50</span>
             <span>|</span>
             <span>Feladat idő: <strong id="hud-task-time">0 mp</strong></span>
             <span>|</span>
@@ -396,7 +396,7 @@
 
         <div class="stat-grid">
             <div class="stat-box">
-                <div id="sum-score" class="val">0 / 43</div>
+                <div id="sum-score" class="val">0 / 50</div>
                 <div class="lbl">Elért pontszám</div>
             </div>
             <div class="stat-box">
@@ -425,6 +425,12 @@
             </thead>
             <tbody id="sum-tbody"></tbody>
         </table>
+
+        <div style="margin:20px 0; padding:16px; border-radius:12px; background:rgba(15,23,42,0.6); border:1px solid rgba(251,191,36,0.3); text-align:center;">
+            <p style="margin:0 0 6px; color:#e2e8f0; line-height:1.5;">A következő lapon meg tudod nézni a kidolgozós feladatok egy-egy lehetséges megoldását és pontozását.</p>
+            <p style="margin:0 0 14px; color:#fbbf24; font-weight:bold;">Csak a próbafelvételi megírása után érdemes megnézni.</p>
+            <a href="8_osztaly/felveteli-gyakorlo-4-megoldas.pdf" target="_blank" rel="noopener" class="btn btn-sol" style="text-decoration:none; display:inline-block;"><i class="fa-solid fa-file-pdf"></i> Megoldások és pontozás (PDF)</a>
+        </div>
 
         <div class="controls">
             <button class="btn btn-nav" onclick="backToSlides()"><i class="fa-solid fa-eye"></i> Vissza a feladatokhoz</button>
@@ -475,6 +481,24 @@ window.UJITAS_CFG = {
                 <p><b>d-e)</b> \\(D = \\frac{3}{10} - \\frac{2}{3}\\cdot\\left(-\\frac{2}{3}\\right) = \\frac{3}{10} + \\frac{4}{9} = \\frac{27}{90} + \\frac{40}{90} = \\frac{67}{90}\\), tehát <b>x = 67</b>, <b>y = 90</b> (2 pont).</p>`
         },
         {
+            num: 2,
+            title: '2. feladat – Mértékegységek',
+            points: 5,
+            prompt: 'Írd be a hiányzó mérőszámokat!',
+            rows: [
+                { id: '2a', label: 'a) 0,6 kg + 378 g =<br>', fields: [{ id: '2a', suffix: 'g', answer: '978', pts: 1 }] },
+                { id: '2b', label: 'b) 0,8 m² −<br>', fields: [{ id: '2b', suffix: 'cm² = 35 dm²', answer: '4500', pts: 1 }] },
+                { id: '2c', label: 'c) 5,6 óra +<br>', fields: [{ id: '2c', suffix: 'perc = 6,5 óra', answer: '54', pts: 1 }] },
+                { id: '2d', label: 'd) \\(\\frac{3}{4}\\) dm³ + 2500 ml =<br>', fields: [{ id: '2d1', suffix: 'dl − 1,25 liter =', answer: '45', pts: 1 }, { id: '2d2', suffix: 'cm³', answer: '3250', pts: 1 }] }
+            ],
+            solution: `
+                <h4>2. feladat megoldása</h4>
+                <p><b>a)</b> \\(600\\ \\text{g} + 378\\ \\text{g} = \\mathbf{978}\\ \\text{g}\\).</p>
+                <p><b>b)</b> \\(0{,}8\\ \\text{m}^2 = 8000\\ \\text{cm}^2\\), \\(35\\ \\text{dm}^2 = 3500\\ \\text{cm}^2\\), így \\(8000 - 3500 = \\mathbf{4500}\\ \\text{cm}^2\\).</p>
+                <p><b>c)</b> \\(6{,}5 - 5{,}6 = 0{,}9\\) óra \\(= \\mathbf{54}\\) perc.</p>
+                <p><b>d)</b> \\(\\frac{3}{4}\\ \\text{dm}^3 + 2500\\ \\text{ml} = 0{,}75\\ \\text{l} + 2{,}5\\ \\text{l} = 3{,}25\\ \\text{l}\\). Ez \\(\\mathbf{45}\\) dl \\(- 1{,}25\\) l \\(= 4{,}5 - 1{,}25 = 3{,}25\\) l \\(= \\mathbf{3250}\\ \\text{cm}^3\\).</p>`
+        },
+        {
             num: 3,
             title: '3. feladat – Futóverseny',
             points: 4,
@@ -502,10 +526,10 @@ window.UJITAS_CFG = {
             rows: [
                 { id: '4a', label: 'a) Mennyi az osztálylétszám?', fields: [{ id: '4a', suffix: 'fő', answer: '32', pts: 1 }] },
                 { id: '4b', label: 'b) Az osztály tanulóinak hány százaléka kapott legalább elégséges, de legfeljebb jó osztályzatot?<br>Elégségest',
-                  fields: [{ id: '4b1', suffix: 'fő, közepest', answer: '4', pts: 0.5 }, { id: '4b2', suffix: 'fő, jó osztályzatot', answer: '9', pts: 0.5 }, { id: '4b3', suffix: 'fő kapott.', answer: '11', pts: 0.5 }] },
-                { id: '4b4', label: 'Ez összesen', fields: [{ id: '4b4', suffix: 'fő, ami a teljes osztály', answer: '24', pts: 0.5 }, { id: '4b5', suffix: '%-a.', answer: '75', pts: 1 }] },
+                  fields: [{ id: '4b1', suffix: 'fő, közepest', answer: '4', pts: 0.25 }, { id: '4b2', suffix: 'fő, jó osztályzatot', answer: '9', pts: 0.25 }, { id: '4b3', suffix: 'fő kapott.', answer: '11', pts: 0.25 }] },
+                { id: '4b4', label: 'Ez összesen', fields: [{ id: '4b4', suffix: 'fő, ami a teljes osztály', answer: '24', pts: 0.25 }, { id: '4b5', suffix: '%-a.', answer: '75', pts: 1 }] },
                 { id: '4c', label: 'c) Igaz-e, hogy a lányok átlaga több mint fél jeggyel jobb, mint a fiúk átlaga?<br>A lányok átlaga két tizedes jegyre kerekítve:',
-                  fields: [{ id: '4c1', suffix: ', a fiúké:', answer: '3,92', pts: 0.75 }, { id: '4c2', suffix: '. Így az állítás', answer: '3,4|3,40', pts: 0.75 }, { id: '4c3', suffix: '(igaz / hamis).', answer: 'igaz', pts: 0.5 }] }
+                  fields: [{ id: '4c1', suffix: ', a fiúké:', answer: '3,92', pts: 1 }, { id: '4c2', suffix: '. Így az állítás', answer: '3,4|3,40', pts: 1 }, { id: '4c3', suffix: '(igaz / hamis).', answer: 'igaz', pts: 1 }] }
             ],
             solution: `
                 <h4>4. feladat megoldása</h4>
@@ -523,9 +547,9 @@ window.UJITAS_CFG = {
                 '<b>a)</b> Add meg a B és D pontok koordinátáit és rajzold be az ABCD négyszöget a koordinátarendszerbe (most a füzetedbe)!<br>' +
                 '<b>b)</b> Mekkora az ABCD négyszög területe, ha egy négyzetrácsot tekintünk egy területegységnek? <span class="note-italic">Számításodat az éles felvételin szokták kérni.</span>',
             rows: [
-                { id: '5B', label: 'B pont:', fields: [{ id: '5Bx', prefix: 'B(', suffix: ';', answer: '-3', pts: 1 }, { id: '5By', suffix: ')', answer: '-2', pts: 1 }] },
-                { id: '5D', label: 'D pont:', fields: [{ id: '5Dx', prefix: 'D(', suffix: ';', answer: '6', pts: 1 }, { id: '5Dy', suffix: ')', answer: '2', pts: 1 }] },
-                { id: '5T', label: 'Az ABCD négyszög területe', fields: [{ id: '5T', suffix: 'területegység.', answer: '45,5|91/2', pts: 2 }] }
+                { id: '5B', label: 'B pont:', fields: [{ id: '5Bx', prefix: 'B(', suffix: ';', answer: '-3', pts: 0.5 }, { id: '5By', suffix: ')', answer: '-2', pts: 0.5 }] },
+                { id: '5D', label: 'D pont:', fields: [{ id: '5Dx', prefix: 'D(', suffix: ';', answer: '6', pts: 0.5 }, { id: '5Dy', suffix: ')', answer: '2', pts: 0.5 }] },
+                { id: '5T', label: 'Az ABCD négyszög területe', fields: [{ id: '5T', suffix: 'területegység.', answer: '45,5|91/2', pts: 4 }] }
             ],
             solution: `
                 <h4>5. feladat megoldása</h4>
@@ -565,14 +589,28 @@ window.UJITAS_CFG = {
                 <p><b>b)</b> A (C) hamis, mert 0 esetén a szorzat 0 (nem negatív): <b>(C)</b>.</p>`
         },
         {
+            num: '7/2',
+            title: '7. feladat (2. rész) – Tesztkérdések',
+            points: 2,
+            prompt: 'Minden részben add meg az egyetlen megfelelő válasz betűjelét!',
+            rows: [
+                { id: '7c', label: 'c) Ha egy háromszög tengelyesen szimmetrikus, akkor<br>(A) lehet minden szöge különböző.<br>(B) a szimmetriatengely azonos a háromszög egyik magasságvonalával.<br>(C) a háromszög hegyesszögű.<br>(D) a háromszögnek van derékszöge.<br><b>Helyes válasz:</b>', fields: [{ id: '7c', answer: 'B', pts: 1 }] },
+                { id: '7d', label: 'd) Hányféleképpen lehet 24 a dobott számok szorzata egy piros és egy fekete szabályos dobókockával dobva?<br>(A) 1 &nbsp; (B) 2 &nbsp; (C) 4 &nbsp; (D) 8<br><b>Helyes válasz:</b>', fields: [{ id: '7d', answer: 'B', pts: 1 }] }
+            ],
+            solution: `
+                <h4>7. feladat (2. rész) megoldása</h4>
+                <p><b>c)</b> A tengelyesen szimmetrikus háromszög egyenlő szárú, a szimmetriatengelye az alaphoz tartozó magasságvonal is: <b>(B)</b>. (A másik három állítás nem igaz minden ilyen háromszögre.)</p>
+                <p><b>d)</b> A 24 két kockadobás szorzataként csak \\(4 \\cdot 6\\) és \\(6 \\cdot 4\\) lehet, ez <b>2</b> eset: <b>(B)</b>.</p>`
+        },
+        {
             num: 8,
             title: '8. feladat – Labdák a dobozban',
             points: 5,
             prompt: 'Egy dobozban van valahány darab labda. Csak fehérek, pirosak és kékek.<br>A fehérek és pirosak számának az aránya 5 : 4, a pirosak és kékek számának az aránya 3 : 7.<br>Amelyik színből a legtöbb van, abból pontosan 80-nal van több darab, mint abból a színűből, amiből a legkevesebb van.<br>Hány darab labda van a dobozban egy-egy színből? <span class="note-italic">Magadnak írd le a számolás menetét is! Élesben szokták kérni.</span>',
             rows: [
-                { id: '8w', label: 'Fehérből:', fields: [{ id: '8w', suffix: 'darab,', answer: '75', pts: 1.5 }] },
-                { id: '8p', label: 'pirosból:', fields: [{ id: '8p', suffix: 'darab,', answer: '60', pts: 1.5 }] },
-                { id: '8k', label: 'kékből:', fields: [{ id: '8k', suffix: 'darab van a dobozban.', answer: '140', pts: 2 }] }
+                { id: '8w', label: 'Fehérből:', fields: [{ id: '8w', suffix: 'darab,', answer: '75', pts: 1 }] },
+                { id: '8p', label: 'pirosból:', fields: [{ id: '8p', suffix: 'darab,', answer: '60', pts: 1 }] },
+                { id: '8k', label: 'kékből:', fields: [{ id: '8k', suffix: 'darab van a dobozban.', answer: '140', pts: 3 }] }
             ],
             solution: `
                 <h4>8. feladat megoldása</h4>

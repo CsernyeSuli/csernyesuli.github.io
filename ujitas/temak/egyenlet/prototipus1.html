@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mérlegelv – Kétfázisú prototípus</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #8b2e1b;
+      --green: #4e8a2c;
+      --teal: #1d8f5a;
+      --active: #2563eb;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    select {
+      padding: 8px 12px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #eef2ff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .legend b { color: #1e3a8a; }
+    .board {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    }
+    .start-eq {
+      font-size: 24px;
+      font-weight: 600;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-left: 4px solid var(--teal);
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 1.6fr auto 0.9fr 1.3fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 8px;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+    .eq-box, .op-box {
+      border: 2px solid var(--border);
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 18px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .eq-box.active-inp, .op-box.active-inp {
+      border-color: var(--active);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+    .eq-box.locked-inp, .op-box.locked-inp {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      opacity: 0.7;
+    }
+    .eq-box.done-box, .op-box.done-box {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .eq-box input, .op-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 18px;
+      font-family: inherit;
+      background: transparent;
+    }
+    .op-box input { color: var(--green); font-weight: 700; }
+    .op-box.done-box { color: var(--green); font-weight: 700; }
+    .slash {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green);
+      text-align: center;
+    }
+    .note-box {
+      border: 2px solid #cbd5e1;
+      border-right-color: #475569;
+      border-bottom-color: #475569;
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 4px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .sugo-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--teal);
+      font-size: 19px;
+      font-weight: 800;
+      font-style: italic;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+    .sugo-btn:hover { text-decoration: underline; }
+    .keypad {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .key-btn {
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 40px;
+    }
+    .key-btn:active { background: #e2e8f0; }
+    .key-btn.code { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .key-btn.ok { background: var(--teal); color: #fff; border-color: var(--teal); margin-left: auto; }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      display: none;
+    }
+    .feedback.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .feedback.info { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    @media (max-width: 680px) {
+      .step-row { grid-template-columns: 1fr auto 0.85fr; }
+      .note-box { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <strong>Mérlegelv – Kétfázisú levezetés prototípus</strong>
+    <select id="taskSelect"></select>
+  </div>
+
+  <div class="legend">
+    <span>Rövidítések:</span>
+    <span><b>kn</b> = közös nevező</span>
+    <span><b>nv</b> = nevezőtlenítés</span>
+    <span><b>zf</b> = zárójel felbontás</span>
+    <span><b>öv</b> = összevonás</span>
+    <span>vagy kétoldali művelet (pl. <b>-13</b>, <b>· 20</b>, <b>: (-4)</b>)</span>
+  </div>
+
+  <div class="board">
+    <div class="start-eq" id="startEq"></div>
+    <div id="stepsContainer"></div>
+
+    <div class="keypad" id="keypad">
+      <button type="button" class="key-btn code" data-val="kn">kn</button>
+      <button type="button" class="key-btn code" data-val="nv">nv</button>
+      <button type="button" class="key-btn code" data-val="zf">zf</button>
+      <button type="button" class="key-btn code" data-val="öv">öv</button>
+      <button type="button" class="key-btn" data-val="x">x</button>
+      <button type="button" class="key-btn" data-val="y">y</button>
+      <button type="button" class="key-btn" data-val="+">+</button>
+      <button type="button" class="key-btn" data-val="-">-</button>
+      <button type="button" class="key-btn" data-val="·">·</button>
+      <button type="button" class="key-btn" data-val=":">:</button>
+      <button type="button" class="key-btn" data-val="/">/</button>
+      <button type="button" class="key-btn" data-val="(">(</button>
+      <button type="button" class="key-btn" data-val=")">)</button>
+      <button type="button" class="key-btn" data-val="=">=</button>
+      <button type="button" class="key-btn" data-val="<">&lt;</button>
+      <button type="button" class="key-btn" data-val=">">&gt;</button>
+      <button type="button" class="key-btn ok" id="checkBtn">Ellenőrzés</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+</div>
+
+<script>
+function norm(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/,/g, ".")
+    .replace(/·/g, "*");
+}
+
+// Aktuális egyenlet alapján elérhető lehetséges lépések és súgók
+const TASKS = [
+  {
+    id: "t1",
+    title: "1. (2x - 4)/5 - (x - 1)/4 = 1",
+    tex: "\\frac{2x - 4}{5} - \\frac{x - 1}{4} = 1",
+    initialPlain: "(2x - 4)/5 - (x - 1)/4 = 1",
+    finalRegex: /^x=(31\/3|10\.333.*)$/,
+    getStepOptions(curEq) {
+      const n = norm(curEq);
+      if (n === "(2x-4)/5-(x-1)/4=1") {
+        return {
+          hint: "Törtes egyenlet: hozd közös nevezőre (kn), vagy nevezőtlenítéssel szorozz 20-szal (nv / · 20).",
+          options: [
+            {
+              ops: ["kn"],
+              opDisplay: "kn (20)",
+              note: "Közös nevezőre hozzuk a törteket (20).",
+             eqs: [
+  "4*(2x-4)/20-5*(x-1)/20=1",
+  "4*(2x-4)/20-5*(x-1)/20=20/20",
+  "(4(2x-4)-5(x-1))/20=20/20",
+  "(8x-16-(5x-5))/20=20/20",
+  "4(2x-4)/20-5(x-1)/20=20/20"
+],
+              eqTex: "\\frac{4(2x - 4) - 5(x - 1)}{20} = \\frac{20}{20}"
+            },
+            {
+              ops: ["nv", "·20", "*20"],
+              opDisplay: "nv (· 20)",
+              note: "Nevezőtlenítünk: mindkét oldalt szorozzuk 20-szal.",
+              eqs: ["4(2x-4)-5(x-1)=20", "4*(2x-4)-5*(x-1)=20"],
+              eqTex: "4(2x - 4) - 5(x - 1) = 20"
+            }
+          ]
+        };
+      }
+      if (n.includes("/20=")) {
+        return {
+          hint: "Már közös nevezőn van (20): szorozz mindkét oldalon 20-szal a nevezőtlenítéshez (nv / · 20).",
+          options: [
+            {
+              ops: ["nv", "·20", "*20"],
+              opDisplay: "nv (· 20)",
+              note: "Nevezőtlenítünk: szorozzuk mindkét oldalt 20-szal.",
+              eqs: ["4(2x-4)-5(x-1)=20", "8x-16-5x+5=20", "8x-16-(5x-5)=20"],
+              eqTex: "4(2x - 4) - 5(x - 1) = 20"
+            }
+          ]
+        };
+      }
+      if (n.includes("(")) {
+        return {
+          hint: "Zárójelek vannak az egyenletben: bontsd fel őket (zf), figyelj a mínusz előjelre!",
+          options: [
+            {
+              ops: ["zf"],
+              opDisplay: "zf",
+              note: "Felbontjuk a zárójeleket (figyelj a mínusz előjelre!).",
+              eqs: ["8x-16-5x+5=20", "8x-16-5x+5=20"],
+              eqTex: "8x - 16 - 5x + 5 = 20"
+            }
+          ]
+        };
+      }
+      if (n === "8x-16-5x+5=20") {
+        return {
+          hint: "Vonjuk össze az egynemű tagokat (öv): az x-eseket és a számokat külön.",
+          options: [
+            {
+              ops: ["öv", "ov"],
+              opDisplay: "öv",
+              note: "Összevonjuk az egynemű tagokat.",
+              eqs: ["3x-11=20", "-11+3x=20"],
+              eqTex: "3x - 11 = 20"
+            }
+          ]
+        };
+      }
+      if (n === "3x-11=20" || n === "-11+3x=20") {
+        return {
+          hint: "Add hozzá mindkét oldalhoz 11-et (+11), hogy az x-es tag egyedül maradjon.",
+          options: [
+            {
+              ops: ["+11"],
+              opDisplay: "+ 11",
+              note: "Mindkét oldalhoz hozzáadunk 11-et.",
+              eqs: ["3x=31"],
+              eqTex: "3x = 31"
+            }
+          ]
+        };
+      }
+      return {
+        hint: "Oszd el mindkét oldalt 3-mal (: 3) az x értékéhez.",
+        options: [
+          {
+            ops: [":3", "/3"],
+            opDisplay: ": 3",
+            note: "Mindkét oldalt osztjuk 3-mal. Kész!",
+            eqs: ["x=31/3"],
+            eqTex: "x = \\frac{31}{3}",
+            done: true
+          }
+        ]
+      };
+    }
+  },
+  {
+    id: "t2",
+    title: "2. 13 - 3x < x + 5",
+    tex: "13 - 3x < x + 5",
+    initialPlain: "13 - 3x < x + 5",
+    finalRegex: /^x>2$/,
+    getStepOptions(curEq) {
+      const n = norm(curEq);
+      if (n === "13-3x<x+5") {
+        return {
+          hint: "Vegyél el mindkét oldalból 13-at (-13), hogy a bal oldalon csak az x-es tag maradjon.",
+          options: [
+            {
+              ops: ["-13"],
+              opDisplay: "- 13",
+              note: "Mindkét oldalból elveszünk 13-at.",
+              eqs: ["-3x<x-8", "-3x<-8+x"],
+              eqTex: "-3x < x - 8"
+            }
+          ]
+        };
+      }
+      if (n === "-3x<x-8" || n === "-3x<-8+x") {
+        return {
+          hint: "Vegyél el mindkét oldalból x-et (-x), hogy az x-es tagok egy oldalra kerüljenek.",
+          options: [
+            {
+              ops: ["-x"],
+              opDisplay: "- x",
+              note: "Mindkét oldalból elveszünk x-et.",
+              eqs: ["-4x<-8"],
+              eqTex: "-4x < -8"
+            }
+          ]
+        };
+      }
+      return {
+        hint: "Oszd mindkét oldalt -4-gyel (: (-4)). Negatív számmal osztva megfordul a < jel!",
+        options: [
+          {
+            ops: [":(-4)", "/(-4)", ":-4", "/-4"],
+            opDisplay: ": (-4)",
+            note: "Mindkét oldalt osztjuk -4-gyel. Az irány megváltozik!",
+            eqs: ["x>2"],
+            eqTex: "x > 2",
+            done: true
+          }
+        ]
+      };
+    }
+  },
+  {
+    id: "t3",
+    title: "3. 7y/5 - 5y/4 = 3y/10 + 1/2",
+    tex: "\\frac{7y}{5} - \\frac{5y}{4} = \\frac{3y}{10} + \\frac{1}{2}",
+    initialPlain: "7y/5 - 5y/4 = 3y/10 + 1/2",
+    finalRegex: /^y=-10\/3$/,
+    getStepOptions(curEq) {
+      const n = norm(curEq);
+      if (n === "7y/5-5y/4=3y/10+1/2") {
+        return {
+          hint: "5, 4, 10 és 2 közös nevezője/többszöröse 20: írd be: kn vagy nv (· 20).",
+          options: [
+            {
+              ops: ["kn"],
+              opDisplay: "kn (20)",
+              note: "Közös nevezőre (20) hozzuk a tagokat.",
+              eqs: ["28y/20-25y/20=6y/20+10/20", "(28y-25y)/20=(6y+10)/20"],
+              eqTex: "\\frac{28y}{20} - \\frac{25y}{20} = \\frac{6y}{20} + \\frac{10}{20}"
+            },
+            {
+              ops: ["nv", "·20", "*20"],
+              opDisplay: "nv (· 20)",
+              note: "Nevezőtlenítünk: mindkét oldalt szorozzuk 20-szal.",
+              eqs: ["28y-25y=6y+10"],
+              eqTex: "28y - 25y = 6y + 10"
+            }
+          ]
+        };
+      }
+      if (n.includes("/20")) {
+        return {
+          hint: "Szorozz mindkét oldalon 20-szal a nevezőtlenítéshez (nv / · 20).",
+          options: [
+            {
+              ops: ["nv", "·20", "*20"],
+              opDisplay: "nv (· 20)",
+              note: "Nevezőtlenítünk: mindkét oldalt szorozzuk 20-szal.",
+              eqs: ["28y-25y=6y+10"],
+              eqTex: "28y - 25y = 6y + 10"
+            }
+          ]
+        };
+      }
+      if (n === "28y-25y=6y+10") {
+        return {
+          hint: "Vond össze a bal oldalon az egynemű tagokat (öv).",
+          options: [
+            {
+              ops: ["öv", "ov"],
+              opDisplay: "öv",
+              note: "Összevonjuk az egynemű tagokat.",
+              eqs: ["3y=6y+10"],
+              eqTex: "3y = 6y + 10"
+            }
+          ]
+        };
+      }
+      if (n === "3y=6y+10") {
+        return {
+          hint: "Vegyél el mindkét oldalból 6y-t (-6y).",
+          options: [
+            {
+              ops: ["-6y"],
+              opDisplay: "- 6y",
+              note: "Mindkét oldalból elveszünk 6y-t.",
+              eqs: ["-3y=10"],
+              eqTex: "-3y = 10"
+            }
+          ]
+        };
+      }
+      return {
+        hint: "Oszd mindkét oldalt -3-mal (: (-3)).",
+        options: [
+          {
+            ops: [":(-3)", "/(-3)", ":-3", "/-3"],
+            opDisplay: ": (-3)",
+            note: "Mindkét oldalt osztjuk -3-mal. Kész!",
+            eqs: ["y=-10/3"],
+            eqTex: "y = -\\frac{10}{3}",
+            done: true
+          }
+        ]
+      };
+    }
+  }
+];
+
+let currentTask = TASKS[0];
+let currentEqPlain = currentTask.initialPlain;
+let currentEqTex = currentTask.tex;
+let history = [];
+let phase = "OP"; // "OP" -> "EQ"
+let selectedOption = null;
+let finished = false;
+let activeInput = null;
+
+function renderTex(el, tex, fallback) {
+  if (window.katex) {
+    katex.render(tex, el, { throwOnError: false });
+  } else {
+    el.textContent = fallback || tex;
+  }
+}
+
+function showFeedback(type, msg) {
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback " + type;
+  fb.textContent = msg;
+}
+
+function clearFeedback() {
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback";
+  fb.textContent = "";
+}
+
+function resetTask() {
+  currentEqPlain = currentTask.initialPlain;
+  currentEqTex = currentTask.tex;
+  history = [];
+  phase = "OP";
+  selectedOption = null;
+  finished = false;
+  buildBoard();
+}
+
+function buildBoard() {
+  clearFeedback();
+  renderTex(document.getElementById("startEq"), currentTask.tex, currentTask.initialPlain);
+
+  const container = document.getElementById("stepsContainer");
+  container.innerHTML = "";
+
+  history.forEach((h, idx) => {
+    const row = document.createElement("div");
+    row.className = "step-row";
+    row.innerHTML = `
+      <div class="eq-box done-box" id="h-eq-${idx}"></div>
+      <div class="slash">/</div>
+      <div class="op-box done-box">${h.opDisplay}</div>
+      <div class="note-box">${h.note}</div>
+    `;
+    container.appendChild(row);
+    renderTex(row.querySelector(`#h-eq-${idx}`), h.eqTex, h.eqPlain);
+  });
+
+  if (finished) {
+    const row = document.createElement("div");
+    row.className = "step-row";
+    row.innerHTML = `
+      <div class="eq-box done-box" style="border-color:#16a34a;background:#f0fdf4;" id="fin-box"></div>
+      <div class="slash">✓</div>
+      <div class="op-box done-box" style="border-color:#16a34a;">Kész</div>
+      <div class="note-box">Szép munka! Válassz másik feladatot fent.</div>
+    `;
+    container.appendChild(row);
+    renderTex(row.querySelector("#fin-box"), currentEqTex, currentEqPlain);
+    activeInput = null;
+    return;
+  }
+
+  const stepMeta = currentTask.getStepOptions(currentEqPlain);
+  const isOpPhase = phase === "OP";
+
+  const row = document.createElement("div");
+  row.className = "step-row";
+  row.innerHTML = `
+    <div class="eq-box ${isOpPhase ? "locked-inp" : "active-inp"}">
+      <input type="text" id="leftInput" inputmode="numeric"
+        ${isOpPhase ? "disabled placeholder='Előbb a / melletti lépést hagyd jóvá...'" : "placeholder='Írd be a módosított sort...'"}
+        autocomplete="off" />
+    </div>
+    <div class="slash">/</div>
+    <div class="op-box ${isOpPhase ? "active-inp" : "locked-inp"}">
+      <input type="text" id="opInput" inputmode="numeric"
+        ${isOpPhase ? "placeholder='pl. kn, nv, zf, -13'" : "disabled"}
+        value="${isOpPhase ? "" : selectedOption.opDisplay}"
+        autocomplete="off" />
+    </div>
+    <div class="note-box">
+      ${isOpPhase ? '<button type="button" class="sugo-btn" id="sugoBtn">SÚGÓ</button>' : selectedOption.note}
+    </div>
+  `;
+  container.appendChild(row);
+
+  const opInp = row.querySelector("#opInput");
+  const leftInp = row.querySelector("#leftInput");
+
+  if (isOpPhase) {
+    activeInput = opInp;
+    opInp.focus();
+    opInp.addEventListener("keydown", e => { if (e.key === "Enter") checkAction(); });
+    row.querySelector("#sugoBtn").addEventListener("click", () => {
+      showFeedback("info", "Súgó: " + stepMeta.hint);
+      opInp.focus();
+    });
+  } else {
+    activeInput = leftInp;
+    leftInp.focus();
+    leftInp.addEventListener("keydown", e => { if (e.key === "Enter") checkAction(); });
+  }
+}
+
+function checkAction() {
+  if (finished) return;
+  const stepMeta = currentTask.getStepOptions(currentEqPlain);
+
+  if (phase === "OP") {
+    const val = norm(document.getElementById("opInput").value);
+    if (!val) {
+      showFeedback("err", "Előbb írd be a / melletti mezőbe a lépést, majd nyomd meg az Ellenőrzés gombot!");
+      return;
+    }
+    const matched = stepMeta.options.find(opt => opt.ops.some(o => norm(o) === val));
+    if (matched) {
+      selectedOption = matched;
+      phase = "EQ";
+      buildBoard();
+      showFeedback("info", "Helyes lépés! Most a bal oldali beviteli mező aktív – írd be az új sort, majd Ellenőrzés.");
+    } else {
+      showFeedback("err", "Ez a lépés itt nem jó. Kattints a SÚGÓ gombra, ha elakadtál!");
+    }
+  } else {
+    const val = norm(document.getElementById("leftInput").value);
+    if (!val) {
+      showFeedback("err", "Írd be a bal oldali mezőbe a kapott sort, majd nyomd meg az Ellenőrzés gombot!");
+      return;
+    }
+    const ok = selectedOption.eqs.some(eq => norm(eq) === val);
+    if (ok) {
+      history.push({
+        opDisplay: selectedOption.opDisplay,
+        note: selectedOption.note,
+        eqPlain: val,
+        eqTex: selectedOption.eqTex
+      });
+      currentEqPlain = val;
+      currentEqTex = selectedOption.eqTex;
+      if (selectedOption.done || (currentTask.finalRegex && currentTask.finalRegex.test(val))) {
+        finished = true;
+      }
+      selectedOption = null;
+      phase = "OP";
+      buildBoard();
+    } else {
+      showFeedback("err", "Nézd át a számolást, az előjeleket és a relációjel irányát!");
+    }
+  }
+}
+
+const sel = document.getElementById("taskSelect");
+TASKS.forEach((t, idx) => {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = t.title;
+  sel.appendChild(opt);
+});
+sel.addEventListener("change", () => {
+  currentTask = TASKS[Number(sel.value)];
+  resetTask();
+});
+
+document.querySelectorAll(".key-btn[data-val]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (!activeInput || activeInput.disabled) return;
+    const v = btn.dataset.val;
+    const s = activeInput.selectionStart ?? activeInput.value.length;
+    const e = activeInput.selectionEnd ?? activeInput.value.length;
+    activeInput.value = activeInput.value.slice(0, s) + v + activeInput.value.slice(e);
+    activeInput.focus();
+    try { activeInput.setSelectionRange(s + v.length, s + v.length); } catch (_) {}
+  });
+});
+document.getElementById("checkBtn").addEventListener("click", checkAction);
+
+window.addEventListener("load", resetTask);
+</script>
+</body>
+</html>

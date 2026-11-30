@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Egyenletek röpdolgozat – A csoport – megoldókulcs</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--akcent:#38bdf8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.oldal{max-width:820px;margin:0 auto;padding:20px 16px 56px}
+.vissza{display:inline-block;margin-bottom:16px;padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none;font-size:14px}
+.vissza:hover,.vissza:focus-visible{outline:2px solid var(--akcent)}
+h1{margin:0 0 4px;font-size:26px;line-height:1.25}
+.alcim{margin:0 0 24px;color:var(--muted)}
+h2{margin:36px 0 12px;font-size:20px}
+.felad{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.felad h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pt{font-size:13px;font-weight:700;color:var(--bg);background:var(--ok);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.pt.sz{background:var(--warn)}
+.kerd{margin:0 0 12px;color:var(--muted);font-size:15px}
+.m{font-family:"Cambria Math",Cambria,Georgia,"Times New Roman",serif;font-size:19px}
+.sor{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.sor:first-of-type{border-top:0}
+.sor .n{color:var(--muted);font-size:14px;margin-left:10px;font-family:system-ui,sans-serif}
+.sor .p{flex:none;font-size:13px;font-weight:700;color:var(--ok)}
+.sor .p.sz{color:var(--warn)}
+.vegso{font-weight:700}
+.alfel{margin:14px 0 6px;font-weight:700;color:var(--akcent)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;line-height:1.2}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.hamis{color:var(--bad)}.igaz{color:var(--ok)}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+th{background:var(--panel);font-weight:600}
+.szamolo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.szamolo label{display:block;font-size:14px;color:var(--muted)}
+.szamolo input{width:100%;margin-top:4px;padding:8px;border:2px solid var(--line);border-radius:10px;background:#020617;color:var(--text);font:700 18px system-ui,sans-serif}
+.szamolo input:focus-visible{outline:none;border-color:var(--akcent)}
+.eredmeny{margin-top:12px;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px}
+.eredmeny strong{color:var(--ok)}
+.megj{color:var(--muted);font-size:14px}
+.kapu{max-width:420px;margin:12vh auto 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:center}
+.kapu h1{font-size:22px}
+.kapu button{margin-top:12px;padding:10px 18px;border:0;border-radius:12px;background:var(--ok);color:var(--bg);font-weight:700;font-size:15px;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:480px){.m{font-size:17px}h1{font-size:22px}.sor{flex-wrap:wrap}}
+@media print{body{background:#fff;color:#000}.felad,.eredmeny,.kapu{background:#fff;border-color:#999}}
+</style>
+</head>
+<body>
+
+<div class="oldal" id="kapu">
+  <div class="kapu">
+    <h1>🔑 Azonosítás szükséges</h1>
+    <p id="kapu-uzi">Az oldal megnyitásához add meg a személyes kódodat.</p>
+    <button type="button" id="kapu-gomb" hidden>Kód megadása</button>
+  </div>
+</div>
+
+<div class="oldal" id="tartalom" hidden></div>
+
+<template id="sablon">
+  <a class="vissza" href="index.html">⬅ Vissza az osztályoldalra</a>
+  <h1>Egyenletek röpdolgozat – A csoport</h1>
+  <p class="alcim">8. osztály · 2026. 11. 30. · Feladatlap, megoldókulcs és pontozás</p>
+
+  <h2>Feladatlap</h2>
+
+  <div class="felad">
+    <h3>1. feladat <span class="pt">3 pont</span></h3>
+    <p class="kerd">A-val jelöltük az alaphalmazt. Oldd meg az egyenletet próbálgatással! Mi az igazsághalmaz (megoldáshalmaz)?</p>
+    <div class="m">x<sup>2</sup> + 1 = 5, &nbsp; A = {−2; −1; 0; 1; 2}; &nbsp; I = {?}</div>
+  </div>
+
+  <div class="felad">
+    <h3>2. feladat <span class="pt">3 pont</span></h3>
+    <p class="kerd">Oldd meg a következő egyenletet! (Az alaphalmazt az egyenlet utáni zárójelben adtuk meg.) Mi az igazsághalmaz (megoldáshalmaz)?</p>
+    <div class="m">15 − 8x = 27 &nbsp;(ℤ)  &nbsp; I = {?}</div>
+  </div>
+
+  <div class="felad">
+    <h3>3. feladat <span class="pt">10 pont</span></h3>
+    <p class="kerd">Oldd meg az egyenleteket! Az alaphalmaz a racionális számok halmaza (ℚ).</p>
+    <div class="m">a) 8x − 15 = 5x + 4 − 2x</div>
+    <div class="m">b) 5 − 2x − (3 + 2x) = 2</div>
+    <div class="m">c) <span class="fr"><span>7y</span><span>5</span></span> − <span class="fr"><span>5y</span><span>4</span></span> = <span class="fr"><span>3y</span><span>10</span></span> + <span class="fr"><span>1</span><span>2</span></span></div>
+  </div>
+
+  <div class="felad">
+    <h3>+1. feladat (szorgalmi) <span class="pt sz">+3 pont</span></h3>
+    <p class="kerd">Oldd meg az egyenletet! Az alaphalmaz a racionális számok halmaza (ℚ).</p>
+    <div class="m"><span class="fr"><span>2x − 4</span><span>5</span></span> − <span class="fr"><span>x − 1</span><span>4</span></span> = 1</div>
+  </div>
+
+  <h2>Megoldókulcs és pontozási útmutató</h2>
+
+  <div class="felad">
+    <h3>1. feladat – próbálgatás <span class="pt">3 pont</span></h3>
+    <div class="m">
+      <div class="sor"><span>x = −2: (−2)<sup>2</sup> + 1 = 4 + 1 = 5 <span class="igaz">(igaz)</span></span></div>
+      <div class="sor"><span>x = −1: (−1)<sup>2</sup> + 1 = 1 + 1 = 2 ≠ 5 <span class="hamis">(hamis)</span></span></div>
+      <div class="sor"><span>x = 0: 0<sup>2</sup> + 1 = 0 + 1 = 1 ≠ 5 <span class="hamis">(hamis)</span></span></div>
+      <div class="sor"><span>x = 1: 1<sup>2</sup> + 1 = 1 + 1 = 2 ≠ 5 <span class="hamis">(hamis)</span></span></div>
+      <div class="sor"><span>x = 2: 2<sup>2</sup> + 1 = 4 + 1 = 5 <span class="igaz">(igaz)</span></span><span class="p">2 p</span></div>
+      <div class="sor"><span class="vegso">Megoldáshalmaz: I = {−2; 2}</span><span class="p">1 p</span></div>
+    </div>
+    <p class="megj">A 2 pont a számok mindegyikének megvizsgálásáért jár.</p>
+  </div>
+
+  <div class="felad">
+    <h3>2. feladat <span class="pt">3 pont</span></h3>
+    <div class="m">
+      <div class="sor"><span>Alaphalmaz: ℤ (egész számok)</span></div>
+      <div class="sor"><span>15 − 8x = 27 <span class="n">/ −15</span></span></div>
+      <div class="sor"><span>−8x = 12 <span class="n">/ :(−8)</span></span><span class="p">1 p</span></div>
+      <div class="sor"><span>x = −<span class="fr"><span>12</span><span>8</span></span> = −<span class="fr"><span>3</span><span>2</span></span> = −1,5</span><span class="p">1 p</span></div>
+      <div class="sor"><span>−1,5 ∉ ℤ <span class="n">(nem egész szám)</span></span></div>
+      <div class="sor"><span class="vegso">Megoldáshalmaz: I = ∅</span><span class="p">1 p</span></div>
+    </div>
+  </div>
+
+  <div class="felad">
+    <h3>3. feladat <span class="pt">10 pont</span></h3>
+
+    <div class="alfel">a) 3 pont</div>
+    <div class="m">
+      <div class="sor"><span>Alaphalmaz: ℚ</span></div>
+      <div class="sor"><span>8x − 15 = 5x + 4 − 2x</span></div>
+      <div class="sor"><span>8x − 15 = 3x + 4 <span class="n">/ −3x</span></span><span class="p">1 p</span></div>
+      <div class="sor"><span>5x − 15 = 4 <span class="n">/ +15</span></span></div>
+      <div class="sor"><span>5x = 19 <span class="n">/ :5</span> ⇒ x = <span class="fr"><span>19</span><span>5</span></span> = 3,8</span><span class="p">1 p</span></div>
+      <div class="sor"><span class="vegso">Megoldáshalmaz: I = { <span class="fr"><span>19</span><span>5</span></span> }</span><span class="p">1 p</span></div>
+    </div>
+
+    <div class="alfel">b) 3 pont</div>
+    <div class="m">
+      <div class="sor"><span>Alaphalmaz: ℚ</span></div>
+      <div class="sor"><span>5 − 2x − (3 + 2x) = 2</span></div>
+      <div class="sor"><span>5 − 2x − 3 − 2x = 2 <span class="n">(zárójelbontás)</span></span><span class="p">1 p</span></div>
+      <div class="sor"><span>2 − 4x = 2 <span class="n">/ −2</span></span></div>
+      <div class="sor"><span>−4x = 0 <span class="n">/ :(−4)</span> ⇒ x = 0</span><span class="p">1 p</span></div>
+      <div class="sor"><span class="vegso">Megoldáshalmaz: I = {0}</span><span class="p">1 p</span></div>
+    </div>
+
+    <div class="alfel">c) 4 pont</div>
+    <div class="m">
+      <div class="sor"><span>Alaphalmaz: ℚ</span></div>
+      <div class="sor"><span><span class="fr"><span>7y</span><span>5</span></span> − <span class="fr"><span>5y</span><span>4</span></span> = <span class="fr"><span>3y</span><span>10</span></span> + <span class="fr"><span>1</span><span>2</span></span> <span class="n">/ ·20</span></span><span class="p">1 p</span></div>
+      <div class="sor"><span>4 · 7y − 5 · 5y = 2 · 3y + 10 · 1</span></div>
+      <div class="sor"><span>28y − 25y = 6y + 10 ⇒ 3y = 6y + 10 <span class="n">/ −6y</span></span><span class="p">1 p</span></div>
+      <div class="sor"><span>−3y = 10 <span class="n">/ :(−3)</span> ⇒ y = −<span class="fr"><span>10</span><span>3</span></span></span><span class="p">1 p</span></div>
+      <div class="sor"><span class="vegso">Megoldáshalmaz: I = { −<span class="fr"><span>10</span><span>3</span></span> }</span><span class="p">1 p</span></div>
+    </div>
+  </div>
+
+  <div class="felad">
+    <h3>+1. feladat (szorgalmi) <span class="pt sz">+3 pont</span></h3>
+    <div class="m">
+      <div class="sor"><span><span class="fr"><span>2x − 4</span><span>5</span></span> − <span class="fr"><span>x − 1</span><span>4</span></span> = 1 <span class="n">/ ·20</span></span><span class="p sz">+1 p</span></div>
+      <div class="sor"><span>4(2x − 4) − 5(x − 1) = 20</span></div>
+      <div class="sor"><span>8x − 16 − 5x + 5 = 20 ⇒ 3x − 11 = 20 <span class="n">/ +11</span></span><span class="p sz">+1 p</span></div>
+      <div class="sor"><span>3x = 31 <span class="n">/ :3</span> ⇒ x = <span class="fr"><span>31</span><span>3</span></span></span></div>
+      <div class="sor"><span class="vegso">Megoldáshalmaz: I = { <span class="fr"><span>31</span><span>3</span></span> }</span><span class="p sz">+1 p</span></div>
+    </div>
+  </div>
+
+  <h2>Értékelés</h2>
+  <p>Összesen <strong>16 pont</strong> + 3 szorgalmi pont szerezhető. Részpontszám jár a helyes mérlegelv-alkalmazásra és az összevonásra akkor is, ha számolási hiba csúszik be. A megoldáshalmaz megadására járó 1 pont csak az alaphalmaz helyes figyelembevételével adható meg.</p>
+  <div style="overflow-x:auto">
+    <table>
+      <tr><th>Ponthatár</th><td>0–5 pont</td><td>6–8 pont</td><td>9–11 pont</td><td>12–14 pont</td><td>15–16 pont (+3 p)</td></tr>
+      <tr><th>Érdemjegy</th><td>1 (elégtelen)</td><td>2 (elégséges)</td><td>3 (közepes)</td><td>4 (jó)</td><td>5 (jeles)</td></tr>
+    </table>
+  </div>
+
+  <h2>Pontszámító</h2>
+  <p class="megj">Írd be, hány pontot kaptál a javított dolgozatodra feladatonként. Az eredményt csak te látod, sehová nem küldjük el.</p>
+  <div class="szamolo">
+    <label>1. feladat (max. 3)<input type="number" inputmode="numeric" min="0" max="3" data-max="3"></label>
+    <label>2. feladat (max. 3)<input type="number" inputmode="numeric" min="0" max="3" data-max="3"></label>
+    <label>3/a (max. 3)<input type="number" inputmode="numeric" min="0" max="3" data-max="3"></label>
+    <label>3/b (max. 3)<input type="number" inputmode="numeric" min="0" max="3" data-max="3"></label>
+    <label>3/c (max. 4)<input type="number" inputmode="numeric" min="0" max="4" data-max="4"></label>
+    <label>+1. szorgalmi (max. 3)<input type="number" inputmode="numeric" min="0" max="3" data-max="3"></label>
+  </div>
+  <div class="eredmeny" aria-live="polite" id="eredmeny">Add meg a pontjaidat.</div>
+</template>
+
+<script>
+window.UJITAS_CFG = {
+  mod: 'elo',
+  classId: '8',
+  assignmentType: 'Felmero',
+  taskTitle: 'Egyenletek röpdolgozat – A csoport',
+  setId: 'A',
+  kodEllenorzes: true      // a szerver is ellenőrzi, hogy a kód létezik és a 8. osztályé; beküldés nincs
+};
+</script>
+<script src="../../kozos/v1/betolto.js"></script>
+<script>
+(function () {
+  'use strict';
+  var kapu = document.getElementById('kapu'), tart = document.getElementById('tartalom');
+  var uzi = document.getElementById('kapu-uzi'), gomb = document.getElementById('kapu-gomb');
+
+  function hatar(p) { return p >= 15 ? 5 : p >= 12 ? 4 : p >= 9 ? 3 : p >= 6 ? 2 : 1; }
+  var NEV = { 1: 'elégtelen', 2: 'elégséges', 3: 'közepes', 4: 'jó', 5: 'jeles' };
+
+  function megjelenit() {
+    tart.appendChild(document.getElementById('sablon').content.cloneNode(true));
+    kapu.hidden = true; tart.hidden = false;
+    var inputs = tart.querySelectorAll('.szamolo input'), ki = document.getElementById('eredmeny');
+    function szamol() {
+      var ossz = 0, megadva = 0;
+      inputs.forEach(function (i) {
+        if (i.value === '') return;
+        var v = Math.max(0, Math.min(Number(i.dataset.max), Math.floor(Number(i.value)) || 0));
+        i.value = v; ossz += v; megadva++;
+      });
+      if (!megadva) { ki.textContent = 'Add meg a pontjaidat.'; return; }
+      var g = hatar(ossz);
+      ki.innerHTML = 'Összesen: <strong>' + ossz + ' pont</strong> (a szorgalmi pontokkal együtt) → érdemjegy: <strong>' + g + ' (' + NEV[g] + ')</strong>';
+    }
+    inputs.forEach(function (i) { i.addEventListener('input', szamol); });
+    window.scrollTo(0, 0);
+  }
+
+  async function indul() {
+    gomb.hidden = true;
+    var ok = await UJITAS.run('indulas');
+    if (ok) { megjelenit(); return; }
+    uzi.textContent = 'Kód nélkül nem nyitható meg az oldal.';
+    gomb.hidden = false;
+  }
+  gomb.addEventListener('click', indul);
+  UJITAS.on('kesz', indul);
+})();
+</script>
+</body>
+</html>

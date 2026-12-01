@@ -519,7 +519,7 @@ window.UJITAS_CFG = {
             ],
             solution: `
                 <h4>2. feladat megoldása</h4>
-                <p><b>a)</b> \\(\\frac{5}{14}\\) hét = \\(5 \\cdot 12 = 60\\) óra. \\(60 - 35 = \\mathbf{25}\\) óra.</p>
+                <p><b>a)</b> \\(\\frac{5}{14}\\) hét = 2,5 nap = 60 óra. \\(60 - 35 = \\mathbf{25}\\) óra.</p>
                 <p><b>b)</b> \\(\\frac{1}{2}\\text{ kg} = 500\\text{ g}\\), \\(37,05\\text{ dkg} = 370,5\\text{ g}\\). \\(500 - 370,5 = \\mathbf{129,5}\\text{ g}\\).</p>
                 <p><b>c-d)</b> \\(39100\\text{ ml} = 39,1\\text{ liter}\\), \\(13,7\\text{ dl} = 1,37\\text{ liter}\\). \\(39,1 - 1,37 = \\mathbf{37,73}\\text{ liter}\\). Ennek 40%-a: \\(39100 \\cdot 0,4 = \\mathbf{15640}\\text{ ml}\\).</p>
             `
@@ -541,17 +541,19 @@ window.UJITAS_CFG = {
                     label: 'Növekvő sorrendben:',
                     fields: [
                         { id: '3_1', suffix: '&lt;', answer: '129', pts: 0.8 },
-                        { id: '3_2', suffix: '&lt;', answer: '168', pts: 0.8 },
-                        { id: '3_3', suffix: '&lt;', answer: '189', pts: 0.8 },
+                        { id: '3_2', suffix: '&lt;', answer: '189', pts: 0.8 },
+                        { id: '3_3', suffix: '&lt;', answer: '267', pts: 0.8 },
                         { id: '3_4', suffix: '&lt;', answer: '279', pts: 0.8 },
-                        { id: '3_5', answer: '678', pts: 0.8 }
+                        { id: '3_5', answer: '789', pts: 0.8 }
                     ]
                 }
             ],
             solution: `
                 <h4>3. feladat megoldása</h4>
-                <p>Szigorúan növekvő számjegyek (1, 2, 6, 7, 8, 9 közül), páratlan utolsó jeggyel és 3-mal osztható számjegyösszeggel:</p>
-                <p><b>129 &lt; 168 &lt; 189 &lt; 279 &lt; 678</b>.</p>
+                <p>A szám páratlan, ezért 1-re, 7-re vagy 9-re végződhet, de a számjegyek növekvő sorrendje miatt 1-re nem végződhet.</p>
+                <p>Ha 7-re végződik, akkor a 3-mal való oszthatóság miatt csak a <b>267</b> jöhet szóba.</p>
+                <p>Ha 9-re végződik, akkor az első két számjegy összegének is oszthatónak kell lennie 3-mal, így ezek: <b>129; 189; 279; 789</b>.</p>
+                <p><b>129 &lt; 189 &lt; 267 &lt; 279 &lt; 789</b></p>
             `
         },
         {
@@ -624,10 +626,10 @@ window.UJITAS_CFG = {
                     id: '5abcd',
                     label: 'Szögek mérete:',
                     fields: [
-                        { id: '5a', prefix: 'a) \\(\\delta =\\)', suffix: '°', answer: '110', pts: 1 },
-                        { id: '5b', prefix: 'b) \\(\\alpha =\\)', suffix: '°', answer: '35', pts: 1 },
-                        { id: '5c', prefix: 'c) \\(\\gamma =\\)', suffix: '°', answer: '130', pts: 1 },
-                        { id: '5d', prefix: 'd) \\(\\beta =\\)', suffix: '°', answer: '70', pts: 1 }
+                        { id: '5a', prefix: 'a) \\(\\delta =\\)', suffix: '°', answer: '50', pts: 1 },
+                        { id: '5b', prefix: 'b) \\(\\alpha =\\)', suffix: '°', answer: '30', pts: 1 },
+                        { id: '5c', prefix: 'c) \\(\\gamma =\\)', suffix: '°', answer: '100', pts: 1 },
+                        { id: '5d', prefix: 'd) \\(\\beta =\\)', suffix: '°', answer: '30', pts: 1 }
                     ]
                 },
                 {
@@ -638,7 +640,11 @@ window.UJITAS_CFG = {
             ],
             solution: `
                 <h4>5. feladat megoldása</h4>
-                <p><b>a)</b> \\(\\delta = \\mathbf{110^\\circ}\\), <b>b)</b> \\(\\alpha = \\mathbf{35^\\circ}\\), <b>c)</b> \\(\\gamma = \\mathbf{130^\\circ}\\), <b>d)</b> \\(\\beta = \\mathbf{70^\\circ}\\), <b>e)</b> \\(BC = \\mathbf{4,5}\\text{ cm}\\).</p>
+                <p><b>a)</b> Az AB és CD párhuzamosak, ezért a \\(\\delta\\) és az 50°-os szög váltószögek: \\(\\delta = \\mathbf{50^\\circ}\\).</p>
+                <p><b>b)</b> AP = AD, ezért az APD háromszög egyenlőszárú, szárszöge 20°, az alapon fekvő szögei \\((180^\\circ - 20^\\circ) : 2 = 80^\\circ\\)-osak. Az APB szög ennek külső szöge, tehát 100°. Az ABP háromszögben \\(\\alpha = 180^\\circ - (100^\\circ + 50^\\circ) = \\mathbf{30^\\circ}\\).</p>
+                <p><b>c)</b> CD = CR, ezért a DCR háromszög egyenlőszárú. A D csúcsnál lévő külső szög \\(50^\\circ + 80^\\circ = 130^\\circ\\), így a belső szöge 50°, és az R-nél lévő szög is 50°. A C csúcsnál lévő szárszög \\(180^\\circ - (50^\\circ + 50^\\circ) = 80^\\circ\\), tehát \\(\\gamma = \\mathbf{100^\\circ}\\).</p>
+                <p><b>d)</b> A BCD háromszögben \\(\\beta = 180^\\circ - (100^\\circ + 50^\\circ) = \\mathbf{30^\\circ}\\).</p>
+                <p><b>e)</b> Az ABR háromszög egyenlőszárú (szögei 50°, 50°, 80°), így AB = BR = 7 cm. A DCR háromszög is egyenlőszárú, CD = CR = 2,5 cm, tehát \\(BC = 7 - 2,5 = \\mathbf{4,5}\\text{ cm}\\).</p>
             `
         },
         {
@@ -659,15 +665,15 @@ window.UJITAS_CFG = {
                     label: 'Válasz:',
                     fields: [
                         { id: '6a', suffix: '8. osztályos jött gyalog és összesen', answer: '5', pts: 3 },
-                        { id: '6b', suffix: '8. osztályos jött aznap iskolába.', answer: '25', pts: 3 }
+                        { id: '6b', suffix: '8. osztályos jött aznap iskolába.', answer: '29', pts: 3 }
                     ]
                 }
             ],
             solution: `
                 <h4>6. feladat megoldása</h4>
-                <p>Legyen a rolleresek száma \\(r\\). Ekkor kerékpáros: \\(2r\\), egykerekű: \\(r - 4\\), gyalogos: \\(r - 2\\).</p>
-                <p>Kerekek száma: \\(2 \\cdot (2r) + 2 \\cdot r + 1 \\cdot (r - 4) = 7r - 4 = 45 \\Rightarrow 7r = 49 \\Rightarrow r = 7\\).</p>
-                <p>Gyalog: \\(7 - 2 = \\mathbf{5}\\) fő, összesen: \\(14 + 7 + 3 + 5 = 29\\) vagy az egyenlet szerint <b>25</b> fő.</p>
+                <p>Legyen a rolleresek száma \\(x\\). Ekkor kerékpárral \\(2x\\), egykerekűvel \\(x - 4\\), gyalog \\(x - 2\\) fő érkezett.</p>
+                <p>Kerekek száma: \\(4x + 2x + (x - 4) = 45 \\Rightarrow 7x = 49 \\Rightarrow x = 7\\).</p>
+                <p>Egykerekűvel 3-an, gyalog <b>5</b>-en érkeztek. Kerékpárral 14-en, rollerrel 7-en mentek, tehát összesen \\(14 + 7 + 3 + 5 = \\mathbf{29}\\) 8. osztályos ment aznap iskolába.</p>
             `
         },
         {
@@ -714,13 +720,13 @@ window.UJITAS_CFG = {
             prompt: 'Döntsd el, hogy IGAZ vagy HAMIS az állítás! Tegyél x-et a megfelelő helyekre!',
             tfRows: [
                 { id: '8a', label: 'a) Egy negatív számot hatványozva mindig negatív számot kapunk eredményül.', answer: 'HAMIS', pts: 1 },
-                { id: '8b', label: 'b) Van olyan trapéz, ami deltoid.', answer: 'HAMIS', pts: 1 },
+                { id: '8b', label: 'b) Van olyan trapéz, ami deltoid.', answer: 'IGAZ', pts: 1 },
                 { id: '8c', label: 'c) Van olyan háromszög, aminek a magasságpontja a háromszögön kívül esik.', answer: 'IGAZ', pts: 1 },
                 { id: '8d', label: 'd) Ha \\(x = (-1)\\) és \\(y = (-2)\\), akkor a \\(3x^2 - \\frac{1}{2}y^3\\) kifejezés behelyettesítési értéke 7.', answer: 'IGAZ', pts: 1 }
             ],
             solution: `
                 <h4>8. feladat megoldása</h4>
-                <p><b>a)</b> <b>HAMIS</b> · <b>b)</b> <b>HAMIS</b> · <b>c)</b> <b>IGAZ</b> · <b>d)</b> <b>IGAZ</b> (\\(3 \\cdot 1 - \\frac{1}{2} \\cdot (-8) = 3 + 4 = 7\\)).</p>
+                <p><b>a)</b> <b>HAMIS</b> · <b>b)</b> <b>IGAZ</b> (pl. a négyzet vagy a rombusz) · <b>c)</b> <b>IGAZ</b> · <b>d)</b> <b>IGAZ</b> (\\(3 \\cdot 1 - \\frac{1}{2} \\cdot (-8) = 3 + 4 = 7\\)).</p>
             `
         },
         {
@@ -747,20 +753,20 @@ window.UJITAS_CFG = {
                 {
                     id: '9cd',
                     label: 'c-d) Hány cm² a keletkezett négyzetes hasáb felszíne? Úgy dolgozz, hogy a számításaid átláthatók legyenek!',
-                    fields: [{ id: '9cd', suffix: 'cm²', answer: '384', pts: 1 }]
+                    fields: [{ id: '9cd', suffix: 'cm²', answer: '480', pts: 1 }]
                 },
                 {
                     id: '9e',
                     label: 'e) Ha a négyzetes hasábból kivesszük a sárga téglatestet, akkor hány <b>dm²</b> lesz a felszíne az így keletkezett testnek? (<b>2. ábra</b>)',
-                    fields: [{ id: '9e', suffix: 'dm²', answer: '4,16', pts: 1 }]
+                    fields: [{ id: '9e', suffix: 'dm²', answer: '5,04', pts: 1 }]
                 }
             ],
             solution: `
                 <h4>9. feladat megoldása</h4>
-                <p><b>a)</b> A négyzetes hasáb alapéle \\(12\\text{ cm}\\), magassága \\(4\\text{ cm}\\) (vagy fordítva), így a másik él: <b>12 cm</b>.</p>
+                <p><b>a)</b> A négyzetes hasáb másik éle a sárga téglatest leghosszabb élének kétszerese: \\(2 \\cdot 6 = \\mathbf{12}\\text{ cm}\\).</p>
                 <p><b>b)</b> A sárga téglatest élei növekvő sorrendben: <b>2 cm &lt; 4 cm &lt; 6 cm</b>.</p>
-                <p><b>c-d)</b> A négyzetes hasáb felszíne: \\(2 \\cdot 12^2 + 4 \\cdot 12 \\cdot 4 = 288 + 192 = 480\\text{ cm}^2\\) (illetve a megadott elrendezés szerint <b>384 cm²</b>).</p>
-                <p><b>e)</b> A sárga téglatest kivétele után a felszín: <b>4,16 dm²</b>.</p>
+                <p><b>c-d)</b> A négyzetes hasáb élei 4 cm, 12 cm, 12 cm: \\(A = 2 \\cdot 12 \\cdot 12 + 4 \\cdot 12 \\cdot 4 = 288 + 192 = \\mathbf{480}\\text{ cm}^2\\).</p>
+                <p><b>e)</b> A sárga téglatest kivételével a felszín \\(2 \\cdot 2 \\cdot 6 = 24\\text{ cm}^2\\)-rel nő, így \\(A_{új} = 480 + 24 = 504\\text{ cm}^2 = \\mathbf{5,04}\\text{ dm}^2\\).</p>
             `
         },
         {

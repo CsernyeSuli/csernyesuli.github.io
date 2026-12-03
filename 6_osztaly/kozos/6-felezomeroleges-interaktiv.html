@@ -101,7 +101,7 @@
 
     .topic-tabs {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 16px;
     }
@@ -482,10 +482,11 @@
     <div id="workArea" hidden>
       <nav class="topic-tabs" aria-label="Témaválasztó">
         <button type="button" class="tab-btn active" data-topic="bisector">1. Szakaszfelező merőleges</button>
-        <button type="button" class="tab-btn" data-topic="onLine">2. Merőleges adott pontban</button>
-        <button type="button" class="tab-btn" data-topic="offLine">3. Merőleges külső pontból</button>
-        <button type="button" class="tab-btn" data-topic="reflect">4. Tengelyes tükrözés</button>
-        <button type="button" class="tab-btn" data-topic="triangle">5. Háromszög (a, b, c)</button>
+        <button type="button" class="tab-btn" data-topic="quarter">2. Szakasz negyedelése</button>
+        <button type="button" class="tab-btn" data-topic="onLine">3. Merőleges adott pontban</button>
+        <button type="button" class="tab-btn" data-topic="offLine">4. Merőleges külső pontból</button>
+        <button type="button" class="tab-btn" data-topic="reflect">5. Tengelyes tükrözés</button>
+        <button type="button" class="tab-btn" data-topic="triangle">6. Háromszög (a, b, c)</button>
       </nav>
 
       <section class="card">
@@ -520,10 +521,18 @@
 
             <div class="slider-row" id="radiusBox">
               <label for="radiusSlider">
-                <span>Körzőnyílás (távolság):</span>
+                <span id="radiusLabel">Körzőnyílás (távolság):</span>
                 <strong id="radiusVal"></strong>
               </label>
               <input type="range" id="radiusSlider" min="40" max="240" value="145">
+            </div>
+
+            <div class="slider-row" id="radius2Box" style="display:none;">
+              <label for="radius2Slider">
+                <span>2. felezés körzőnyílása (AF):</span>
+                <strong id="radius2Val"></strong>
+              </label>
+              <input type="range" id="radius2Slider" min="40" max="300" value="120">
             </div>
 
             <div class="slider-row" id="triSliders" hidden>
@@ -608,8 +617,52 @@
             }
           ]
         },
+        quarter: {
+          title: '2. A szakasz negyedelő pontjának szerkesztése',
+          goal: 'Az AB szakasz negyedelő pontját két felezéssel kapjuk: először megfelezzük AB-t (F pont), majd az AF szakaszt is megfelezzük (N pont).',
+          showRadius: true,
+          showRadius2: true,
+          showTri: false,
+          hasDraggableYellow: false,
+          defaultRadius: 215,
+          defaultRadius2: 120,
+          radiusLabel: '1. felezés körzőnyílása (AB):',
+          hint: `A síkbeli pontokat két kis egymást metsző vonallal (<strong style="color:#f8fafc;">×</strong>) jelöljük. Az <span style="color: var(--amber); font-weight: 700;">A és B pontot elhúzhatod</span> – a szerkesztés bármilyen helyzetű szakaszra működik!`,
+          steps: [
+            'Kiindulás: adott az AB szakasz. A negyedelő pontot két felezéssel kapjuk: először AB-t, majd a keletkező AF szakaszt felezzük meg. Húzd el az A és B pontot, ha szeretnéd!',
+            '1. felezés – Nyisd ki a körzőt az AB szakasz felénél nagyobbra, és húzz körívet A középponttal az AB szakasz két oldalára!',
+            'Ugyanezzel a körzőnyílással húzz körívet B középponttal is! A két ív az M₁ és M₂ pontokban metszi egymást.',
+            'Kössük össze M₁-et és M₂-t! Ez az AB szakasz felezőmerőlegese, amely az AB szakaszt az F felezőpontban metszi: AF = FB.',
+            '2. felezés – Most az AF szakaszt felezzük. Állíts be az AF felénél nagyobb körzőnyílást, és húzz körívet A középponttal!',
+            'Ugyanezzel a körzőnyílással húzz körívet F középponttal is! A két ív a K₁ és K₂ pontokban metszi egymást.',
+            'Kössük össze K₁-et és K₂-t! Ez az AF szakasz felezőmerőlegese, amely az AB szakaszt az N pontban metszi: N az AB szakasz negyedelő pontja, AN = NF = ¼·AB.'
+          ],
+          questions: [
+            {
+              q: 'Hányadrésze az AN szakasz az AB szakasznak?',
+              opts: ['Negyede (AN = ¼·AB)', 'Harmada (AN = ⅓·AB)', 'Fele (AN = ½·AB)'],
+              correct: 0,
+              ok: '✔ Helyes! AF az AB fele, AN pedig az AF fele, így AN az AB negyede.',
+              err: '✘ Gondold végig: AF = ½·AB, és AN = ½·AF. Mennyi ez az AB-hez képest?'
+            },
+            {
+              q: 'Hogyan kapjuk meg a B-hez közelebbi negyedelő pontot?',
+              opts: ['Az FB szakasz felezőmerőlegesét szerkesztjük meg.', 'Az AN szakaszt még egyszer megfelezzük.', 'A körzőnyílást megduplázzuk, és A-ból újra körívet húzunk.'],
+              correct: 0,
+              ok: '✔ Pontosan! Az FB szakasz felezőpontja az AB szakasz ¾ részénél van, így négy egyenlő részre osztjuk az AB szakaszt.',
+              err: '✘ Az F pont az AB felezőpontja. Melyik szakaszt kell megfeleznünk, hogy a B felőli oldalon is megkapjuk a negyedelő pontot?'
+            },
+            {
+              q: 'Mit tapasztalsz, ha a 2. felezésnél a körzőnyílás kisebb az AF felénél?',
+              opts: ['A két körív nem metszi egymást, nem kapjuk meg a K₁ és K₂ pontokat.', 'Az N pont az F pontba kerül.', 'Semmi változás, ugyanúgy megkapjuk az N pontot.'],
+              correct: 0,
+              ok: '✔ Így van! Csak az AF felénél nagyobb körzőnyílással metszik egymást az ívek két pontban.',
+              err: '✘ Próbáld ki: csökkentsd a 2. csúszkát az AF fele alá, és figyeld a köríveket!'
+            }
+          ]
+        },
         onLine: {
-          title: '2. Merőleges szerkesztése az egyenes adott pontjában (C)',
+          title: '3. Merőleges szerkesztése az egyenes adott pontjában (C)',
           goal: 'A C pont körül kimérünk két egyenlő távol lévő pontot (A és B), így visszavezetjük a feladatot a szakaszfelező merőlegesre.',
           showRadius: true,
           showTri: false,
@@ -636,7 +689,7 @@
           ]
         },
         offLine: {
-          title: '3. Merőleges szerkesztése külső pontból (K)',
+          title: '4. Merőleges szerkesztése külső pontból (K)',
           goal: 'A külső K pontból körívvel két pontban (A és B) metsszük az e egyenest, majd megszerkesztjük AB felezőmerőlegesét.',
           showRadius: true,
           showTri: false,
@@ -663,7 +716,7 @@
           ]
         },
         reflect: {
-          title: '4. Tengelyes tükrözés szerkesztése (két választható módszer)',
+          title: '5. Tengelyes tükrözés szerkesztése (két választható módszer)',
           goal: 'A t tengelyre tükrözzük a P pontot. Válaszd ki, számodra melyik szerkesztés átláthatóbb és gyorsabb!',
           showRadius: false,
           showTri: false,
@@ -697,7 +750,7 @@
           ]
         },
         triangle: {
-          title: '5. Háromszög szerkesztése három oldalából (a, b, c)',
+          title: '6. Háromszög szerkesztése három oldalából (a, b, c)',
           goal: 'Adott az a, b és c szakasz. Felveszünk egy egyenest, rámérjük az egyik oldalt (a), majd a két végpontjából a másik két oldal hosszával (b és c) köríveket rajzolunk; a körívek metszéspontja adja a harmadik csúcsot.',
           showRadius: false,
           showTri: true,
@@ -734,6 +787,9 @@
       let triA = 6.0, triB = 4.5, triC = 5.0;
       let freePoint = { x: 165, y: 180 };
       let dragging = false;
+      let radius2 = 120;
+      let qA = { x: 80, y: 235 }, qB = { x: 440, y: 165 };
+      let dragQ = null;
 
       const lineY = 210;
       const A = { x: 140, y: lineY };
@@ -765,7 +821,7 @@
         ];
       }
 
-      function drawCrossPoint(p, label, color, draggableRing) {
+      function drawCrossPoint(p, label, color, draggableRing, lx, ly) {
         const arm = 5;
         ctx.save();
         if (draggableRing) {
@@ -788,7 +844,7 @@
 
         ctx.font = '700 14px system-ui, sans-serif';
         ctx.fillStyle = color || '#f8fafc';
-        ctx.fillText(label, p.x + 9, p.y - 8);
+        ctx.fillText(label, p.x + (lx === undefined ? 9 : lx), p.y + (ly === undefined ? -8 : ly));
         ctx.restore();
       }
 
@@ -836,6 +892,19 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.7;
         if (dotted) ctx.setLineDash([2, 5]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawArcPart(center, r, toward, color) {
+        const d = dist(center, toward);
+        const th = Math.atan2(toward.y - center.y, toward.x - center.x);
+        const a = r > d / 2 ? Math.acos(d / (2 * r)) : 0.35;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, r, th - a - 0.4, th + a + 0.4);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.9;
         ctx.stroke();
         ctx.restore();
       }
@@ -888,6 +957,65 @@
               : `<span class="warn-inline">túl kicsi, nem metszik egymást!</span>`) +
             `</div><div style="margin-top:4px;"><b>PA = ${fmtCm(dA)}</b> | <b>PB = ${fmtCm(dB)}</b>` +
             (onBisector ? ` → <span class="ok-inline">PA = PB (P a felezőmerőlegesen van!)</span>` : '') + `</div>`;
+
+        } else if (currentTopic === 'quarter') {
+          const A2 = qA, B2 = qB;
+          const len = dist(A2, B2);
+          const u = { x: (B2.x - A2.x) / len, y: (B2.y - A2.y) / len };
+          const n = { x: -u.y, y: u.x };
+          const F = { x: (A2.x + B2.x) / 2, y: (A2.y + B2.y) / 2 };
+          const N = { x: (A2.x + F.x) / 2, y: (A2.y + F.y) / 2 };
+          const ok1 = radius > len / 2;
+          const ok2 = radius2 > len / 4;
+          const bis = (p, col) => {
+            ctx.beginPath();
+            ctx.moveTo(p.x - n.x * 190, p.y - n.y * 190);
+            ctx.lineTo(p.x + n.x * 190, p.y + n.y * 190);
+            ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+          };
+          const rm = (p) => {
+            const s = 9;
+            ctx.beginPath();
+            ctx.moveTo(p.x + u.x * s, p.y + u.y * s);
+            ctx.lineTo(p.x + (u.x + n.x) * s, p.y + (u.y + n.y) * s);
+            ctx.lineTo(p.x + n.x * s, p.y + n.y * s);
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.6; ctx.stroke();
+          };
+
+          ctx.beginPath(); ctx.moveTo(A2.x, A2.y); ctx.lineTo(B2.x, B2.y);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+
+          if (currentStep >= 1) drawArcPart(A2, radius, B2, 'rgba(148, 163, 184, 0.8)');
+          if (currentStep >= 2) drawArcPart(B2, radius, A2, 'rgba(148, 163, 184, 0.8)');
+          if (currentStep >= 2 && ok1) {
+            const m = circleIntersections(A2, radius, B2, radius);
+            if (m.length === 2) { drawCrossPoint(m[0], 'M₁', '#7dd3fc', false); drawCrossPoint(m[1], 'M₂', '#7dd3fc', false); }
+          }
+          if (currentStep >= 3 && ok1) { bis(F, 'rgba(251, 191, 36, 0.8)'); rm(F); }
+          if (currentStep >= 4) drawArcPart(A2, radius2, F, 'rgba(52, 211, 153, 0.85)');
+          if (currentStep >= 5) drawArcPart(F, radius2, A2, 'rgba(52, 211, 153, 0.85)');
+          if (currentStep >= 5 && ok2) {
+            const k = circleIntersections(A2, radius2, F, radius2);
+            if (k.length === 2) { drawCrossPoint(k[0], 'K₁', '#7dd3fc', false); drawCrossPoint(k[1], 'K₂', '#7dd3fc', false); }
+          }
+          if (currentStep >= 6 && ok2) { bis(N, '#f87171'); rm(N); }
+
+          drawCrossPoint(A2, 'A', '#38bdf8', true);
+          drawCrossPoint(B2, 'B', '#38bdf8', true);
+          if (currentStep >= 3 && ok1) drawCrossPoint(F, 'F (felező pont)', '#7dd3fc', false, 8, 24);
+          if (currentStep >= 6 && ok1 && ok2) drawCrossPoint(N, 'N (negyedelő pont)', '#f87171', false, 8, -14);
+
+          let h = `<div>AB = <b>${fmtCm(len)}</b> (fele: <b>${fmtCm(len / 2)}</b>)`;
+          if (currentStep >= 1 && currentStep <= 3) {
+            h += ` — körzőnyílás: <b>${fmtCm(radius)}</b> ` + (ok1 ? `<span class="ok-inline">metszik egymást ✔</span>` : `<span class="warn-inline">túl kicsi, nem metszik egymást!</span>`);
+          }
+          h += `</div>`;
+          if (currentStep >= 3 && ok1) h += `<div style="margin-top:4px;">AF = FB = <b>${fmtCm(len / 2)}</b></div>`;
+          if (currentStep >= 4 && currentStep <= 5) {
+            h += `<div style="margin-top:4px;">AF fele: <b>${fmtCm(len / 4)}</b> — körzőnyílás: <b>${fmtCm(radius2)}</b> ` + (ok2 ? `<span class="ok-inline">metszik egymást ✔</span>` : `<span class="warn-inline">túl kicsi, nem metszik egymást!</span>`) + `</div>`;
+          }
+          if (currentStep >= 6 && ok1 && ok2) h += `<div style="margin-top:4px;"><b>AN = ${fmtCm(len / 4)}</b> | <b>NF = ${fmtCm(len / 4)}</b> → <span class="ok-inline">AN = NF = ¼·AB</span></div>`;
+          readout.innerHTML = h;
 
         } else if (currentTopic === 'onLine') {
           ctx.beginPath();
@@ -1096,13 +1224,16 @@
         document.getElementById('prevStep').disabled = currentStep === 0;
         document.getElementById('nextStep').disabled = currentStep >= steps.length - 1;
         document.getElementById('radiusBox').style.display = t.showRadius ? 'block' : 'none';
+        document.getElementById('radius2Box').style.display = t.showRadius2 ? 'block' : 'none';
+        document.getElementById('radiusLabel').textContent = t.radiusLabel || 'Körzőnyílás (távolság):';
+        document.getElementById('radius2Val').textContent = fmtCm(radius2);
         document.getElementById('triSliders').hidden = !t.showTri;
         document.getElementById('radiusVal').textContent = fmtCm(radius);
         document.getElementById('sideAVal').textContent = triA.toFixed(1).replace('.', ',') + ' cm';
         document.getElementById('sideBVal').textContent = triB.toFixed(1).replace('.', ',') + ' cm';
         document.getElementById('sideCSliderVal').textContent = triC.toFixed(1).replace('.', ',') + ' cm';
 
-        document.getElementById('canvasHint').innerHTML = t.hasDraggableYellow
+        document.getElementById('canvasHint').innerHTML = t.hint ? t.hint : t.hasDraggableYellow
           ? `A síkbeli pontokat két kis egymást metsző vonallal (<strong style="color:#f8fafc;">×</strong>) jelöljük. A <span style="color: var(--amber); font-weight: 700;">sárga célkereszttel jelölt P pontot</span> elhúzhatod!`
           : `A síkbeli pontokat két kis egymást metsző vonallal (<strong style="color:#f8fafc;">×</strong>) jelöljük.`;
 
@@ -1175,8 +1306,11 @@
           btn.classList.add('active');
           currentTopic = btn.dataset.topic;
           currentStep = 0;
+          document.getElementById('radiusSlider').max = currentTopic === 'quarter' ? 300 : 240;
           radius = TOPICS[currentTopic].defaultRadius;
+          radius2 = TOPICS[currentTopic].defaultRadius2 || 120;
           document.getElementById('radiusSlider').value = radius;
+          document.getElementById('radius2Slider').value = radius2;
           renderStepInfo();
           renderQuiz();
         });
@@ -1202,12 +1336,24 @@
       document.getElementById('resetStep').addEventListener('click', () => {
         currentStep = 0;
         freePoint = { x: 165, y: 180 };
+        if (currentTopic === 'quarter') {
+          qA = { x: 80, y: 235 }; qB = { x: 440, y: 165 };
+          radius = TOPICS.quarter.defaultRadius; radius2 = TOPICS.quarter.defaultRadius2;
+          document.getElementById('radiusSlider').value = radius;
+          document.getElementById('radius2Slider').value = radius2;
+        }
         renderStepInfo();
       });
 
       document.getElementById('radiusSlider').addEventListener('input', (e) => {
         radius = parseInt(e.target.value, 10);
         document.getElementById('radiusVal').textContent = fmtCm(radius);
+        renderCanvas();
+      });
+
+      document.getElementById('radius2Slider').addEventListener('input', (e) => {
+        radius2 = parseInt(e.target.value, 10);
+        document.getElementById('radius2Val').textContent = fmtCm(radius2);
         renderCanvas();
       });
 
@@ -1235,17 +1381,31 @@
       }
 
       canvas.addEventListener('pointerdown', (e) => {
+        if (currentTopic === 'quarter') {
+          const p = toCanvasCoords(e.clientX, e.clientY);
+          const dA = dist(p, qA), dB = dist(p, qB);
+          if (Math.min(dA, dB) <= 34) dragQ = dA <= dB ? 'A' : 'B';
+          return;
+        }
         if (!TOPICS[currentTopic].hasDraggableYellow) return;
         dragging = true;
         freePoint = toCanvasCoords(e.clientX, e.clientY);
         renderCanvas();
       });
       window.addEventListener('pointermove', (e) => {
+        if (dragQ) {
+          const p = toCanvasCoords(e.clientX, e.clientY);
+          if (dist(p, dragQ === 'A' ? qB : qA) < 100) return;
+          if (dragQ === 'A') qA = p; else qB = p;
+          renderCanvas();
+          return;
+        }
         if (!dragging || !TOPICS[currentTopic].hasDraggableYellow) return;
         freePoint = toCanvasCoords(e.clientX, e.clientY);
         renderCanvas();
       });
       window.addEventListener('pointerup', () => {
+        dragQ = null;
         dragging = false;
       });
 

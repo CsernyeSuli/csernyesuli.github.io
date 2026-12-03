@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Osztály – Négyzetgyökvonás és Pitagorasz-tétel</title>
+  <script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['$$', '$$']]
+    },
+    startup: {
+      pageReady: function () {
+        return MathJax.startup.defaultPageReady().then(function () {
+          if (window.MathJax && MathJax.typesetPromise) {
+            return MathJax.typesetPromise();
+          }
+        });
+      }
+    }
+  };
+  (function () {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+    s.async = true;
+    document.head.appendChild(s);
+  })();
+</script>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #34d399;
+      --sky: #38bdf8;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding-top: 74px;
+      padding-bottom: 48px;
+      background: radial-gradient(circle at top, #0f172a 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    header.top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    header.top-bar h1 {
+      margin: 0;
+      font-size: clamp(0.96rem, 2.2vw, 1.22rem);
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .student-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .start-card {
+      text-align: center;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .start-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      color: var(--emerald);
+    }
+
+    .topic-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn small {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--sky);
+    }
+
+    .tab-btn.active {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.22);
+    }
+
+    .tab-btn.active small {
+      color: #a7f3d0;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      color: var(--emerald);
+    }
+
+    .rule-callout {
+      background: rgba(56, 189, 248, 0.09);
+      border-left: 4px solid var(--sky);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    .ext-link-row {
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    .ext-link-row a {
+      color: #7dd3fc;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .ext-link-row a:hover {
+      color: var(--emerald);
+    }
+
+    .method-switch {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      margin-bottom: 14px;
+    }
+
+    .method-btn {
+      flex: 1 1 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .method-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--sky);
+      color: #7dd3fc;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .canvas-wrap {
+      background: #060d1f;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #081229;
+      touch-action: none;
+    }
+
+    .controls-box {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--sky);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      min-height: 76px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--sky);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #0f172a;
+      border: 0;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #6ee7b7;
+    }
+
+    .btn-finish-back {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+
+    .btn-finish-back:hover:not(:disabled) {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .slider-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      margin-bottom: 6px;
+    }
+
+    .prop-readout {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .warn-inline {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .ok-inline {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .practice-box {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .practice-q {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 12px;
+    }
+
+    .practice-inputs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .practice-inputs input[type="text"] {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-size: 0.96rem;
+      width: 185px;
+    }
+
+    .practice-inputs input[type="text"]:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    .btn-sqrt {
+      padding: 7px 13px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #f8fafc;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-sqrt:hover {
+      border-color: var(--sky);
+      color: var(--emerald);
+    }
+
+    .steps-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border-left: 3px solid var(--amber);
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      display: none;
+    }
+
+    .quiz-item {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #f8fafc;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .fb-box {
+      margin-top: 9px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .fb-box.ok {
+      display: block;
+      background: rgba(52, 211, 153, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .fb-box.err {
+      display: block;
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483005;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .confirm-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: var(--emerald);
+    }
+
+    .confirm-card p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 820px) {
+      .topic-tabs {
+        grid-template-columns: 1fr;
+      }
+      .method-switch {
+        flex-wrap: wrap;
+      }
+      .method-btn {
+        flex: 1 1 100%;
+      }
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+      .student-pill {
+        display: none;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <h1>8. OSZTÁLY – Négyzetgyökvonás és Pitagorasz-tétel</h1>
+    <div class="header-actions">
+      <span class="student-pill" id="studentBadge" hidden><strong id="studentNameDisplay"></strong></span>
+      <button type="button" class="btn btn-finish-back" id="finishBackBtn">⬅ Befejezés / Vissza</button>
+    </div>
+  </header>
+
+  <div class="confirm-backdrop" id="finishModal" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
+    <div class="confirm-card">
+      <h3 id="finishTitle">Biztosan befejezed?</h3>
+      <p id="finishText">Ha az <strong>Igen</strong> gombra kattintasz, visszatérsz a 8. osztály oldalára.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn" id="cancelFinishBtn">Mégsem</button>
+        <button type="button" class="btn btn-primary" id="confirmFinishBtn">Igen</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="start-card" id="startCard">
+      <h2>📐 Interaktív tananyag és gyakorló indítása</h2>
+      <p style="color: #cbd5e1; margin: 0 0 16px;">
+        Add meg a személyes kódodat a gyakorlás indításához! A két egymásra épülő témakör között a felső gombokkal válthatsz.
+      </p>
+      <button type="button" class="btn btn-primary" id="btnStart">Kód megadása és indítás</button>
+    </section>
+
+    <div id="workArea" hidden>
+      <nav class="topic-tabs" aria-label="Témaválasztó">
+        <button type="button" class="tab-btn active" data-topic="sqrt">
+          <span>1. Négyzetgyökvonás (√a)</span>
+          <small>Alapok, négyzetszámok és részleges gyökvonás</small>
+        </button>
+        <button type="button" class="tab-btn" data-topic="pythagoras">
+          <span>2. Pitagorasz-tétel (a² + b² = c²)</span>
+          <small>Átfogó és befogó számítása négyzetgyökvonással</small>
+        </button>
+      </nav>
+
+      <section class="card">
+        <h2 id="topicTitle"></h2>
+        <p id="topicGoal" style="color: var(--muted); margin-top: 0;"></p>
+
+        <div id="ruleCallout" class="rule-callout"></div>
+
+        <div id="subModeSwitch" class="method-switch" role="group" aria-label="Altéma választása"></div>
+
+        <div class="sim-grid">
+          <div class="canvas-wrap">
+            <canvas id="geoCanvas" width="520" height="360"></canvas>
+            <div id="canvasHint" style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;"></div>
+          </div>
+
+          <div class="controls-box">
+            <div class="step-badge" id="stepBadge">1. lépés</div>
+            <div class="step-desc" id="stepDesc"></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" id="prevStep">← Előző lépés</button>
+              <button type="button" class="btn btn-primary" id="nextStep">Következő lépés →</button>
+              <button type="button" class="btn" id="resetStep">Újrakezd</button>
+            </div>
+
+            <div class="slider-row" id="sqrtSliderBox">
+              <label for="sideN">
+                <span>Négyzet oldala (<i>a</i>):</span>
+                <strong id="sideNVal"></strong>
+              </label>
+              <input type="range" id="sideN" min="2" max="12" step="1" value="6">
+            </div>
+
+            <div class="slider-row" id="pythSliderBox" hidden>
+              <label for="legASlider">
+                <span><i>a</i> befogó hossza (AC):</span>
+                <strong id="legAVal"></strong>
+              </label>
+              <input type="range" id="legASlider" min="2" max="12" step="0.5" value="3">
+
+              <label for="legBSlider">
+                <span><i>b</i> befogó hossza (BC):</span>
+                <strong id="legBVal"></strong>
+              </label>
+              <input type="range" id="legBSlider" min="2" max="12" step="0.5" value="4">
+            </div>
+
+            <div class="prop-readout" id="propReadout"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="practiceHeading">✏️ Számolási gyakorló (lépésenkénti levezetéssel)</h2>
+        <p style="color: var(--muted); margin-top: 0; font-size: 0.92rem;">
+          Számold ki az értéket, írd be a mezőbe, majd ellenőrizd! Ha elakadsz, nyisd le a levezetést.
+        </p>
+
+        <div class="practice-box">
+          <div id="practiceQ" class="practice-q"></div>
+          <div class="practice-inputs">
+            <input type="text" id="practiceInput" placeholder="Írd ide a választ..." autocomplete="off">
+            <button type="button" class="btn-sqrt" id="insertSqrtBtn" title="Gyökjel (√) beszúrása a kurzor helyére" aria-label="Gyökjel beszúrása">√</button>
+            <button type="button" class="btn btn-primary" id="checkPracticeBtn">Ellenőrzés</button>
+            <button type="button" class="btn" id="toggleStepsBtn">Levezetés</button>
+            <button type="button" class="btn" id="nextPracticeBtn">Következő feladat →</button>
+          </div>
+          <div id="practiceFb" class="fb-box"></div>
+          <div id="practiceSteps" class="steps-box"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>🧠 Összefüggések és szabályok ellenőrzése</h2>
+        <p style="color: var(--muted); margin-top: 0; font-size: 0.92rem;">
+          Válaszd ki a helyes állítást, és kattints az <strong>Ellenőrzés</strong> gombra!
+        </p>
+        <div id="quizContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    window.UJITAS_CFG = {
+      mod: 'elo',
+      classId: '8',
+      assignmentType: 'Orai',
+      taskTitle: 'Négyzetgyökvonás és Pitagorasz-tétel',
+      setId: '8-negyzetgyok-pitagorasz',
+      kodEllenorzes: true
+    };
+  </script>
+  <script src="https://csernyesuli.github.io/ujitas/kozos/v1/betolto.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RETURN_URL = 'https://csernyesuli.github.io/ujitas/osztaly/8/index.html';
+
+      const TOPICS = {
+        sqrt: {
+          title: '1. Négyzetgyökvonás – geometriai jelentés és szabályok',
+          goal: 'A négyzetgyökvonás a négyzetre emelés megfordítása: ha ismerjük a négyzet területét (\\(T\\)), keressük az oldalhosszát (\\(a\\)).',
+          rule:
+            '<strong>📐 Alapszabály:</strong> Nemnegatív \\(a\\) szám négyzetgyöke (\\(\\sqrt{a}\\)) az a nemnegatív szám, amelynek a négyzete \\(a\\). Fontos: \\(\\sqrt{a + b} \\neq \\sqrt{a} + \\sqrt{b}\\), viszont szorzatnál \\(\\sqrt{a \\cdot b} = \\sqrt{a} \\cdot \\sqrt{b}\\) és tört esetén \\(\\sqrt{\\dfrac{a}{b}} = \\dfrac{\\sqrt{a}}{\\sqrt{b}}\\)!' +
+            '<div class="ext-link-row">🎬 További magyarázat és videók: <a href="https://hu.khanacademy.org/math/az-algebra-alapjai/x17cf222d75f5bcf0:muveletek-szamokkal/x17cf222d75f5bcf0:negyzetgyok/v/introduction-to-square-roots" target="_blank" rel="noopener noreferrer">Khan Academy – A négyzetgyök bevezetése és kapcsolódó anyagok</a></div>',
+          modes: [
+            { id: 'squareArea', label: 'Négyzet területe és oldala (\\(\\sqrt{T} = a\\))' },
+            { id: 'partial', label: 'Részleges gyökvonás (\\(\\sqrt{a^2 \\cdot b} = a\\sqrt{b}\\))' }
+          ],
+          steps: {
+            squareArea: [
+              'Kiindulás: képzelj el egy négyzetet, amelynek ismerjük a területét (\\(T = a^2\\) egységnégyzet).',
+              'A négyzet minden oldala egyenlő hosszú: a sorok és oszlopok száma megegyezik (\\(a \\cdot a = T\\)).',
+              'A négyzetgyökvonás megadja az oldal hosszát a területből: \\(a = \\sqrt{T}\\). Állítsd a csúszkát, és figyeld az összefüggést!'
+            ],
+            partial: [
+              'Ha a gyökjel alatti szám nem négyzetszám (pl. \\(\\sqrt{72}\\)), keressük a legnagyobb négyzetszám osztóját: \\(72 = 36 \\cdot 2\\).',
+              'Szorzat négyzetgyöke egyenlő a tényezők négyzetgyökének szorzatával: \\(\\sqrt{36 \\cdot 2} = \\sqrt{36} \\cdot \\sqrt{2}\\).',
+              'A négyzetszámból gyököt vonunk (\\(\\sqrt{36} = 6\\)), a maradék a gyökjel alatt marad: eredmény \\(6\\sqrt{2}\\).'
+            ]
+          },
+          practices: [
+            {
+              q: 'Számítsd ki: \\(\\sqrt{169}\\)',
+              accepted: ['13'],
+              steps: [
+                '1. Melyik nemnegatív szám négyzete \\(169\\)?',
+                '2. Azonos átalakítás négyzetre írással: \\(\\sqrt{169} = \\sqrt{13^2} = 13\\).',
+                '3. Ellenőrzés: \\(13 \\cdot 13 = 169\\).'
+              ]
+            },
+            {
+              q: 'Számítsd ki: \\(\\sqrt{0,64}\\)',
+              accepted: ['0,8', '0.8'],
+              steps: [
+                '1. Azonos átalakítás (tizedestört → tört): \\(0,64 = \\dfrac{64}{100}\\), így a feladat: \\(\\sqrt{\\dfrac{64}{100}}\\).',
+                '2. Tört négyzetgyökének azonossága: \\(\\sqrt{\\dfrac{64}{100}} = \\dfrac{\\sqrt{64}}{\\sqrt{100}} = \\dfrac{8}{10} = 0,8\\).',
+                '3. Másik azonos átalakítás (négyzetre írás): \\(\\sqrt{\\dfrac{64}{100}} = \\sqrt{\\dfrac{8^2}{10^2}} = \\sqrt{\\left(\\dfrac{8}{10}\\right)^2} = \\dfrac{8}{10} = 0,8\\).',
+                '4. Ellenőrzés: \\(0,8 \\cdot 0,8 = 0,64\\).'
+              ]
+            },
+            {
+              q: 'Vond ki a gyökjel alól a lehető legtöbb tényezőt: \\(\\sqrt{50}\\) (használd a <b>√</b> gombot, vagy írd így: 5gyok2)',
+              accepted: ['5√2', '5*gyok2', '5gyok2', '5*gyök2', '5gyök2'],
+              steps: [
+                '1. Azonos átalakítás szorzattá bontással: \\(50 = 25 \\cdot 2\\), így \\(\\sqrt{50} = \\sqrt{25 \\cdot 2}\\).',
+                '2. Szorzat négyzetgyökének azonossága: \\(\\sqrt{25 \\cdot 2} = \\sqrt{25} \\cdot \\sqrt{2} = \\sqrt{5^2} \\cdot \\sqrt{2}\\).',
+                '3. Az egyszerűsített alak: \\(5\\sqrt{2}\\).'
+              ]
+            },
+            {
+              q: 'Számítsd ki: \\(\\sqrt{36 + 64}\\)',
+              accepted: ['10'],
+              steps: [
+                '1. Először a gyökjel alatti összeadást végezzük el: \\(\\sqrt{36 + 64} = \\sqrt{100}\\).',
+                '2. Ezután vonunk négyzetgyököt: \\(\\sqrt{100} = \\sqrt{10^2} = 10\\).',
+                '3. Figyelem: \\(\\sqrt{36} + \\sqrt{64} = 6 + 8 = 14\\) más eredményt adna!'
+              ]
+            }
+          ],
+          questions: [
+            {
+              q: 'Mennyi \\(\\sqrt{9 + 16}\\) értéke?',
+              opts: [
+                '5, mert először összeadunk (\\(9 + 16 = 25\\)), majd gyököt vonunk (\\(\\sqrt{25} = 5\\)).',
+                '7, mert \\(\\sqrt{9} + \\sqrt{16} = 3 + 4 = 7\\).',
+                '25, mert a gyökvonás eltünteti a plusz jelet.'
+              ],
+              correct: 0,
+              ok: '✔ Helyes! Az összeadás a gyökjel alatt elsőbbséget élvez: \\(\\sqrt{25} = 5\\). Pontosan ez a Pitagorasz-tétel lényege is (\\(3^2 + 4^2 = 5^2\\))!',
+              err: '✘ Vigyázat! Összegből nem szabad tagonként gyököt vonni: előbb add össze a gyökjel alatti számokat!'
+            },
+            {
+              q: 'Melyik átalakítás helyes a \\(\\sqrt{48}\\) egyszerűsítésénél?',
+              opts: [
+                '\\(\\sqrt{48} = \\sqrt{16 \\cdot 3} = 4\\sqrt{3}\\)',
+                '\\(\\sqrt{48} = \\sqrt{40 + 8} = 40\\sqrt{8}\\)',
+                '\\(\\sqrt{48} = 24\\), mert megfelezzük a számot'
+              ],
+              correct: 0,
+              ok: '✔ Pontosan! A 48 legnagyobb négyzetszám osztója a 16, így \\(\\sqrt{48} = \\sqrt{16 \\cdot 3} = \\sqrt{16} \\cdot \\sqrt{3} = 4\\sqrt{3}\\).',
+              err: '✘ Keresd meg a 48 legnagyobb négyzetszám osztóját (4, 9, 16, 25... közül)!'
+            }
+          ]
+        },
+
+        pythagoras: {
+          title: '2. Pitagorasz-tétel – összefüggés a derékszögű háromszög oldalai között',
+          goal: 'Derékszögű háromszögben a befogók négyzetének összege egyenlő az átfogó négyzetével. Az oldalhosszhoz négyzetgyököt vonunk.',
+          rule:
+            '<strong>📐 Pitagorasz-tétel:</strong> Ha \\(a\\) és \\(b\\) a két befogó, \\(c\\) pedig a derékszöggel szemközti átfogó, akkor \\(a^2 + b^2 = c^2\\). Ebből \\(c = \\sqrt{a^2 + b^2}\\), befogó keresésekor pedig \\(a = \\sqrt{c^2 - b^2}\\).' +
+            '<div class="ext-link-row">🎬 További magyarázat és videók: <a href="https://hu.khanacademy.org/math/az-algebra-alapjai/x17cf222d75f5bcf0:egyenletek-es-geometria/x17cf222d75f5bcf0:a-pitagorasz-tetel/v/the-pythagorean-theorem" target="_blank" rel="noopener noreferrer">Khan Academy – A Pitagorasz-tétel bevezetése és kapcsolódó anyagok</a></div>',
+          modes: [
+            { id: 'hypotenuse', label: '1. Átfogó keresése: \\(c = \\sqrt{a^2 + b^2}\\)' },
+            { id: 'leg', label: '2. Befogó keresése: \\(a = \\sqrt{c^2 - b^2}\\)' }
+          ],
+          steps: {
+            hypotenuse: [
+              'Kiindulás: adott egy derékszögű háromszög két befogója (\\(a\\) és \\(b\\)). Húzd az A és B csúcsokat a vásznon, vagy használd a csúszkákat!',
+              'Emeljünk négyzeteket a két befogóra (területük \\(a^2\\) és \\(b^2\\)), és adjuk össze a területeiket!',
+              'Az átfogóra (\\(c\\)) emelt négyzet területe pontosan \\(c^2 = a^2 + b^2\\).',
+              'Az átfogó hosszát négyzetgyökvonással kapjuk meg: \\(c = \\sqrt{a^2 + b^2}\\).'
+            ],
+            leg: [
+              'Ha az átfogót (\\(c\\)) és az egyik befogót (\\(b\\)) ismerjük, a hiányzó befogó (\\(a\\)) négyzetét kivonással kapjuk: \\(a^2 = c^2 - b^2\\).',
+              'Behelyettesítés után elvégezzük a négyzetre emelést és a kivonást a gyökjel alatt.',
+              'Végül négyzetgyököt vonunk a különbségből: \\(a = \\sqrt{c^2 - b^2}\\). Vigyázz: mindig az átfogó négyzetéből vonjuk ki a befogó négyzetét!'
+            ]
+          },
+          practices: [
+            {
+              q: 'Derékszögű háromszög befogói \\(a = 6\\text{ cm}\\) és \\(b = 8\\text{ cm}\\). Hány cm az átfogó (\\(c\\))?',
+              accepted: ['10', '10 cm'],
+              steps: [
+                '1. Felírjuk a Pitagorasz-tételt: \\(c^2 = a^2 + b^2\\).',
+                '2. Behelyettesítünk: \\(c^2 = 6^2 + 8^2 = 36 + 64 = 100\\).',
+                '3. Négyzetgyököt vonunk: \\(c = \\sqrt{100} = \\sqrt{10^2} = 10\\text{ cm}\\).'
+              ]
+            },
+            {
+              q: 'Derékszögű háromszög egyik befogója \\(b = 5\\text{ cm}\\), átfogója \\(c = 13\\text{ cm}\\). Hány cm a másik befogó (\\(a\\))?',
+              accepted: ['12', '12 cm'],
+              steps: [
+                '1. Befogót keresünk, ezért kivonunk: \\(a^2 = c^2 - b^2\\).',
+                '2. Behelyettesítünk: \\(a^2 = 13^2 - 5^2 = 169 - 25 = 144\\).',
+                '3. Négyzetgyököt vonunk: \\(a = \\sqrt{144} = \\sqrt{12^2} = 12\\text{ cm}\\).'
+              ]
+            },
+            {
+              q: 'Egy \\(9\\text{ cm}\\) és \\(12\\text{ cm}\\) oldalú téglalap átlójának hossza hány cm?',
+              accepted: ['15', '15 cm'],
+              steps: [
+                '1. A téglalap átlója két derékszögű háromszögre bontja az alakzatot (befogók: \\(9\\text{ cm}\\) és \\(12\\text{ cm}\\)).',
+                '2. \\(d^2 = 9^2 + 12^2 = 81 + 144 = 225\\).',
+                '3. \\(d = \\sqrt{225} = \\sqrt{15^2} = 15\\text{ cm}\\).'
+              ]
+            },
+            {
+              q: 'Derékszögű háromszög befogói \\(a = 5\\text{ cm}\\) és \\(b = 5\\text{ cm}\\). Add meg az átfogót gyökös alakban! (használd a <b>√</b> gombot, vagy pl. 5gyok2)',
+              accepted: ['5√2', '5*gyok2', '5gyok2', '5*gyök2', '5gyök2'],
+              steps: [
+                '1. \\(c^2 = 5^2 + 5^2 = 25 + 25 = 50\\).',
+                '2. Azonos átalakítással szorzattá bontjuk: \\(c = \\sqrt{50} = \\sqrt{25 \\cdot 2} = \\sqrt{25} \\cdot \\sqrt{2} = 5\\sqrt{2}\\text{ cm}\\).',
+                '3. Itt látszik, miért kapcsolódik a részleges gyökvonás a Pitagorasz-tételhez!'
+              ]
+            }
+          ],
+          questions: [
+            {
+              q: 'Melyik oldal áll egyedül a Pitagorasz-tétel egyenletének egyik oldalán (\\(a^2 + b^2 = c^2\\))?',
+              opts: [
+                'Mindig az átfogó (\\(c\\)), vagyis a derékszöggel szemközti leghosszabb oldal.',
+                'Mindig a vízszintesen rajzolt alsó oldal.',
+                'Mindig a legrövidebb befogó.'
+              ],
+              correct: 0,
+              ok: '✔ Helyes! A derékszöggel szemközti oldal (átfogó) négyzete egyenlő a két befogó négyzetének összegével.',
+              err: '✘ Mindig keresd meg a derékszöget: a vele szemben lévő oldal az átfogó (\\(c\\))!'
+            },
+            {
+              q: 'Miért kell négyzetgyököt vonnunk a Pitagorasz-tétel alkalmazásának végén?',
+              opts: [
+                'Mert az \\(a^2 + b^2\\) összeg az átfogó négyzetét (területét, \\(c^2\\)-et) adja meg, nekünk pedig az oldalhossz (\\(c\\)) kell.',
+                'Mert a derékszög \\(90^\circ\\)-os, és \\(90\\) négyzetgyöke \\(9\\).',
+                'Csak akkor kell gyököt vonni, ha az oldalak tizedestörtek.'
+              ],
+              correct: 0,
+              ok: '✔ Nagyszerű! A \\(c^2 = 100\\) még az átfogóra írt négyzet területe, a szakasz hossza \\(\\sqrt{100} = 10\\).',
+              err: '✘ Gondolj a rajzra: a képlet először a \\(c^2\\) területet számolja ki!'
+            }
+          ]
+        }
+      };
+
+      const canvas = document.getElementById('geoCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let currentTopic = 'sqrt';
+      let currentSubMode = 'squareArea';
+      let currentStep = 0;
+      let sideN = 6;
+      let legA = 3;
+      let legB = 4;
+      let practiceIdx = 0;
+
+      const PYTH_ORIGIN = { x: 215, y: 235 };
+      const PYTH_SCALE = 15;
+      let draggingVertex = null;
+
+      function fmtNum(n, dec = 2) {
+        if (Number.isInteger(n)) return String(n);
+        return n.toFixed(dec).replace('.', ',');
+      }
+
+      function drawDragHandle(p, label, color) {
+        const arm = 5;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(p.x - arm, p.y - arm);
+        ctx.lineTo(p.x + arm, p.y + arm);
+        ctx.moveTo(p.x - arm, p.y + arm);
+        ctx.lineTo(p.x + arm, p.y - arm);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.font = '800 14px system-ui, sans-serif';
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, p.x + 11, p.y - 8);
+        ctx.restore();
+      }
+
+      const CANVAS_LOGIC_W = 520;
+      const CANVAS_LOGIC_H = 360;
+
+      function syncCanvasDpr() {
+        const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+        const targetW = Math.round(CANVAS_LOGIC_W * dpr);
+        const targetH = Math.round(CANVAS_LOGIC_H * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderCanvas() {
+        syncCanvasDpr();
+        ctx.clearRect(0, 0, CANVAS_LOGIC_W, CANVAS_LOGIC_H);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 20; x < CANVAS_LOGIC_W; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CANVAS_LOGIC_H); ctx.stroke();
+        }
+        for (let y = 20; y < CANVAS_LOGIC_H; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CANVAS_LOGIC_W, y); ctx.stroke();
+        }
+
+        function drawTrueRadical(x, y, radicandText, fontPx, color) {
+          ctx.save();
+          ctx.font = `700 ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = color;
+
+          const radW = ctx.measureText(radicandText).width;
+          const hookW = Math.max(8, fontPx * 0.42);
+          const dipW = Math.max(6, fontPx * 0.34);
+          const topY = y - fontPx * 0.86;
+          const botY = y + fontPx * 0.14;
+          const hookY = y - fontPx * 0.36;
+          const strokeW = Math.max(1.8, fontPx * 0.085);
+
+          ctx.beginPath();
+          ctx.moveTo(x, hookY);
+          ctx.lineTo(x + hookW * 0.55, hookY - 1);
+          ctx.lineTo(x + hookW + dipW * 0.5, botY);
+          ctx.lineTo(x + hookW + dipW, topY);
+          ctx.lineTo(x + hookW + dipW + radW + Math.max(5, fontPx * 0.22), topY);
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = strokeW;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          ctx.fillText(radicandText, x + hookW + dipW + Math.max(2, fontPx * 0.08), y);
+          ctx.restore();
+
+          return hookW + dipW + radW + Math.max(5, fontPx * 0.22);
+        }
+
+        function drawFormulaRuns(runs, startX, baseY, fontPx, defaultColor) {
+          let cursorX = startX;
+          ctx.save();
+          ctx.font = `700 ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+
+          runs.forEach(run => {
+            const col = run.color || defaultColor;
+            if (run.type === 'sqrt') {
+              const usedW = drawTrueRadical(cursorX, baseY, run.radicand, fontPx, col);
+              cursorX += usedW + (run.gapAfter || Math.max(4, fontPx * 0.18));
+            } else {
+              ctx.fillStyle = col;
+              ctx.fillText(run.text, cursorX, baseY);
+              cursorX += ctx.measureText(run.text).width + (run.gapAfter || 0);
+            }
+          });
+
+          ctx.restore();
+        }
+
+        const readout = document.getElementById('propReadout');
+
+        if (currentTopic === 'sqrt') {
+          if (currentSubMode === 'squareArea') {
+            const area = sideN * sideN;
+            const cell = Math.min(22, Math.floor(230 / sideN));
+            const size = cell * sideN;
+            const sx = 65;
+            const sy = Math.floor((CANVAS_LOGIC_H - size) / 2);
+
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+            ctx.fillRect(sx, sy, size, size);
+
+            if (currentStep >= 1) {
+              ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+              ctx.lineWidth = 1;
+              for (let i = 1; i < sideN; i++) {
+                ctx.beginPath();
+                ctx.moveTo(sx + i * cell, sy);
+                ctx.lineTo(sx + i * cell, sy + size);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(sx, sy + i * cell);
+                ctx.lineTo(sx + size, sy + i * cell);
+                ctx.stroke();
+              }
+            }
+
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.6;
+            ctx.strokeRect(sx, sy, size, size);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '800 18px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`T = ${area}`, sx + size / 2, sy + size / 2 + 6);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '700 14px system-ui, sans-serif';
+            ctx.fillText(`a = ${sideN}`, sx + size / 2, sy + size + 22);
+            ctx.textAlign = 'left';
+            ctx.fillText(`a = ${sideN}`, sx + size + 12, sy + size / 2 + 5);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(320, 85, 175, 185);
+            ctx.strokeRect(320, 85, 175, 185);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 13px system-ui, sans-serif';
+            ctx.fillText('Négyzetre emelés:', 335, 115);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '800 18px system-ui, sans-serif';
+            ctx.fillText(`${sideN}² = ${area}`, 335, 142);
+
+            if (currentStep >= 2) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '700 13px system-ui, sans-serif';
+              ctx.fillText('Négyzetgyökvonás:', 335, 185);
+              ctx.fillStyle = '#34d399';
+              ctx.font = '800 20px system-ui, sans-serif';
+              ctx.fillText(`√${area} = ${sideN}`, 335, 215);
+            }
+
+            readout.innerHTML =
+              `Négyzet területe: <b>T = ${area}</b> → Oldalhossz: <span class="ok-inline">a = √${area} = ${sideN}</span> (mert ${sideN} · ${sideN} = ${area}).`;
+
+          } else {
+            ctx.textAlign = 'left';
+            drawFormulaRuns([
+              { type: 'text', text: 'Példa: ', color: '#38bdf8' },
+              { type: 'sqrt', radicand: '72', color: '#38bdf8' },
+              { type: 'text', text: ' egyszerűsítése', color: '#38bdf8' }
+            ], 36, 52, 18, '#38bdf8');
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(36, 75, 448, 65);
+            ctx.strokeRect(36, 75, 448, 65);
+            drawFormulaRuns([
+              { type: 'text', text: '1. lépés:  ', color: '#e2e8f0' },
+              { type: 'sqrt', radicand: '72', color: '#e2e8f0' },
+              { type: 'text', text: ' = ', color: '#e2e8f0' },
+              { type: 'sqrt', radicand: '36 · 2', color: '#e2e8f0' },
+              { type: 'text', text: '   (36 négyzetszám!)', color: '#e2e8f0' }
+            ], 54, 113, 16, '#e2e8f0');
+
+            if (currentStep >= 1) {
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx.strokeStyle = '#38bdf8';
+              ctx.fillRect(36, 158, 448, 65);
+              ctx.strokeRect(36, 158, 448, 65);
+              drawFormulaRuns([
+                { type: 'text', text: '2. lépés:  ', color: '#7dd3fc' },
+                { type: 'sqrt', radicand: '36 · 2', color: '#7dd3fc' },
+                { type: 'text', text: ' = ', color: '#7dd3fc' },
+                { type: 'sqrt', radicand: '36', color: '#7dd3fc' },
+                { type: 'text', text: ' · ', color: '#7dd3fc' },
+                { type: 'sqrt', radicand: '2', color: '#7dd3fc' }
+              ], 54, 196, 16, '#7dd3fc');
+            }
+
+            if (currentStep >= 2) {
+              ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+              ctx.strokeStyle = '#34d399';
+              ctx.fillRect(36, 241, 448, 72);
+              ctx.strokeRect(36, 241, 448, 72);
+              drawFormulaRuns([
+                { type: 'text', text: '3. lépés:  ', color: '#34d399' },
+                { type: 'sqrt', radicand: '36', color: '#34d399' },
+                { type: 'text', text: ' · ', color: '#34d399' },
+                { type: 'sqrt', radicand: '2', color: '#34d399' },
+                { type: 'text', text: ' = 6 · ', color: '#34d399' },
+                { type: 'sqrt', radicand: '2', color: '#34d399' },
+                { type: 'text', text: ' = 6', color: '#34d399' },
+                { type: 'sqrt', radicand: '2', color: '#34d399' }
+              ], 54, 284, 18, '#34d399');
+            }
+
+            readout.innerHTML =
+              `Szabály: <span class="ok-inline">\\(\\sqrt{a^2 \\cdot b} = a\\sqrt{b}\\)</span> — a négyzetszám tényezőből gyököt vonunk, a többi a gyökjel alatt marad.`;
+            if (window.MathJax && MathJax.typesetPromise) {
+              MathJax.typesetPromise([readout]);
+            }
+          }
+
+        } else {
+          const aSq = Number((legA * legA).toFixed(2));
+          const bSq = Number((legB * legB).toFixed(2));
+          const cSq = Number((aSq + bSq).toFixed(2));
+          const hyp = Math.sqrt(cSq);
+          const isExact = Math.abs(hyp - Math.round(hyp)) < 1e-6;
+
+          const pxA = legA * PYTH_SCALE;
+          const pxB = legB * PYTH_SCALE;
+
+          const pC = { x: PYTH_ORIGIN.x, y: PYTH_ORIGIN.y };
+          const pA = { x: pC.x, y: pC.y - pxA };
+          const pB = { x: pC.x + pxB, y: pC.y };
+
+          if (currentStep >= 1) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.fillRect(pC.x - pxA, pA.y, pxA, pxA);
+            ctx.strokeRect(pC.x - pxA, pA.y, pxA, pxA);
+
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '700 12px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`a² = ${fmtNum(aSq)}`, pC.x - pxA / 2, pA.y + pxA / 2 + 4);
+
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.fillRect(pC.x, pC.y, pxB, pxB);
+            ctx.strokeRect(pC.x, pC.y, pxB, pxB);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText(`b² = ${fmtNum(bSq)}`, pC.x + pxB / 2, pC.y + pxB / 2 + 4);
+          }
+
+          if (currentStep >= 2) {
+            const vx = pB.x - pA.x;
+            const vy = pB.y - pA.y;
+            const nx = vy;
+            const ny = -vx;
+
+            const pA2 = { x: pA.x + nx, y: pA.y + ny };
+            const pB2 = { x: pB.x + nx, y: pB.y + ny };
+
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.lineTo(pB2.x, pB2.y);
+            ctx.lineTo(pA2.x, pA2.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.18)';
+            ctx.fill();
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const midX = (pA.x + pB2.x) / 2;
+            const midY = (pA.y + pB2.y) / 2;
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = '800 13px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`c² = ${fmtNum(cSq)}`, midX, midY + 4);
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(pC.x, pC.y);
+          ctx.lineTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(pC.x, pC.y - 11, 11, 11);
+
+          ctx.font = '700 13px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('C (90°)', pC.x - 8, pC.y + 16);
+
+          ctx.font = '700 13px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText(`a = ${fmtNum(legA, 1)}`, pC.x - 8, (pC.y + pA.y) / 2 + 5);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(`b = ${fmtNum(legB, 1)}`, (pC.x + pB.x) / 2, pC.y + 18);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#34d399';
+          const cText = isExact ? `c = ${Math.round(hyp)}` : `c = √${fmtNum(cSq)} ≈ ${fmtNum(hyp)}`;
+          ctx.fillText(cText, (pA.x + pB.x) / 2 + 10, (pA.y + pB.y) / 2 - 6);
+
+          drawDragHandle(pA, 'A', '#fbbf24');
+          drawDragHandle(pB, 'B', '#fbbf24');
+
+          const hypDisplay = isExact
+            ? `<b>${Math.round(hyp)}</b> (egész szám — pithagoraszi számhármas!)`
+            : `<b>√${fmtNum(cSq)} ≈ ${fmtNum(hyp)}</b>`;
+
+          readout.innerHTML =
+            `<div><b>a² + b² = c²</b> → ${fmtNum(legA, 1)}² + ${fmtNum(legB, 1)}² = ${fmtNum(aSq)} + ${fmtNum(bSq)} = <b>${fmtNum(cSq)}</b></div>` +
+            `<div style="margin-top:4px;">Négyzetgyökvonással: <span class="ok-inline">c = √${fmtNum(cSq)} = ${hypDisplay}</span></div>`;
+        }
+      }
+
+      function renderSubModes() {
+        const box = document.getElementById('subModeSwitch');
+        const modes = TOPICS[currentTopic].modes;
+        box.innerHTML = '';
+        modes.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'method-btn' + (m.id === currentSubMode ? ' active' : '');
+          btn.innerHTML = m.label;
+          btn.addEventListener('click', () => {
+            currentSubMode = m.id;
+            currentStep = 0;
+            renderSubModes();
+            renderStepInfo();
+          });
+          box.appendChild(btn);
+        });
+        if (window.MathJax && MathJax.typesetPromise) {
+          MathJax.typesetPromise([box]);
+        }
+      }
+
+      function renderStepInfo() {
+        const t = TOPICS[currentTopic];
+        const steps = t.steps[currentSubMode];
+
+        const topicGoalEl = document.getElementById('topicGoal');
+        const ruleCalloutEl = document.getElementById('ruleCallout');
+        const stepDescEl = document.getElementById('stepDesc');
+
+        document.getElementById('topicTitle').textContent = t.title;
+        topicGoalEl.innerHTML = t.goal;
+        ruleCalloutEl.innerHTML = t.rule;
+
+        document.getElementById('stepBadge').textContent = `${currentStep + 1}. / ${steps.length}. lépés`;
+        stepDescEl.innerHTML = steps[currentStep];
+
+        if (window.MathJax && MathJax.typesetPromise) {
+          MathJax.typesetPromise([topicGoalEl, ruleCalloutEl, stepDescEl]);
+        }
+        document.getElementById('prevStep').disabled = currentStep === 0;
+        document.getElementById('nextStep').disabled = currentStep >= steps.length - 1;
+
+        document.getElementById('sqrtSliderBox').hidden = !(currentTopic === 'sqrt' && currentSubMode === 'squareArea');
+        document.getElementById('pythSliderBox').hidden = currentTopic !== 'pythagoras';
+
+        document.getElementById('sideNVal').textContent = `${sideN} (terület: ${sideN * sideN})`;
+        document.getElementById('legAVal').textContent = `${fmtNum(legA, 1)} egység`;
+        document.getElementById('legBVal').textContent = `${fmtNum(legB, 1)} egység`;
+        document.getElementById('legASlider').value = legA;
+        document.getElementById('legBSlider').value = legB;
+
+        if (currentTopic === 'sqrt') {
+          document.getElementById('canvasHint').innerHTML = currentSubMode === 'squareArea'
+            ? 'Állítsd a <b>Négyzet oldala (a)</b> csúszkát, és léptesd a folyamatot a gombokkal!'
+            : 'Léptesd a levezetést a <b>Következő lépés →</b> gombbal, és figyeld a szorzattá bontást!';
+        } else {
+          document.getElementById('canvasHint').innerHTML =
+            'Húzd a vásznon a <span style="color: var(--amber); font-weight: 700;">sárga A és B csúcsokat</span> egérrel vagy érintéssel, vagy állítsd a csúszkákat!';
+        }
+
+        renderCanvas();
+      }
+
+      function toCanvasCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = CANVAS_LOGIC_W / rect.width;
+        const scaleY = CANVAS_LOGIC_H / rect.height;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (currentTopic !== 'pythagoras') return;
+        const pt = toCanvasCoords(e.clientX, e.clientY);
+        const pA = { x: PYTH_ORIGIN.x, y: PYTH_ORIGIN.y - legA * PYTH_SCALE };
+        const pB = { x: PYTH_ORIGIN.x + legB * PYTH_SCALE, y: PYTH_ORIGIN.y };
+
+        const dA = Math.hypot(pt.x - pA.x, pt.y - pA.y);
+        const dB = Math.hypot(pt.x - pB.x, pt.y - pB.y);
+
+        if (Math.min(dA, dB) <= 32) {
+          draggingVertex = dA <= dB ? 'A' : 'B';
+          canvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!draggingVertex || currentTopic !== 'pythagoras') return;
+        const pt = toCanvasCoords(e.clientX, e.clientY);
+
+        if (draggingVertex === 'A') {
+          const rawA = (PYTH_ORIGIN.y - pt.y) / PYTH_SCALE;
+          const snappedA = Math.round(rawA * 2) / 2;
+          legA = Math.max(2, Math.min(12, snappedA));
+        } else if (draggingVertex === 'B') {
+          const rawB = (pt.x - PYTH_ORIGIN.x) / PYTH_SCALE;
+          const snappedB = Math.round(rawB * 2) / 2;
+          legB = Math.max(2, Math.min(12, snappedB));
+        }
+        renderStepInfo();
+      });
+
+      window.addEventListener('pointerup', () => {
+        draggingVertex = null;
+      });
+
+      function normAns(s) {
+        return s.trim().toLowerCase().replace(/\s+/g, '');
+      }
+
+function renderPractice() {
+  const list = TOPICS[currentTopic].practices;
+  const item = list[practiceIdx % list.length];
+  const qEl = document.getElementById('practiceQ');
+  qEl.innerHTML = `${(practiceIdx % list.length) + 1}. feladat: ${item.q}`;
+  document.getElementById('practiceInput').value = '';
+
+  const fb = document.getElementById('practiceFb');
+  fb.className = 'fb-box';
+  fb.textContent = '';
+
+  const stepsEl = document.getElementById('practiceSteps');
+  stepsEl.style.display = 'none';
+  stepsEl.innerHTML = item.steps.map(s => `<div style="margin-bottom:6px;">${s}</div>`).join('');
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([qEl, stepsEl]);
+  }
+}      function renderQuiz() {
+        const box = document.getElementById('quizContainer');
+        const qs = TOPICS[currentTopic].questions;
+        box.innerHTML = '';
+
+        qs.forEach((item, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'quiz-item';
+          let chosen = null;
+
+          const qEl = document.createElement('div');
+          qEl.className = 'quiz-q';
+          qEl.innerHTML = `${idx + 1}. ${item.q}`;
+
+          const optList = document.createElement('div');
+          optList.className = 'opt-list';
+
+          const btns = item.opts.map((txt, oIdx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt-btn';
+            b.innerHTML = txt;
+            b.addEventListener('click', () => {
+              chosen = oIdx;
+              btns.forEach(x => x.classList.remove('selected'));
+              b.classList.add('selected');
+            });
+            optList.appendChild(b);
+            return b;
+          });
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'btn btn-primary';
+          checkBtn.style.marginTop = '10px';
+          checkBtn.textContent = 'Ellenőrzés';
+
+          const fb = document.createElement('div');
+          fb.className = 'fb-box';
+
+          checkBtn.addEventListener('click', () => {
+            if (chosen === null) {
+              fb.className = 'fb-box err';
+              fb.textContent = 'Előbb válassz ki egy lehetőséget!';
+              return;
+            }
+            if (chosen === item.correct) {
+              fb.className = 'fb-box ok';
+              fb.innerHTML = item.ok;
+            } else {
+              fb.className = 'fb-box err';
+              fb.innerHTML = item.err;
+            }
+            if (window.MathJax && MathJax.typesetPromise) {
+              MathJax.typesetPromise([fb]);
+            }
+          });
+
+          wrap.append(qEl, optList, checkBtn, fb);
+          box.appendChild(wrap);
+        });
+
+        if (window.MathJax && MathJax.typesetPromise) {
+          MathJax.typesetPromise([box]);
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentTopic = btn.dataset.topic;
+          currentSubMode = TOPICS[currentTopic].modes[0].id;
+          currentStep = 0;
+          practiceIdx = 0;
+          renderSubModes();
+          renderStepInfo();
+          renderPractice();
+          renderQuiz();
+        });
+      });
+
+      document.getElementById('prevStep').addEventListener('click', () => {
+        if (currentStep > 0) { currentStep--; renderStepInfo(); }
+      });
+      document.getElementById('nextStep').addEventListener('click', () => {
+        const steps = TOPICS[currentTopic].steps[currentSubMode];
+        if (currentStep < steps.length - 1) { currentStep++; renderStepInfo(); }
+      });
+      document.getElementById('resetStep').addEventListener('click', () => {
+        currentStep = 0;
+        if (currentTopic === 'pythagoras') {
+          legA = 3;
+          legB = 4;
+        }
+        renderStepInfo();
+      });
+
+      document.getElementById('sideN').addEventListener('input', (e) => {
+        sideN = parseInt(e.target.value, 10);
+        renderStepInfo();
+      });
+      document.getElementById('legASlider').addEventListener('input', (e) => {
+        legA = parseFloat(e.target.value);
+        renderStepInfo();
+      });
+      document.getElementById('legBSlider').addEventListener('input', (e) => {
+        legB = parseFloat(e.target.value);
+        renderStepInfo();
+      });
+
+      const practiceInputEl = document.getElementById('practiceInput');
+      const insertSqrtBtn = document.getElementById('insertSqrtBtn');
+
+      insertSqrtBtn.addEventListener('click', () => {
+        const sym = '√';
+        const start = typeof practiceInputEl.selectionStart === 'number'
+          ? practiceInputEl.selectionStart
+          : practiceInputEl.value.length;
+        const end = typeof practiceInputEl.selectionEnd === 'number'
+          ? practiceInputEl.selectionEnd
+          : practiceInputEl.value.length;
+        const currentVal = practiceInputEl.value;
+        practiceInputEl.value = currentVal.slice(0, start) + sym + currentVal.slice(end);
+        const nextPos = start + sym.length;
+        practiceInputEl.focus();
+        practiceInputEl.setSelectionRange(nextPos, nextPos);
+      });
+
+      document.getElementById('checkPracticeBtn').addEventListener('click', () => {
+        const val = normAns(document.getElementById('practiceInput').value);
+        const list = TOPICS[currentTopic].practices;
+        const item = list[practiceIdx % list.length];
+        const fb = document.getElementById('practiceFb');
+
+        if (!val) {
+          fb.className = 'fb-box err';
+          fb.textContent = 'Írj be egy választ az ellenőrzéshez!';
+          return;
+        }
+        if (item.accepted.map(normAns).includes(val)) {
+          fb.className = 'fb-box ok';
+          fb.textContent = '✔ Helyes megoldás! Kattints a Következő feladat gombra.';
+        } else {
+          fb.className = 'fb-box err';
+          fb.textContent = '✘ Még nem jó — kattints a Levezetés gombra, és nézd meg a lépéseket!';
+        }
+      });
+
+      document.getElementById('toggleStepsBtn').addEventListener('click', () => {
+        const s = document.getElementById('practiceSteps');
+        s.style.display = s.style.display === 'block' ? 'none' : 'block';
+      });
+
+      document.getElementById('nextPracticeBtn').addEventListener('click', () => {
+        practiceIdx++;
+        renderPractice();
+      });
+
+      const btnStart = document.getElementById('btnStart');
+      const startCard = document.getElementById('startCard');
+      const workArea = document.getElementById('workArea');
+      const finishModal = document.getElementById('finishModal');
+      const finishText = document.getElementById('finishText');
+      const cancelFinishBtn = document.getElementById('cancelFinishBtn');
+      const confirmFinishBtn = document.getElementById('confirmFinishBtn');
+      const finishBackBtn = document.getElementById('finishBackBtn');
+      const studentBadge = document.getElementById('studentBadge');
+      const studentNameDisplay = document.getElementById('studentNameDisplay');
+
+      const belepesIdopont = new Date().toISOString();
+      let aktivanBent = false;
+      let ertesitve = false;
+      let visszalepesFolyamatban = false;
+
+      function kinyerDiakNevet() {
+        const U = window.UJITAS;
+        if (!U) return '';
+        const jeloltek = [
+          U.nev, U.diakNev, U.tanuloNev, U.name,
+          U.diak && (U.diak.nev || U.diak.name),
+          U.tanulo && (U.tanulo.nev || U.tanulo.name),
+          U.user && (U.user.nev || U.user.name),
+          U.adatok && (U.adatok.nev || U.adatok.diakNev || U.adatok.name)
+        ];
+        for (const v of jeloltek) {
+          if (typeof v === 'string' && v.trim()) return v.trim();
+        }
+        return '';
+      }
+
+      function frissitNevJelvenyt() {
+        const nev = kinyerDiakNevet();
+        if (nev) {
+          studentNameDisplay.textContent = nev;
+          studentBadge.hidden = false;
+        } else {
+          studentBadge.hidden = true;
+        }
+        return nev;
+      }
+
+      async function kuldBelepesErtesitest(ok, csendes) {
+        const U = window.UJITAS;
+        if (!aktivanBent || ertesitve || !U || !U.kod || typeof U.kuldes !== 'function') return;
+        ertesitve = true;
+        try {
+          await U.kuldes({
+            event: 'belepes',
+            belepesIdopont: belepesIdopont,
+            ok: ok
+          }, { csendes: !!csendes });
+        } catch (_) {}
+      }
+
+      function visszaterOsztalyOldalra() {
+        visszalepesFolyamatban = true;
+        window.location.href = RETURN_URL;
+      }
+
+      finishBackBtn.addEventListener('click', () => {
+        if (visszalepesFolyamatban) return;
+        const nev = frissitNevJelvenyt();
+        const fejlecSor = nev ? `Tanuló: <strong>${nev}</strong> — ` : '';
+        finishText.innerHTML =
+          `${fejlecSor}Biztosan befejezed?<br>` +
+          `Az <strong>Igen</strong> gombra kattintva visszatérsz a 8. osztály oldalára.`;
+        finishModal.classList.add('open');
+      });
+
+      cancelFinishBtn.addEventListener('click', () => {
+        finishModal.classList.remove('open');
+      });
+
+      confirmFinishBtn.addEventListener('click', async () => {
+        confirmFinishBtn.disabled = true;
+        cancelFinishBtn.disabled = true;
+        try {
+          await kuldBelepesErtesitest('igen_befejezve', false);
+        } finally {
+          finishModal.classList.remove('open');
+          visszaterOsztalyOldalra();
+        }
+      });
+
+      function bindKeret() {
+        const U = window.UJITAS;
+        if (!U) return;
+        U.aktiv = function () {
+          return aktivanBent && !ertesitve && !visszalepesFolyamatban;
+        };
+        U.on('lapvaltas', function () {
+          kuldBelepesErtesitest('figyelmen_kivul_hagyva_lapvaltas', true);
+        });
+        U.on('kilepes', function () {
+          kuldBelepesErtesitest('figyelmen_kivul_hagyva_kilepes', true);
+        });
+      }
+
+      if (window.UJITAS) {
+        bindKeret();
+      } else {
+        window.addEventListener('DOMContentLoaded', bindKeret);
+      }
+
+      btnStart.addEventListener('click', async () => {
+        btnStart.disabled = true;
+        bindKeret();
+
+        if (window.UJITAS && typeof window.UJITAS.run === 'function') {
+          const engedelyezve = await window.UJITAS.run('indulas');
+          if (!engedelyezve || !window.UJITAS.kod) {
+            btnStart.disabled = false;
+            return;
+          }
+        }
+
+        aktivanBent = true;
+        frissitNevJelvenyt();
+        startCard.hidden = true;
+        workArea.hidden = false;
+
+        renderSubModes();
+        renderStepInfo();
+        renderPractice();
+        renderQuiz();
+
+        window.addEventListener('beforeunload', function () {
+          if (visszalepesFolyamatban || !aktivanBent || ertesitve) return;
+          kuldBelepesErtesitest('figyelmen_kivul_hagyva_lapelhagyas', true);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

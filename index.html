@@ -35,20 +35,28 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>// Biztosítjuk, hogy a kód csak akkor fusson le, ha a HTML már teljesen betöltődött
-    window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("felveteliModal");
     const openBtn = document.getElementById("felveteliBtn");
+    const openBtn7 = document.getElementById("felveteliBtn7");
     const closeBtn = document.getElementById("closeModal");
     const startQuizBtn = document.getElementById("startQuizBtn");
-    // Ellenőrizzük a konzolon, hogy minden elemet megtalált-e a program
-    console.log("Modal elemek:", { openBtn, modal, startQuizBtn });
 
-    // Modal megnyitása
-    if (openBtn && modal) {
-        openBtn.addEventListener("click", (e) => {
-            e.preventDefault(); // Megakadályozza az oldal esetleges újratöltődését
+    console.log("Modal elemek:", { openBtn, openBtn7, modal, startQuizBtn });
+
+    const nyisdModal = (e) => {
+        e.preventDefault();
+        if (modal) {
             modal.style.display = "flex";
-        });
+        }
+    };
+
+    if (openBtn) {
+        openBtn.addEventListener("click", nyisdModal);
+    }
+
+    if (openBtn7) {
+        openBtn7.addEventListener("click", nyisdModal);
     }
 
     // Bezárás X gombbal
@@ -69,10 +77,10 @@
     if (startQuizBtn) {
         startQuizBtn.addEventListener("click", (e) => {
             e.preventDefault(); // Biztosítjuk, hogy ne nyomódjon le hibásan semmi más
-            
+
             // Megkeressük a kiválasztott rádiógombot
             const checkedOption = document.querySelector('input[name="feladatsor"]:checked');
-            
+
             if (checkedOption) {
                 console.log("Átirányítás ide:", checkedOption.value);
                 window.location.href = checkedOption.value;
@@ -464,7 +472,8 @@
             <div class="class-card">
                 <h3>6. Osztály</h3>
                 <div class="montage-placeholder">
-                    [ Műveleteksorok egész számokkal ]
+                    [ A GEOMETRIA - Interaktív oldal kibővült ] <br>
+                    <strong>a szakasz negyedelő pontjának szerkesztésével</strong>
                 </div>
                 <a href="6-osztaly.html" class="btn-link">Megnyitás ➔</a>
             </div>
@@ -472,18 +481,28 @@
             <div class="class-card">
                 <h3>7. Osztály</h3>
                 <div class="montage-placeholder">
-                    [ Tovább tanulás előtt állsz. Nézz bele az írásbeli felcételi feladatokba, hogy felkészülj a következő évre! ]
+                    [ Tovább tanulás előtt állsz. Nézz bele az írásbeli felvételi feladatokba, hogy felkészülj a következő évre! ]
                 </div>
-                <a href="felveteli-felkeszito.html" class="btn-link">Megnyitás ➔</a>
+                 <button id="felveteliBtn7" class="btn-felveteli">🏆 Felvételihez</button>
+                <!--<a href="felveteli-felkeszito.html" class="btn-link">Megnyitás ➔</a>-->
+                <!-- <a href="#" id="osztaly7ModalBtn" class="btn-link">Megnyitás ➔</a> -->
             </div>
 
-            <div class="class-card">
+<div class="class-card">
+    <h3>8. Osztály</h3>
+    <div class="montage-placeholder">
+        [ ÚJ INTERAKTÍV TANANYAG ] <br>
+        <strong>Négyzetgyökvonás és Pitagorasz-tétel</strong>
+    </div>
+    <a href="ujitas/osztaly/8/gyok-pitagorasz/8-negyzetgyok-pitagorasz.html" class="btn-link">Megnyitás ➔</a>
+</div></div>
+            <!-- <div class="class-card">
                 <h3>8. Osztály</h3>
                 <div class="montage-placeholder">
                     Középiskolai Felvételi Felkészítő
                 </div>
                 <a href="felveteli-felkeszito.html" class="btn-link">Megnyitás ➔</a>
-            </div>
+            </div> -->
 
         </div>
 

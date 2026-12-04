@@ -318,7 +318,7 @@
             <span>|</span>
             <span>Feladat: <strong id="hud-pos">1 / 10</strong></span>
             <span>|</span>
-            <span>Pontszám: <strong id="hud-score" class="ok-num">0</strong> / 44</span>
+            <span>Pontszám: <strong id="hud-score" class="ok-num">0</strong> / 50</span>
             <span>|</span>
             <span>Feladat idő: <strong id="hud-task-time">0 mp</strong></span>
             <span>|</span>
@@ -366,7 +366,7 @@
 
         <div class="stat-grid">
             <div class="stat-box">
-                <div id="sum-score" class="val">0 / 44</div>
+                <div id="sum-score" class="val">0 / 50</div>
                 <div class="lbl">Elért pontszám</div>
             </div>
             <div class="stat-box">
@@ -978,6 +978,7 @@ rows: [
             st.firstChecked = true;
             st.firstScore = raw;
             st.score = raw;
+            st.firstAnswers = JSON.parse(JSON.stringify(st.answers));
         } else {
             st.score = st.firstScore;
         }
@@ -1031,6 +1032,17 @@ rows: [
         }
     };
 
+    const fieldsOf = (t) => {
+        const out = [];
+        if (t.gridTable) t.gridTable.rows.forEach((r) => r.cells.forEach((c) => {
+            if (!Object.prototype.hasOwnProperty.call(c, 'fixed') && c.answer) out.push(c);
+        }));
+        if (t.rows) t.rows.forEach((r) => r.fields.forEach((f) => out.push(f)));
+        return out;
+    };
+    const firstAns = (s, id) => String((s.firstAnswers || {})[id] == null ? '' : s.firstAnswers[id]).trim();
+    const numHu = (n) => String(n).replace('.', ',');
+
     function buildPayload(reason) {
         const totalScore = Math.round(state.reduce((a, b) => a + b.score, 0) * 100) / 100;
         const pct = MAX_TOTAL ? Math.round((totalScore / MAX_TOTAL) * 100) : 0;
@@ -1039,17 +1051,30 @@ rows: [
             total: MAX_TOTAL,
             grade: pct + '% (' + totalScore + ' / ' + MAX_TOTAL + ' pont)',
             reason: reason,
-            tasks: state.map((s, idx) => ({
-                expression: TASKS[idx].title,
-                correct: s.score >= TASKS[idx].points,
-                finalAnswer: JSON.stringify(s.answers),
-                correctAnswer: TASKS[idx].points + ' pont',
-                seconds: s.seconds,
-                stepErrors: 'Próbálkozások: ' + s.attempts,
-                studentLines: [],
-                correctLines: [],
-                feedback: []
-            }))
+            tasks: state.map((s, idx) => {
+                const t = TASKS[idx];
+                const fl = fieldsOf(t);
+                const studentLines = fl.map((f) => {
+                    const ok = s.firstChecked && ansMatch(firstAns(s, f.id), f.answer);
+                    return f.id + ': ' + (firstAns(s, f.id) || '–') + (ok ? '  ✔ ' : '  ✘ ') +
+                        '(' + numHu(ok ? f.pts : 0) + '/' + numHu(f.pts) + ' p)';
+                });
+                const correctLines = fl.map((f) =>
+                    f.id + ': ' + String(f.answer).split('|')[0] + ' (' + numHu(f.pts) + ' p)');
+                return {
+                    expression: t.title,
+                    correct: s.score >= t.points,
+                    earned: s.score,
+                    max: t.points,
+                    finalAnswer: s.score + ' / ' + t.points + ' pont',
+                    correctAnswer: t.points + ' pont',
+                    seconds: s.seconds,
+                    stepErrors: 'Próbálkozások: ' + s.attempts + (s.solutionShown ? ' (megoldást megnézte)' : ''),
+                    studentLines: studentLines,
+                    correctLines: correctLines,
+                    feedback: []
+                };
+            })
         };
     }
 

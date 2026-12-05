@@ -1,0 +1,147 @@
+# FELADAT
+
+A csernyesuli.github.io (GitHub Pages) oldalamra interaktív, 8. osztályos
+matematika gyakorlóoldalt kell készítened (Egyenletek, egyenlőtlenségek
+algebrai megoldása). A mellékelt fájlok a már működő rendszerem: Google Apps
+Script háttér + HTML/JS felület. Ezt kell kiegészíteni, nem újraírni.
+
+## A MEGLÉVŐ RENDSZER (ezt NEM szabad elrontani vagy kihagyni)
+- saját kódos belépés a feladatlapokra, tanuló azonosítása
+- eredmény e-mailben, és mentés Google Táblázatba (Apps Script)
+- védelem: nyomtatás, jobb klikk, szövegkijelölés, másolás tiltása
+Először olvasd át a csatolt fájlokat, és foglald össze 5-10 mondatban, hogyan
+működnek (belépés, adatküldés, védelem), mielőtt bármit írsz. Ha valami
+hiányzik vagy nem egyértelmű, kérdezz. A meglévő belépési és mentési
+mechanizmust ugyanúgy használd, ahogy a többi feladatlapom.
+
+## AZ ÚJ OLDAL LÉNYEGE
+A tanuló nemcsak végeredményt ad meg, hanem **soronként beírja a levezetését**.
+Az oldal (a tanuló böngészőjében futó JavaScript, szerver nélkül) minden
+lépést ellenőriz, és hiba esetén a helyes irányba tereli. AI/API hívás
+NINCS, minden szabályalapú, offline működik.
+
+### Az ellenőrzés logikája (lépésenkénti ekvivalencia)
+- Egyenlet: bal − jobb elsőfokú kifejezés, két helyen kiértékelve (x=0, x=1)
+  kijön az együttható és a gyök. Két sor ekvivalens, ha a megoldáshalmazuk
+  azonos (azonos gyök; vagy mindkettő azonosság; vagy mindkettő
+  ellentmondás). Pontos számítás kell: használj törteket (pl. math.js
+  `fraction`, vagy saját racionális osztály), ne lebegőpontos közelítést.
+- Egyenlőtlenség: kiértékelés sok tesztértéken (negatív, nulla, tört, nagy
+  és kis számok), a két sor igazságmintázatát összehasonlítva. A relációjel
+  fordítása negatív számmal szorzásnál/osztásnál így kiderül.
+- Alaphalmaz: a végén szűrés az alaphalmazra (pl. ℤ). Ha a gyök nem eleme,
+  a helyes válasz „nincs megoldás az alaphalmazon”.
+- Nevezőben x-et tartalmazó feladatoknál (2/(x−1)=1; 3/(x−2)≥x; 2,1:x=0;
+  42:(−x)=14) kezeld az értelmezési tartományt (nulla nevező kizárva).
+  Ezeknél az 1-2. csoportban helyettesítéses ellenőrzés van, nem
+  levezetés.
+- Elfogadott bevitel: tizedesvessző és tizedespont, `:` és `/` osztás, `*`
+  és `·` szorzás, elhagyott szorzójel (`5(2-x)`, `2x`), szóközök,
+  beágyazott zárójelek `() [] {}`. Értelmes hibaüzenet kell szintaktikai
+  hibára (pl. „Nyitott zárójel maradt”), ez ne számítson hibás
+  lépésnek.
+
+### Visszajelzés, háromszintű
+1. **Hibás lépés** (a megoldáshalmaz megváltozott): jelezd, melyik sornál
+   romlott el, és mondd ki, hogy az előző sorhoz képest nem ekvivalens.
+2. **Hibatípus-felismerés:** a program generáljon tipikus hibás
+   változatokat az előző sorból, és nézze meg, melyik egyezik a tanuló
+   sorával. Kötelező hibatípusok:
+- zárójelbontásnál elfelejtett előjelváltás: −(3+2x) → −3+2x
+- zárójel egyik tagjának kihagyott szorzása: 2(x−3) → 2x−3
+- áthozásnál elfelejtett előjelcsere
+- egyenlőtlenségnél negatív számmal szorzás/osztás után nem fordított
+     relációjel
+- kivonásnál/összevonásnál elszámolás
+   Ilyenkor konkrét, rávezető mondat jön, ami NEM adja meg a megoldást
+   (pl. „Nézd meg a −(3+2x) felbontását: minden tagnak előjelet kell
+   váltania.”).
+3. **Helyes, de nem halad a lépés:** ha ekvivalens, de nem egyszerűbb
+   (ugyanannyi zárójel és tag), jelezd: „Ez helyes, de még lehet
+   egyszerűsíteni.” A haladást zárójelek és tagok számával mérd.
+- „Tipp” gomb: a következő logikus lépésre utal (pl. „Bontsd fel a
+  zárójeleket!”), a tipp felhasználását számold.
+- Zsákutca elleni védelem: ha a tanuló 3 egymást követő hibás lépést ad,
+  mutasd meg a helyes következő lépést.
+- Befejezettség: a levezetés akkor kész, ha az utolsó sor `x = szám`,
+  egyenlőtlenségnél intervallum/halmaz alakú, vagy „nincs megoldás” /
+  „azonosság”. Az utolsó sor ellenőrzése: behelyettesítéses próba.
+
+### A feladatok kezelése
+- A feladatok EGY külön `feladatok.json` fájlban legyenek (csoport, azonosító,
+  szöveg, alaphalmaz, típus, a program által számolt megoldás, tippek),
+  hogy új feladat felvételekor a kódot ne kelljen módosítani.
+- Szép megjelenítés KaTeX-szel, bevitel sima szövegmező + gombsor
+  (`x`, `( )`, `[ ]`, `:`, `·`, `=`, `<`, `>`, `≤`, `≥`). Mobilon is
+  használható legyen (reszponzív, nagy gombok). Ha a MathLive nem
+  bonyolítja túl, használhatod, de a fő bevitel a szövegmező legyen.
+- Külső könyvtárak csak CDN-ről (cdnjs/jsdelivr), rögzített verzióval.
+- Magyar felület, a tanulóhoz illő, barátságos, rövid mondatok.
+
+### Az eredmény mentése (a meglévő Apps Script-tel)
+Az elküldött adatok: tanuló azonosítója, feladatcsoport, feladat, minden
+beírt sor, hibatípusok, tippek száma, megoldva/nem, idő. Ezt a meglévő
+mentési/e-mail mechanizmusba illeszd be. Ha az Apps Script oldalon változtatás kell,
+külön jelezd, és csak a módosítandó függvényt add meg.
+
+## A FELADATOK (4 csoport; a csatolt PDF-ben ugyanezek vannak)
+
+**1. csoport**: Az alaphalmaz A. Oldd meg próbálgatással az egyenleteket.
+Add meg az igazsághalmazt, és jelöld meg, melyek az azonosságok.
+(Felület: elemek kipipálása, az oldal helyettesítéssel ellenőriz.)
+- a) x²+1=5, A={−2;−1;0;1;2}
+- b) 2x+4=3x+6, A={−2;−1;1;0}
+- c) (x−3)(x+1)=x+1, A={−2;−1;0;1;4}
+- d) 2/(x−1)=1, A={−2;−1;0;1;2;3}
+- e) 3x−4=3(x−2)+2, A={1/3;−1;−1/3;1}
+- f) (x−5)(x+5)=x²−25, A={−15;−10;−5;0;5;10;15}
+
+**2. csoport**: Az alaphalmaz A. Oldd meg az egyenlőtlenségeket. Mi az
+igazsághalmaz? Melyek azonos egyenlőtlenségek?
+- a) x²+1<5, A={−3;…;3}
+- b) x−5<x+5, A={−3;…;3}
+- c) 3/(x−2) ≥ x, A={−3;…;3}
+- d) (x−4)(x−2)<0, A={−1;…;5}
+
+**3. csoport**: Oldd meg az egyenleteket, az alaphalmaz ℤ. (Egy válaszmező +
+„nincs megoldás” opció, és válaszonként rövid levezetés lehetősége.)
+- a) x+12,5=7,3  b) x−2,3=5,4  c) 3,2−x=4,2
+- d) −8x=14,4  e) x·(−2,5)=−15  f) 42:(−x)=14
+- g) 12x=−30  h) x:(−7,2)=0  i) 2,1:x=0
+
+**4. csoport**: Oldd meg az egyenleteket. (Ez a teljes soronkénti levezetős
+rész. Új beviteli sor jelenik meg az ellenőrzött sor alatt.)
+- a) 5(2−x)=12x
+- b) 5−2x−(3+2x)=2
+- c) 21+7x=2(x−3)+48−4(3−x)
+- d) 4(x+1)+2(x−3)=3(x−2)+3(x+5)
+- e) (−2)(2−x+1)−(3−x)=5−(x−2)−3(5−x)
+- f) (12x−30):(−6)−(1−2x)=5x−(x−12)
+- g) 4(18−5x)−12(3x−7)=15(2x−16)−6(x+14)
+- h) 4x−2−{x−[3−(x−1)]}=3x−6
+
+# HOGYAN DOLGOZZ (fontos, mert korlátozott a kvóta)
+
+Dolgozz **szakaszokban**, és minden szakasz végén állj meg, és várd meg a
+visszajelzésemet:
+1. A meglévő rendszer összefoglalása + a terv (fájlszerkezet, modulok).
+   Kód még ne legyen.
+2. `ellenorzo.js`: tiszta logikai mag (értelmezés, ekvivalencia,
+   hibatípus-felismerés), UI nélkül, + egy `teszt.html` vagy tesztlista,
+   legalább 15 tesztesettel (a fenti feladatokból + hibás lépésekkel).
+3. `feladatok.json` + a 4. csoport felülete (soronkénti levezetés).
+4. 1-2-3. csoport felülete.
+5. Összekötés a belépéssel, mentéssel és e-mailküldéssel + védelem.
+
+Szabályok a kód kiadásához:
+- Külön fájlokban, kis modulokban dolgozz, hogy javításnál ne kelljen
+  mindent újra kiadni.
+- Javításkor és bővítéskor **csak a módosított függvényt/fájlrészt** add
+  vissza, megjelölve, hol van a helye. Ne írd újra az egész fájlt, ha nem
+  kérem.
+- Ne rövidíts „// ... a többi változatlan ...” megjegyzéssel egy
+  teljes fájl kiadásánál: vagy teljes fájl, vagy kifejezetten csak a
+  módosított rész.
+- Magyarázat röviden, kód mellett; hosszú elméleti kitérők nélkül.
+- Minden szakasz végén írd le, mit kell kipróbálnom, és mit kell majd
+  visszaküldenem, ha hibát találok.

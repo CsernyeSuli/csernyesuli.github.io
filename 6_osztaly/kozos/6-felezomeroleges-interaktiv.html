@@ -204,6 +204,28 @@
       touch-action: none;
     }
 
+    .anim-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .btn-anim {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--sky);
+      color: #7dd3fc;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-anim:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+    }
+
     .controls-box {
       background: rgba(2, 6, 23, 0.72);
       border: 1px solid var(--border);
@@ -430,6 +452,81 @@
       flex-wrap: wrap;
     }
 
+    /* Animáció modal lebegő lap */
+    .anim-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483010;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .anim-modal-backdrop.open {
+      display: flex;
+    }
+
+    .anim-modal-card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .anim-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .anim-modal-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--sky);
+    }
+
+    .anim-close-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .anim-close-btn:hover {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .anim-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .anim-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     @media (max-width: 820px) {
       .topic-tabs {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -466,6 +563,26 @@
       <div class="confirm-actions">
         <button type="button" class="btn" id="cancelFinishBtn">Mégsem</button>
         <button type="button" class="btn btn-primary" id="confirmFinishBtn">Igen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Negyedelő pont szerkesztése – Animáció modal -->
+  <div class="anim-modal-backdrop" id="quarterAnimModal" role="dialog" aria-modal="true" aria-labelledby="quarterAnimTitle">
+    <div class="anim-modal-card">
+      <div class="anim-modal-header">
+        <h3 id="quarterAnimTitle">🎬 Szakasz negyedelő pontjának szerkesztése – Animáció</h3>
+        <button type="button" class="anim-close-btn" id="closeQuarterAnimBtn" aria-label="Bezárás">✕ Bezárás</button>
+      </div>
+      <div class="anim-frame-wrap">
+        <iframe
+          id="quarterAnimIframe"
+          data-src="https://www.robocompass.com/embed?id=1jyb17p6vhnhz"
+          width="560"
+          height="315"
+          frameborder="0"
+          allowfullscreen
+          title="Szakasz negyedelő pontjának szerkesztése animáció"></iframe>
       </div>
     </div>
   </div>
@@ -507,6 +624,9 @@
           <div class="canvas-wrap">
             <canvas id="geoCanvas" width="520" height="360"></canvas>
             <div id="canvasHint" style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;"></div>
+            <div class="anim-bar" id="animBar" hidden>
+              <button type="button" class="btn btn-anim" id="openQuarterAnimBtn">▶ ANIMÁCIÓ</button>
+            </div>
           </div>
 
           <div class="controls-box">
@@ -624,6 +744,7 @@
           showRadius2: true,
           showTri: false,
           hasDraggableYellow: false,
+          hasAnimation: true,
           defaultRadius: 215,
           defaultRadius2: 120,
           radiusLabel: '1. felezés körzőnyílása (AB):',
@@ -1219,6 +1340,7 @@
         document.getElementById('topicTitle').textContent = t.title;
         document.getElementById('topicGoal').textContent = t.goal;
         document.getElementById('reflectExtras').hidden = currentTopic !== 'reflect';
+        document.getElementById('animBar').hidden = !t.hasAnimation;
         document.getElementById('stepBadge').textContent = `${currentStep + 1}. / ${steps.length}. lépés`;
         document.getElementById('stepDesc').textContent = steps[currentStep];
         document.getElementById('prevStep').disabled = currentStep === 0;
@@ -1299,6 +1421,37 @@
           box.appendChild(wrap);
         });
       }
+
+      // =========================================================================
+      // NEGYESEDELŐ PONT ANIMÁCIÓ MODAL KEZELÉSE
+      // =========================================================================
+      const quarterAnimModal = document.getElementById('quarterAnimModal');
+      const openQuarterAnimBtn = document.getElementById('openQuarterAnimBtn');
+      const closeQuarterAnimBtn = document.getElementById('closeQuarterAnimBtn');
+      const quarterAnimIframe = document.getElementById('quarterAnimIframe');
+
+      function openQuarterAnimModal() {
+        if (!quarterAnimIframe.getAttribute('src')) {
+          quarterAnimIframe.setAttribute('src', quarterAnimIframe.dataset.src);
+        }
+        quarterAnimModal.classList.add('open');
+      }
+
+      function closeQuarterAnimModal() {
+        quarterAnimModal.classList.remove('open');
+        quarterAnimIframe.removeAttribute('src');
+      }
+
+      openQuarterAnimBtn.addEventListener('click', openQuarterAnimModal);
+      closeQuarterAnimBtn.addEventListener('click', closeQuarterAnimModal);
+      quarterAnimModal.addEventListener('click', (e) => {
+        if (e.target === quarterAnimModal) closeQuarterAnimModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && quarterAnimModal.classList.contains('open')) {
+          closeQuarterAnimModal();
+        }
+      });
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {

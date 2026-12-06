@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>6h GEOMETRIA – Szerkesztések és tengelyes tükrözés</title>
+  <title>6. GEOMETRIA – Szerkesztések és tengelyes tükrözés</title>
   <style>
     :root {
       --bg: #020617;
@@ -210,6 +210,10 @@
       align-items: center;
       justify-content: flex-start;
       gap: 8px;
+    }
+
+    .anim-bar[hidden] {
+      display: none;
     }
 
     .btn-anim {
@@ -549,7 +553,7 @@
 <body>
 
   <header class="top-bar">
-    <h1>6h GEOMETRIA – Szerkesztések és tengelyes tükrözés</h1>
+    <h1>6. osztály GEOMETRIA – Szerkesztések és tengelyes tükrözés</h1>
     <div class="header-actions">
       <span class="student-pill" id="studentBadge" hidden><strong id="studentNameDisplay"></strong></span>
       <button type="button" class="btn btn-finish-back" id="finishBackBtn">⬅ Befejezés / Vissza</button>
@@ -567,22 +571,21 @@
     </div>
   </div>
 
-  <!-- Negyedelő pont szerkesztése – Animáció modal -->
-  <div class="anim-modal-backdrop" id="quarterAnimModal" role="dialog" aria-modal="true" aria-labelledby="quarterAnimTitle">
+  <!-- Animáció modal (minden témához közös; a robocompass azonosítót a TOPICS.animation adja) -->
+  <div class="anim-modal-backdrop" id="animModal" role="dialog" aria-modal="true" aria-labelledby="animTitle">
     <div class="anim-modal-card">
       <div class="anim-modal-header">
-        <h3 id="quarterAnimTitle">🎬 Szakasz negyedelő pontjának szerkesztése – Animáció</h3>
-        <button type="button" class="anim-close-btn" id="closeQuarterAnimBtn" aria-label="Bezárás">✕ Bezárás</button>
+        <h3 id="animTitle">🎬 Animáció</h3>
+        <button type="button" class="anim-close-btn" id="closeAnimBtn" aria-label="Bezárás">✕ Bezárás</button>
       </div>
       <div class="anim-frame-wrap">
         <iframe
-          id="quarterAnimIframe"
-          data-src="https://www.robocompass.com/embed?id=1jyb17p6vhnhz"
+          id="animIframe"
           width="560"
           height="315"
           frameborder="0"
           allowfullscreen
-          title="Szakasz negyedelő pontjának szerkesztése animáció"></iframe>
+          title="Szerkesztés animáció"></iframe>
       </div>
     </div>
   </div>
@@ -625,7 +628,7 @@
             <canvas id="geoCanvas" width="520" height="360"></canvas>
             <div id="canvasHint" style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;"></div>
             <div class="anim-bar" id="animBar" hidden>
-              <button type="button" class="btn btn-anim" id="openQuarterAnimBtn">▶ ANIMÁCIÓ</button>
+              <button type="button" class="btn btn-anim" id="openAnimBtn">▶ ANIMÁCIÓ</button>
             </div>
           </div>
 
@@ -705,6 +708,7 @@
           showRadius: true,
           showTri: false,
           hasDraggableYellow: true,
+          animation: { id: 'somxnfge2aua', title: 'Szakaszfelező merőleges szerkesztése – Animáció' },
           defaultRadius: 145,
           steps: [
             'Kiindulás: adott az AB szakasz (6,0 cm). A felezőmerőleges minden pontja egyenlő távol van A-tól és B-től.',
@@ -744,7 +748,7 @@
           showRadius2: true,
           showTri: false,
           hasDraggableYellow: false,
-          hasAnimation: true,
+          animation: { id: '1jyb17p6vhnhz', title: 'Szakasz negyedelő pontjának szerkesztése – Animáció' },
           defaultRadius: 215,
           defaultRadius2: 120,
           radiusLabel: '1. felezés körzőnyílása (AB):',
@@ -1340,7 +1344,7 @@
         document.getElementById('topicTitle').textContent = t.title;
         document.getElementById('topicGoal').textContent = t.goal;
         document.getElementById('reflectExtras').hidden = currentTopic !== 'reflect';
-        document.getElementById('animBar').hidden = !t.hasAnimation;
+        document.getElementById('animBar').hidden = !t.animation;
         document.getElementById('stepBadge').textContent = `${currentStep + 1}. / ${steps.length}. lépés`;
         document.getElementById('stepDesc').textContent = steps[currentStep];
         document.getElementById('prevStep').disabled = currentStep === 0;
@@ -1423,33 +1427,36 @@
       }
 
       // =========================================================================
-      // NEGYEDELŐ PONT ANIMÁCIÓ MODAL KEZELÉSE
+      // ANIMÁCIÓ MODAL KEZELÉSE (az aktuális téma TOPICS[...].animation adatai alapján)
       // =========================================================================
-      const quarterAnimModal = document.getElementById('quarterAnimModal');
-      const openQuarterAnimBtn = document.getElementById('openQuarterAnimBtn');
-      const closeQuarterAnimBtn = document.getElementById('closeQuarterAnimBtn');
-      const quarterAnimIframe = document.getElementById('quarterAnimIframe');
+      const animModal = document.getElementById('animModal');
+      const openAnimBtn = document.getElementById('openAnimBtn');
+      const closeAnimBtn = document.getElementById('closeAnimBtn');
+      const animIframe = document.getElementById('animIframe');
+      const animTitle = document.getElementById('animTitle');
 
-      function openQuarterAnimModal() {
-        if (!quarterAnimIframe.getAttribute('src')) {
-          quarterAnimIframe.setAttribute('src', quarterAnimIframe.dataset.src);
-        }
-        quarterAnimModal.classList.add('open');
+      function openAnimModal() {
+        const anim = TOPICS[currentTopic] && TOPICS[currentTopic].animation;
+        if (!anim) return;
+        animTitle.textContent = '🎬 ' + anim.title;
+        animIframe.setAttribute('title', anim.title);
+        animIframe.setAttribute('src', 'https://www.robocompass.com/embed?id=' + anim.id);
+        animModal.classList.add('open');
       }
 
-      function closeQuarterAnimModal() {
-        quarterAnimModal.classList.remove('open');
-        quarterAnimIframe.removeAttribute('src');
+      function closeAnimModal() {
+        animModal.classList.remove('open');
+        animIframe.removeAttribute('src');
       }
 
-      openQuarterAnimBtn.addEventListener('click', openQuarterAnimModal);
-      closeQuarterAnimBtn.addEventListener('click', closeQuarterAnimModal);
-      quarterAnimModal.addEventListener('click', (e) => {
-        if (e.target === quarterAnimModal) closeQuarterAnimModal();
+      openAnimBtn.addEventListener('click', openAnimModal);
+      closeAnimBtn.addEventListener('click', closeAnimModal);
+      animModal.addEventListener('click', (e) => {
+        if (e.target === animModal) closeAnimModal();
       });
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && quarterAnimModal.classList.contains('open')) {
-          closeQuarterAnimModal();
+        if (e.key === 'Escape' && animModal.classList.contains('open')) {
+          closeAnimModal();
         }
       });
 

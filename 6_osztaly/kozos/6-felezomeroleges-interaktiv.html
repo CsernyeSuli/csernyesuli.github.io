@@ -792,6 +792,7 @@
           showRadius: true,
           showTri: false,
           hasDraggableYellow: false,
+          animation: { id: '1h7lw9zn5xtnq', title: 'Merőleges szerkesztése az egyenes adott pontjában – Animáció' },
           defaultRadius: 115,
           steps: [
             'Adott az e egyenes és a rajta fekvő C pont, amelyben a merőlegest szerkesztjük.',
@@ -819,6 +820,7 @@
           showRadius: true,
           showTri: false,
           hasDraggableYellow: true,
+          animation: { id: 'trtmfzf3t5wx', title: 'Merőleges szerkesztése külső pontból – Animáció' },
           defaultRadius: 140,
           steps: [
             'Adott az e egyenes és a rajta kívül fekvő K pont.',
@@ -846,6 +848,10 @@
           showRadius: false,
           showTri: false,
           hasDraggableYellow: true,
+          animations: {
+            twoArcs: { id: 's4xel3izy055', title: 'Tengelyes tükrözés – 1. módszer: tengelyen kiválasztott két pontból – Animáció' },
+            perp: { id: '1ib3p0fzt7uxu', title: 'Tengelyes tükrözés – 2. módszer: a tükrözendő pontból kiindulva – Animáció' }
+          },
           defaultRadius: 120,
           stepsTwoArcs: [
             '1. módszer: adott a t tükörtengely és a tükrözendő P pont.',
@@ -880,6 +886,7 @@
           showRadius: false,
           showTri: true,
           hasDraggableYellow: false,
+          animation: { id: 't4hsenqbt2y8', title: 'Háromszög szerkesztése három oldalából – Animáció' },
           defaultRadius: 120,
           steps: [
             'Vegyünk fel egy egyenest, és körzővel mérjük fel rá az a = BC oldalt (a B és C csúcsokat)!',
@@ -1338,13 +1345,21 @@
         return t.steps;
       }
 
+      // Az aktuális témához (tükrözésnél: a kiválasztott módszerhez) tartozó animáció
+      function getAnimation(topicKey) {
+        const t = TOPICS[topicKey];
+        if (!t) return null;
+        if (t.animations) return t.animations[reflectMethod] || null;
+        return t.animation || null;
+      }
+
       function renderStepInfo() {
         const t = TOPICS[currentTopic];
         const steps = getCurrentSteps();
         document.getElementById('topicTitle').textContent = t.title;
         document.getElementById('topicGoal').textContent = t.goal;
         document.getElementById('reflectExtras').hidden = currentTopic !== 'reflect';
-        document.getElementById('animBar').hidden = !t.animation;
+        document.getElementById('animBar').hidden = !getAnimation(currentTopic);
         document.getElementById('stepBadge').textContent = `${currentStep + 1}. / ${steps.length}. lépés`;
         document.getElementById('stepDesc').textContent = steps[currentStep];
         document.getElementById('prevStep').disabled = currentStep === 0;
@@ -1436,7 +1451,7 @@
       const animTitle = document.getElementById('animTitle');
 
       function openAnimModal() {
-        const anim = TOPICS[currentTopic] && TOPICS[currentTopic].animation;
+        const anim = getAnimation(currentTopic);
         if (!anim) return;
         animTitle.textContent = '🎬 ' + anim.title;
         animIframe.setAttribute('title', anim.title);

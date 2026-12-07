@@ -313,6 +313,11 @@ window.addEventListener("DOMContentLoaded", () => {
     position: relative;
     color: #f3f4f6;
     font-family: sans-serif;
+    max-height: 90vh;
+    max-height: 90dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Bezáró gomb */
@@ -364,7 +369,18 @@ window.addEventListener("DOMContentLoaded", () => {
 /* Választó opciók (Radio list) */
 .quiz-list {
     margin-bottom: 25px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #a855f7 rgba(255, 255, 255, 0.08);
 }
+.quiz-list::-webkit-scrollbar { width: 8px; }
+.quiz-list::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); border-radius: 4px; }
+.quiz-list::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 4px; }
+.modal-icon, .modal-title, .modal-subtitle, .modal-submit-btn { flex-shrink: 0; }
 .quiz-option {
     display: flex;
     align-items: center;
@@ -527,6 +543,10 @@ window.addEventListener("DOMContentLoaded", () => {
     <label class="quiz-option">
         <input type="radio" name="feladatsor" value="felveteli-felkeszito.html" checked>
         <span>Középiskolai Felvételi feladatsor</span>
+    </label>
+    <label class="quiz-option">
+        <input type="radio" name="feladatsor" value="felveteli-gyakorlo-26-2.html">
+        <span>8. Osztály – Központi Írásbeli 2026/2 (2026. 02. 03.) – hivatalos feladatsor</span>
     </label>
     <label class="quiz-option">
         <input type="radio" name="feladatsor" value="felveteli-gyakorlo-6.html">

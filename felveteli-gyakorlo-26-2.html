@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8. Osztály – Központi Írásbeli 2026/2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-2: #0f172a;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --pink: #ec4899;
+            --purple: #8b5cf6;
+            --green: #22c55e;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --border: #334155;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #311042 100%);
+            color: var(--text);
+            padding: 20px 14px 48px;
+        }
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .back-btn {
+            color: #f472b6;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+        }
+        .back-btn:hover { border-color: var(--pink); }
+        .hud {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+        .hud strong { color: #f472b6; }
+        .hud .ok-num { color: #4ade80; }
+        .progress-track {
+            height: 8px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, var(--pink), var(--purple));
+            transition: width 0.25s ease;
+        }
+        .slide-card {
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+        .slide-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+        .slide-title {
+            margin: 0;
+            font-size: 20px;
+            color: #f472b6;
+        }
+        .slide-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+        }
+        .pill {
+            background: var(--card-2);
+            border: 1px solid var(--border);
+            padding: 5px 11px;
+            border-radius: 999px;
+            color: #e2e8f0;
+        }
+        .task-prompt {
+            font-size: 15px;
+            line-height: 1.65;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+        }
+        .task-prompt ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        .task-prompt li { margin-bottom: 4px; }
+        .sub-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .sub-label {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        input.ans-inp {
+            width: 96px;
+            padding: 8px 6px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #020617;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            font-size: 14px;
+        }
+        input.ans-inp.wide-inp {
+            width: 130px;
+        }
+        input.ans-inp.ok {
+            border-color: var(--green);
+            background: rgba(34, 197, 94, 0.22);
+            color: #86efac;
+        }
+        input.ans-inp.bad {
+            border-color: var(--red);
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+        }
+        table.grid-task-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px;
+            font-size: 14px;
+            background: rgba(15, 23, 42, 0.72);
+        }
+        table.grid-task-table th, table.grid-task-table td {
+            border: 1px solid var(--border);
+            padding: 9px 10px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        table.grid-task-table th {
+            background: rgba(15, 23, 42, 0.92);
+            color: #f472b6;
+            font-weight: 700;
+        }
+        table.grid-task-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+        input.tbl-inp {
+            width: 78px;
+            padding: 6px 6px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #020617;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            font-size: 13px;
+        }
+        input.tbl-inp.ok {
+            border-color: var(--green);
+            background: rgba(34, 197, 94, 0.22);
+            color: #86efac;
+        }
+        input.tbl-inp.bad {
+            border-color: var(--red);
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+        }
+        .feedback {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+        .feedback.ok {
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #86efac;
+        }
+        .feedback.bad {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+        .solution-box {
+            margin-top: 16px;
+            background: rgba(15, 23, 42, 0.88);
+            border-left: 4px solid var(--amber);
+            border-radius: 10px;
+            padding: 16px 18px;
+            font-size: 14px;
+            line-height: 1.65;
+            color: #e2e8f0;
+        }
+        .solution-box h4 { margin: 0 0 8px; color: var(--amber); }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-nav { background: #334155; color: #f8fafc; }
+        .btn-nav:hover:not(:disabled) { background: #475569; }
+        .btn-check { background: linear-gradient(135deg, var(--pink), var(--purple)); color: #fff; }
+        .btn-retry { background: #0284c7; color: #fff; }
+        .btn-sol { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+        .btn-finish { background: var(--green); color: #052e16; }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+        .stat-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .stat-box .val { font-size: 24px; font-weight: 800; color: #f472b6; }
+        .stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        table.sum-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+        table.sum-table th, table.sum-table td {
+            border: 1px solid var(--border);
+            padding: 8px 10px;
+            text-align: left;
+        }
+        table.sum-table th { background: rgba(15, 23, 42, 0.85); color: #cbd5e1; }
+        .note-italic {
+            font-style: italic;
+            color: #cbd5e1;
+            font-size: 13.5px;
+        }
+        input.ans-inp.narrow-inp { width: 76px; }
+        input.ans-inp.part, input.tbl-inp.part {
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.2);
+            color: #fde68a;
+        }
+        .fld { border-radius: 8px; border: 1px solid transparent; padding: 4px 6px; }
+        .fld.ok { border-color: var(--green); background: rgba(34, 197, 94, 0.18); }
+        .fld.bad { border-color: var(--red); background: rgba(239, 68, 68, 0.18); }
+        .fld.part { border-color: var(--amber); background: rgba(245, 158, 11, 0.18); }
+        .chk-line { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+        .chk-line input, .chk-cell input { width: 20px; height: 20px; accent-color: var(--pink); cursor: pointer; }
+        table.chk-table { border-collapse: collapse; width: 100%; background: rgba(15, 23, 42, 0.72); }
+        table.chk-table td { border: 1px solid var(--border); padding: 8px 10px; font-size: 14px; vertical-align: middle; }
+        table.chk-table td.chk-cell { width: 44px; text-align: center; }
+        .hint-wrap { margin-top: 12px; }
+        .hint-btn {
+            background: none; border: none; padding: 0; cursor: pointer;
+            color: #fbbf24; font: inherit; font-weight: 700; text-decoration: underline; text-align: left;
+        }
+        .hint-btn:hover { color: #fde68a; }
+        .hint-text {
+            margin-top: 8px; padding: 10px 14px; border-left: 4px solid var(--amber); border-radius: 8px;
+            background: rgba(15, 23, 42, 0.88); color: #e2e8f0; font-size: 14px;
+        }
+        .solution-box img { background: #fff; }
+        .hidden { display: none !important; }
+    
+        .combo-wrap { display: block; padding: 8px; }
+        .combo-title { font-weight: 700; color: #f472b6; margin: 0 0 8px; }
+        .combo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .combo-box { display: flex; border: 2px dashed #64748b; border-radius: 8px; padding: 4px; gap: 0; background: rgba(15, 23, 42, 0.72); }
+        .combo-box.example { border-color: #94a3b8; background: rgba(148, 163, 184, 0.18); }
+        .combo-box.ok { border-color: var(--green); background: rgba(34, 197, 94, 0.2); }
+        .combo-box.dup { border-color: var(--amber); background: rgba(245, 158, 11, 0.2); }
+        .combo-box.bad { border-color: var(--red); background: rgba(239, 68, 68, 0.2); }
+        input.combo-cell, .combo-fix { width: 20%; min-width: 0; aspect-ratio: 1 / 1; text-align: center; font-weight: 800; font-size: 18px;
+            border: 0; border-right: 1px solid #475569; background: transparent; color: #fff; padding: 0; text-transform: uppercase; }
+        input.combo-cell:last-child, .combo-fix:last-child { border-right: 0; }
+        .combo-fix { display: flex; align-items: center; justify-content: center; font-style: italic; color: #cbd5e1; }
+        input.combo-cell:focus { outline: 2px solid #f472b6; outline-offset: -2px; border-radius: 4px; }
+        .opt-row { display: flex; flex-wrap: wrap; gap: 8px 18px; width: 100%; margin-top: 6px; }
+        .opt-line { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; }
+        .opt-line input { width: 18px; height: 18px; accent-color: var(--pink); cursor: pointer; }
+        .solution-box p.pt-note { color: #cbd5e1; font-size: 13px; font-style: italic; }
+        @media (max-width: 560px) { .combo-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+<body oncontextmenu="return false;">
+<div class="wrap">
+    <div class="topbar">
+        <a href="index.html" class="back-btn"><i class="fa-solid fa-house"></i> Vissza a Főoldalra</a>
+        <div class="hud">
+            <span>Diák: <strong id="hud-user">-</strong></span>
+            <span>|</span>
+            <span>Feladat: <strong id="hud-pos">1 / 10</strong></span>
+            <span>|</span>
+            <span>Pontszám: <strong id="hud-score" class="ok-num">0</strong> / 50</span>
+            <span>|</span>
+            <span>Feladat idő: <strong id="hud-task-time">0 mp</strong></span>
+            <span>|</span>
+            <span>Összidő: <strong id="hud-total-time">0:00</strong></span>
+        </div>
+    </div>
+
+    <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- PREZENTÁCIÓS FELADATKÁRTYA -->
+    <div id="slide-view" class="slide-card">
+        <div class="slide-head">
+            <h1 id="slide-title" class="slide-title">1. feladat</h1>
+            <div class="slide-meta">
+                <span id="slide-points" class="pill">5 pont</span>
+                <span id="slide-status" class="pill">Megoldatlan</span>
+            </div>
+        </div>
+
+        <div id="slide-prompt" class="task-prompt"></div>
+        <div id="slide-inputs"></div>
+        <div id="slide-feedback" class="feedback hidden"></div>
+        <div id="slide-solution" class="solution-box hidden"></div>
+
+        <div class="controls">
+            <div class="btn-group">
+                <button id="prev-btn" class="btn btn-nav" onclick="goSlide(-1)"><i class="fa-solid fa-chevron-left"></i> Előző</button>
+                <button id="next-btn" class="btn btn-nav" onclick="goSlide(1)">Következő <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="btn-group">
+                <button id="check-btn" class="btn btn-check" onclick="checkCurrent()"><i class="fa-solid fa-check"></i> Ellenőrzés</button>
+                <button id="retry-btn" class="btn btn-retry" onclick="retryCurrent()"><i class="fa-solid fa-rotate-right"></i> Próbáld újra</button>
+                <button id="sol-btn" class="btn btn-sol" onclick="showSolutionCurrent()"><i class="fa-solid fa-lightbulb"></i> Megoldás</button>
+                <button id="finish-btn" class="btn btn-finish" onclick="finishQuiz('befejezve')"><i class="fa-solid fa-flag-checkered"></i> Lezárás és statisztika</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ZÁRÓ STATISZTIKA NÉZET -->
+    <div id="summary-view" class="slide-card hidden">
+        <h2 style="margin:0 0 8px; color:#f472b6;"><i class="fa-solid fa-chart-pie"></i> Feladatsor összegzés és statisztika</h2>
+        <p id="send-status-msg" style="color:#cbd5e1; font-size:14px; margin:0 0 16px;">Eredmények feldolgozása...</p>
+
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div id="sum-score" class="val">0 / 50</div>
+                <div class="lbl">Elért pontszám</div>
+            </div>
+            <div class="stat-box">
+                <div id="sum-pct" class="val">0%</div>
+                <div class="lbl">Százalékos teljesítmény</div>
+            </div>
+            <div class="stat-box">
+                <div id="sum-time" class="val">0:00</div>
+                <div class="lbl">Összes eltöltött idő</div>
+            </div>
+            <div class="stat-box">
+                <div id="sum-weak" class="val">0</div>
+                <div class="lbl">Gyakorlandó feladatok</div>
+            </div>
+        </div>
+
+        <table class="sum-table">
+            <thead>
+                <tr>
+                    <th>Feladat</th>
+                    <th>Állapot</th>
+                    <th>Pont</th>
+                    <th>Idő</th>
+                    <th>Próbálkozás</th>
+                </tr>
+            </thead>
+            <tbody id="sum-tbody"></tbody>
+        </table>
+
+        <div style="margin:20px 0; padding:16px; border-radius:12px; background:rgba(15,23,42,0.6); border:1px solid rgba(251,191,36,0.3); text-align:center;">
+            <p style="margin:0 0 6px; color:#e2e8f0; line-height:1.5;">A következő lapon meg tudod nézni a kidolgozós feladatok egy-egy lehetséges megoldását és pontozását.</p>
+            <p style="margin:0 0 14px; color:#fbbf24; font-weight:bold;">Csak a próbafelvételi megírása után érdemes megnézni.</p>
+            <a href="8_osztaly/felveteli-gyakorlo-26-2-megoldokulcs.pdf" target="_blank" rel="noopener" class="btn btn-sol" style="text-decoration:none; display:inline-block;"><i class="fa-solid fa-file-pdf"></i> Megoldások és pontozás (PDF)</a>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-nav" onclick="backToSlides()"><i class="fa-solid fa-eye"></i> Vissza a feladatokhoz</button>
+            <a href="index.html" class="btn btn-check" style="text-decoration:none;"><i class="fa-solid fa-house"></i> Főoldal</a>
+        </div>
+    </div>
+</div>
+
+<script>
+window.UJITAS_CFG = {
+    mod: 'elo',
+    classId: '8',
+    assignmentType: 'Felmero',
+    taskTitle: 'Központi írásbeli 2026/2 (2026.02.03.)',
+    setId: 'kif-v-26-2',
+    kodEllenorzes: true
+};
+</script>
+<script src="ujitas/kozos/v1/betolto.js"></script>
+
+<script>
+(function () {
+    'use strict';
+
+    const normStr = (s) => String(s == null ? '' : s)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/\./g, ',')
+        .replace(/°/g, '')
+        .replace(/[−–—]/g, '-');
+
+    const ansMatch = (given, ans) => {
+        const g = normStr(given);
+        if (!g) return false;
+        return String(ans).split('|').some((a) => g === normStr(a));
+    };
+    const num = (s) => parseFloat(normStr(s).replace(',', '.'));
+
+    const imgBlock = (src, alt, maxH) =>
+        `<div style="margin:12px 0;text-align:center;"><img src="${src}" alt="${alt}" style="max-width:100%;max-height:${maxH || '320px'};border-radius:10px;border:1px solid #334155;background:#fff;" onerror="this.closest('div').style.display='none';"></div>`;
+
+    const WORK_LABEL = 'A számolás menetét leírtam a füzetembe. <span class="note-italic">(Ez a pont csak helyes végeredmény mellett jár.)</span>';
+
+    /* ---------- 3. feladat: gyümölcsös dobozok ---------- */
+    const COMBO_N = 8;                       // a lapon 9 keret van, ebből az első a megadott példa
+    const EXAMPLE_KEY = 'AABBK';             // BBAAK rendezve
+    function comboAnalyze(val) {
+        const parts = String(val == null ? '' : val).split(',');
+        const seen = {};
+        const st = [];
+        let ok = 0, bad = 0;
+        for (let i = 0; i < COMBO_N; i++) {
+            const s = String(parts[i] || '').toUpperCase().trim();
+            if (!s) { st.push('empty'); continue; }
+            const valid = /^[BAK]{5}$/.test(s) && s.indexOf('B') >= 0 && s.indexOf('A') >= 0 && s.indexOf('K') >= 0;
+            if (!valid) { st.push('bad'); bad++; continue; }
+            const key = s.split('').sort().join('');
+            if (key === EXAMPLE_KEY) { st.push('example'); continue; }     // a példa ismételt beírása nem hiba, de pont sem jár érte
+            if (seen[key]) { st.push('dup'); continue; }                   // ugyanaz többször: csak egyszer számít
+            seen[key] = true; ok++; st.push('ok');
+        }
+        return { st: st, ok: ok, bad: bad };
+    }
+    /* megoldókulcs: minden helyes (a példától eltérő) feltöltés 1 pont; ha hibás is van, 1 pont levonás (de nem megy 0 alá) */
+    const gradeCombos = (val) => {
+        const a = comboAnalyze(val);
+        return Math.max(0, Math.min(5, a.ok) - (a.bad > 0 ? 1 : 0));
+    };
+
+    const TASKS = [
+        {
+            num: 1,
+            title: '1. feladat – Számolások',
+            points: 5,
+            prompt: 'Határozd meg az A, B, C és D értékét!',
+            rows: [
+                {
+                    id: '1a',
+                    label: '<b>a)</b> \\(A = 42{,}36 \\cdot 20\\,000\\)',
+                    fields: [{ id: '1a', prefix: 'A =', answer: '847200|847 200', pts: 1 }]
+                },
+                {
+                    id: '1b',
+                    label: '<b>b)</b> A <i>B</i> egy olyan számjegy, amelyet behelyettesítve a 43<i>B</i>17 ötjegyű számba, ez az ötjegyű szám osztható 9-cel.',
+                    fields: [{ id: '1b', prefix: 'B =', narrow: true, answer: '3', pts: 1 }]
+                },
+                {
+                    id: '1c',
+                    label: '<b>c)</b> Az 1; 3; 6; 1; 3; 5; <i>C</i>; 7; 9 számsokaság egyetlen módusza 3.',
+                    fields: [{ id: '1c', prefix: 'C =', narrow: true, answer: '3', pts: 1 }]
+                },
+                {
+                    id: '1d',
+                    label: String.raw`<b>d)</b> \(\dfrac{5}{3}\cdot D = 4\) &nbsp; <span class="note-italic">(Élesben a számolás menetét is le kell írni.)</span>`,
+                    fields: [{ id: '1d', prefix: 'D =', narrow: true, answer: '2,4|12/5|22/5', pts: 1, correctText: '2,4 (vagy 12/5)' }]
+                },
+                {
+                    id: '1dw',
+                    label: '',
+                    fields: [{ id: '1dw', kind: 'self', suffix: WORK_LABEL, pts: 1, requires: '1d', correctText: 'igen' }]
+                }
+            ],
+            solution: String.raw`
+                <h4>1. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> \(A = 42{,}36 \cdot 20\,000 = \mathbf{847\,200}\) (<b>1 pont</b>)</p>
+                <p><b>b)</b> A számjegyek összege \(4+3+B+1+7 = 15+B\). Ennek 9-cel oszthatónak kell lennie, ezért \(B = \mathbf{3}\) (az összeg 18). (<b>1 pont</b>)</p>
+                <p><b>c)</b> A módusz a leggyakoribb adat. Az 1 és a 3 kétszer szerepel; ha \(C = 3\), akkor a 3 háromszor fordul elő, és ő lesz az egyetlen módusz. \(C = \mathbf{3}\) (<b>1 pont</b>)</p>
+                <p><b>d)</b> \(\dfrac{5}{3}\cdot D = 4\), ebből \(D = 4\cdot\dfrac{3}{5} =\) (<b>1 pont</b>) \(\dfrac{12}{5} = 2\dfrac{2}{5} = \mathbf{2{,}4}\) (<b>1 pont</b>)</p>
+                <p class="pt-note">Ha csak a helyes végeredményt írod le számolás nélkül, a d) feladatrészre 1 pont jár.</p>`
+        },
+        {
+            num: 2,
+            title: '2. feladat – Mértékegységek',
+            points: 4,
+            prompt: 'Tedd igazzá az alábbi egyenlőségeket a hiányzó mérőszámok beírásával!',
+            rows: [
+                {
+                    id: '2a',
+                    label: '<b>a)</b> 42 000 dm³ – 4 m³ =',
+                    fields: [{ id: '2a', suffix: 'dm³', answer: '38000|38.000', pts: 1 }]
+                },
+                {
+                    id: '2b',
+                    label: '<b>b)</b> 120 cm +',
+                    fields: [{ id: '2b', suffix: 'mm = 305 cm', answer: '1850|1.850', pts: 1 }]
+                },
+                {
+                    id: '2c',
+                    label: '<b>c)</b>',
+                    fields: [{ id: '2c', suffix: 'nap + 3 hét = 70 nap', answer: '49', pts: 1 }]
+                },
+                {
+                    id: '2d',
+                    label: '<b>d)</b> 70 nap =',
+                    fields: [{ id: '2d', suffix: 'óra', answer: '1680|1.680', pts: 1 }]
+                }
+            ],
+            solution: String.raw`
+                <h4>2. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> \(4\text{ m}^3 = 4000\text{ dm}^3\), tehát \(42\,000 - 4000 = \mathbf{38\,000}\text{ dm}^3\) (<b>1 pont</b>)</p>
+                <p><b>b)</b> \(305\text{ cm} - 120\text{ cm} = 185\text{ cm} = \mathbf{1850}\text{ mm}\) (<b>1 pont</b>)</p>
+                <p><b>c)</b> \(3\text{ hét} = 21\text{ nap}\), így \(70 - 21 = \mathbf{49}\text{ nap}\) (<b>1 pont</b>)</p>
+                <p><b>d)</b> \(70\text{ nap} = 70 \cdot 24\text{ óra} = \mathbf{1680}\text{ óra}\) (<b>1 pont</b>)</p>`
+        },
+        {
+            num: 3,
+            title: '3. feladat – Gyümölcsös dobozok',
+            points: 5,
+            prompt: 'Egy táborban gyümölcsös dobozt adnak a gyerekeknek uzsonnára. Minden dobozban öt rekesz van, minden rekeszbe egy-egy gyümölcsöt tesznek. ' +
+                'A dobozokba barackot (<b>B</b>), almát (<b>A</b>) és körtét (<b>K</b>) tesznek, minden dobozba minden fajtából legalább egyet, de a gyümölcsök <b>sorrendje nem számít</b>. ' +
+                'A fenti feltételek mellett többféle feltöltése lehet a dobozoknak.<br><br>' +
+                'Írd az alábbi keretekbe a feltételeknek megfelelő <b>összes</b> feltöltést a gyümölcsök kezdőbetűjével (B, A, K)! Példaként már beírtunk egy lehetséges feltöltést. ' +
+                'Lehet, hogy több üres keretet adtunk meg, mint ahány megoldás van. ' +
+                '<b>Vigyázz!</b> Ha a megoldásaid közé hibás (vagy félig kitöltött) feltöltést is beírsz, azért pontlevonás jár.',
+            hint: 'Mindhárom gyümölcsből legalább 1 darab kell, összesen 5 darab. Gondold végig, hányféle darabszám-hármas (B, A, K) lehetséges, például: ha a barack 3 db, mennyi marad az almára és a körtére? Ugyanaz a hármas csak egyszer számít, akárhogy rendezed a betűket.',
+            rows: [
+                {
+                    id: '3',
+                    label: '',
+                    fields: [{
+                        id: '3n', kind: 'combos', pts: 5, grade: gradeCombos,
+                        correctText: 'BAAAK, BAAKK, BAKKK, BBAKK, BBBAK (a példa: BBAAK) – 1 pont/jó feltöltés, hibás beírás esetén –1 pont'
+                    }]
+                }
+            ],
+            solution: imgBlock('img/kif26-2-3-kombinatorika-megoldas.png', '3. feladat megoldás', 'none') + String.raw`
+                <h4>3. feladat megoldása és pontozása</h4>
+                <p>Összesen <b>6</b> lehetséges feltöltés van (a példával együtt). Mivel a sorrend nem számít, elég megadni, hány B, hány A és hány K van a dobozban (mindegyikből legalább 1, összesen 5):</p>
+                <p>B: 2, A: 2, K: 1 (a példa) &nbsp;|&nbsp; B: 1, A: 3, K: 1 &nbsp;|&nbsp; B: 1, A: 2, K: 2 &nbsp;|&nbsp; B: 1, A: 1, K: 3 &nbsp;|&nbsp; B: 2, A: 1, K: 2 &nbsp;|&nbsp; B: 3, A: 1, K: 1</p>
+                <p>A példától eltérő minden helyes feltöltés <b>1 pont</b>, tehát legfeljebb <b>5 pont</b> szerezhető.</p>
+                <p class="pt-note">Ha hibás feltöltést is beírtál, a hibás feltöltések számától függetlenül 1 pontot levonunk (0 pont alá nem mehetsz). A példa ismételt beírásáért nem jár levonás, ugyanannak a jó feltöltésnek a többszöri beírását csak egyszer számoljuk.</p>`
+        },
+        {
+            num: 4,
+            title: '4. feladat – Koordináta-rendszer',
+            points: 4,
+            prompt: 'Az alábbi koordináta-rendszerbe berajzoltuk az <i>A</i>(–7; –2), a <i>B</i>(8; 3) és a <i>P</i>(–1; 6) pontot, valamint az <i>e</i> egyenest.' +
+                imgBlock('img/kif26-2-4-koordinata-.png', '4. feladat koordináta-rendszer', '340px') +
+                '<b>a)</b> Rajzold be az ábrába a <i>P</i> pontnak az <i>e</i> egyenesre vonatkozó tükörképét, ez legyen az <i>R</i> pont! <span class="note-italic">(most a füzetedbe vagy nyomtatott ábrára)</span><br>' +
+                '<b>b)</b> Határozd meg az <i>R</i> pont koordinátáit!<br>' +
+                '<b>c)</b> Rajzold be az ábrába azt a <i>C</i> pontot, amelyre egyszerre teljesül az alábbi feltételek mindegyike:' +
+                '<ul><li>az <i>ABC</i> háromszög derékszögű,</li>' +
+                '<li>az <i>ABC</i> háromszög mindkét befogója párhuzamos valamelyik koordinátatengellyel,</li>' +
+                '<li>a <i>C</i> pontnál van az <i>ABC</i> háromszög derékszöge,</li>' +
+                '<li>a <i>C</i> pont első koordinátája kisebb, mint a második koordinátája.</li></ul>' +
+                '<b>d)</b> Határozd meg a <i>C</i> pont koordinátáit!',
+            rows: [
+                {
+                    id: '4a',
+                    label: '<b>a)</b>',
+                    fields: [{ id: '4a', kind: 'self', suffix: 'Az R pontot helyesen berajzoltam.', pts: 1, correctText: 'igen' }]
+                },
+                {
+                    id: '4b',
+                    label: '<b>b)</b> <i>R</i> (',
+                    fields: [
+                        { id: '4bx', suffix: ';', narrow: true, answer: '3', pts: 0.5, group: 'R' },
+                        { id: '4by', suffix: ')', narrow: true, answer: '2', pts: 0.5, group: 'R' }
+                    ]
+                },
+                {
+                    id: '4c',
+                    label: '<b>c)</b>',
+                    fields: [{ id: '4c', kind: 'self', suffix: 'A C pontot helyesen berajzoltam.', pts: 1, correctText: 'igen' }]
+                },
+                {
+                    id: '4d',
+                    label: '<b>d)</b> <i>C</i> (',
+                    fields: [
+                        { id: '4dx', suffix: ';', narrow: true, answer: '-7', pts: 0.5, group: 'C' },
+                        { id: '4dy', suffix: ')', narrow: true, answer: '3', pts: 0.5, group: 'C' }
+                    ]
+                }
+            ],
+            solution: imgBlock('img/kif26-2-4-koordinata-megoldas.png', '4. feladat megoldás', '460px') + String.raw`
+                <h4>4. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> Az \(R\) pont helyes berajzolása (a \(PR\) szakasz megrajzolása nem szükséges). (<b>1 pont</b>)</p>
+                <p><b>b)</b> Az \(e\) egyenes átmegy a \((0;3)\) és a \((-3;0)\) ponton, egyenlete \(y = x + 3\). A \(P(-1;6)\) pont tükörképe erre az egyenesre: \(\mathbf{R(3;2)}\). (<b>1 pont</b>)</p>
+                <p><b>c)</b> A \(C\) pont helyes berajzolása (az \(ABC\) háromszög megrajzolása nem szükséges). (<b>1 pont</b>)</p>
+                <p><b>d)</b> A befogók párhuzamosak a tengelyekkel, a derékszög a \(C\) pontnál van, ezért \(C\)-nek vagy az \(A\)-val azonos az \(x\)-, a \(B\)-vel azonos az \(y\)-koordinátája: \(C(-7;3)\), vagy fordítva: \(C(8;-2)\). Csak az elsőnél kisebb az első koordináta a másodiknál, tehát \(\mathbf{C(-7;3)}\). (<b>1 pont</b>)</p>
+                <p class="pt-note">Ha az a) részben hibás pontot rajzoltál, de annak koordinátáit a saját rajzod alapján helyesen adtad meg, a b) részre jár a pont. Ha a C pontnál a feltételek közül pontosan három teljesül, a c) részre nem jár pont, de a d) részre igen, ha a saját pontod koordinátáit helyesen adtad meg. A koordináták megadásánál mindkét koordináta helyessége kell az 1 pontért.</p>`
+        },
+        {
+            num: 5,
+            title: '5. feladat – Az Eiger északi fala',
+            points: 4,
+            prompt: 'Az Eiger az Alpok egyik hegycsúcsa. Északi falának a megmászása a legnehezebbek közé tartozik a világon, különösen nehéz egyedül, segítők nélkül. ' +
+                'Salamon Márk volt az első magyar, akinek ez sikerült. Ezt a feladatot az ő fantasztikus teljesítménye alapján állítottuk össze, de az adatok eltérnek a valós értékektől.<br><br>' +
+                'Márk 2014. március 13-án reggel kezdte meg a mászást, az első szakasz (1) után pihent egy órát (2). A második szakasz (3) után újra pihent egy órát (4), majd estig mászott (5). ' +
+                'Az éjszakát egy sziklaperemen töltötte (6), és másnap délelőtt a csúcsig mászott (7).' +
+                imgBlock('img/kif26-2-5-grafikon-.png', '5. feladat grafikon', '340px'),
+            rows: [
+                {
+                    id: '5a',
+                    label: '<b>a)</b> Hány métereres tengerszint feletti magasságban pihent másodszor egy órát?',
+                    fields: [{ id: '5a', suffix: 'méter', answer: '3250|3.250', pts: 1 }]
+                },
+                {
+                    id: '5b',
+                    label: '<b>b)</b> Hány órát töltött a sziklaperemen (6)?',
+                    fields: [{ id: '5b', suffix: 'óra', narrow: true, answer: '9', pts: 1 }]
+                },
+                {
+                    id: '5c',
+                    label: '<b>c-d)</b> Hány méter szintkülönbséget tett meg átlagosan óránként a mászás során? A pihenéssel töltött idő nem számít bele a mászás idejébe. ' +
+                        '<span class="note-italic">(Élesben a számolás menetét is le kell írni.)</span><br>Először: hány órát mászott összesen, a pihenések nélkül?',
+                    fields: [{ id: '5c', suffix: 'órát', narrow: true, answer: '16', pts: 1 }]
+                },
+                {
+                    id: '5d',
+                    label: 'Ezek alapján átlagosan',
+                    fields: [{
+                        id: '5d', suffix: 'méter szintkülönbséget tett meg óránként.', answer: '106,25|425/4|1061/4', pts: 1, correctText: '106,25',
+                        /* a kulcs szerint: ha a c)-ben hibázott, de az általa figyelembe vett értékek arányát jól számolta ki, megkapja a pontot */
+                        grade: (val, a) => {
+                            if (ansMatch(val, '106,25|425/4|1061/4')) return 1;
+                            const c = num((a || {})['5c']), v = num(val);
+                            return (c > 0 && v > 0 && Math.abs(v - 1700 / c) < 0.05) ? 1 : 0;
+                        }
+                    }]
+                }
+            ],
+            solution: String.raw`
+                <h4>5. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> A második egyórás pihenő a (4) szakasz: ekkor Márk <b>3250 méter</b> magasságban volt. (<b>1 pont</b>)</p>
+                <p><b>b)</b> A sziklaperemen 20 órától másnap 5 óráig volt, ez <b>9 óra</b>. (<b>1 pont</b>)</p>
+                <p><b>c)</b> A mászással töltött idő: (1) 3 óra + (3) 4 óra + (5) 3 óra + (7) 6 óra = <b>16 óra</b>. A teljes szintkülönbség \(3950 - 2250 = 1700\) méter, így a számolás: \(\dfrac{1700}{3+4+3+6}\). (<b>1 pont</b>)</p>
+                <p><b>d)</b> \(\dfrac{1700}{16} = \dfrac{425}{4} = \mathbf{106{,}25}\) méter óránként. (<b>1 pont</b>)</p>
+                <p class="pt-note">Ha a c) részben hibáztál (például rossz időt számoltál), de az általad figyelembe vett értékek hányadosát jól számoltad ki, a d) részre jár a pont.</p>`
+        },
+        {
+            num: 6,
+            title: '6. feladat – A zsinór három része',
+            points: 7,
+            prompt: 'Egy zsinórt három részre vágtunk. Az első levágott darab a zsinór eredeti hossza harmadánál 26 cm-rel rövidebb. ' +
+                'A második levágott darab a zsinór eredeti hossza negyedénél 6 cm-rel rövidebb. ' +
+                'A két darab levágása után a maradék zsinór hosszúsága a zsinór eredeti hossza felénél 30 cm-rel rövidebb lett.<br><br>' +
+                '<b>a)</b> Hány cm volt a zsinór eredeti hossza? Írd le a számolás menetét is! <span class="note-italic">(Most a füzetedbe.)</span>',
+            rows: [
+                {
+                    id: '6a',
+                    label: '<b>a)</b> A zsinór eredeti hossza',
+                    fields: [{ id: '6a', suffix: 'cm volt.', narrow: true, answer: '744', pts: 2 }]
+                },
+                {
+                    id: '6w',
+                    label: '',
+                    fields: [{ id: '6w', kind: 'self', suffix: 'Felírtam az egyenletet, és a füzetembe leírtam a megoldás lépéseit. <span class="note-italic">(Ez az 5 pont csak helyes végeredmény mellett jár.)</span>', pts: 5, requires: '6a', correctText: 'igen' }]
+                }
+            ],
+            solution: String.raw`
+                <h4>6. feladat megoldása és pontozása</h4>
+                <p>Legyen a zsinór eredeti hossza \(x\) (cm).</p>
+                <p>Az első levágott darab: \(\dfrac{x}{3} - 26\) (<b>1 pont</b>)</p>
+                <p>A második levágott darab: \(\dfrac{x}{4} - 6\) (<b>1 pont</b>)</p>
+                <p>A maradék darab: \(\dfrac{x}{2} - 30\) (<b>1 pont</b>)</p>
+                <p>A három darab összege az eredeti hossz: \(\left(\dfrac{x}{3} - 26\right) + \left(\dfrac{x}{4} - 6\right) + \left(\dfrac{x}{2} - 30\right) = x\) (<b>1 pont</b>)</p>
+                <p>Összevonás: \(\dfrac{13x}{12} - 62 = x\) (<b>1 pont</b>)</p>
+                <p>Átrendezés: \(\dfrac{x}{12} = 62\) (<b>1 pont</b>)</p>
+                <p>A zsinór eredeti hossza \(x = \mathbf{744}\) cm. (<b>1 pont</b>)</p>
+                <p>Ellenőrzés: a darabok 222 cm, 180 cm és 342 cm, ezek összege 744 cm.</p>
+                <p class="pt-note">Ha egy lépésben hibásan számoltál, de a rossz részeredménnyel a következő lépésben helyesen, arra a lépésre jár a pont. Ha indoklás nélkül adtad meg a helyes végeredményt, 2 pontot kapsz.</p>`
+        },
+        {
+            num: 7,
+            title: '7. feladat – Szögek az ABCD négyszögben',
+            points: 4,
+            prompt: 'Az alábbi ábrán vázolt <i>ABCD</i> négyszög <i>CD</i> oldalán úgy helyezkedik el az <i>E</i> pont, hogy <i>BC</i> = <i>AB</i> = <i>AE</i> = <i>BE</i> = <i>DE</i>. ' +
+                'Az ábrán három szög nagyságát megadtuk. <span class="note-italic">(Az ábra csak tájékoztató jellegű vázlat, nem pontos méretű.)</span>' +
+                imgBlock('img/kif26-2-7-szogek-.png', '7. feladat ábra', '320px'),
+            rows: [
+                {
+                    id: '7a',
+                    label: '<b>a)</b> Mekkora a <i>CEB</i> háromszög <i>E</i> csúcsánál lévő ε szög nagysága?',
+                    fields: [{ id: '7a', prefix: 'ε =', suffix: '°', narrow: true, answer: '50', pts: 1 }]
+                },
+                {
+                    id: '7b',
+                    label: '<b>b)</b> Mekkora az <i>EBD</i> háromszög <i>B</i> csúcsánál lévő β szög nagysága?',
+                    fields: [{ id: '7b', prefix: 'β =', suffix: '°', narrow: true, answer: '25', pts: 1 }]
+                },
+                {
+                    id: '7c',
+                    label: '<b>c)</b> Mekkora a <i>DAE</i> háromszög <i>A</i> csúcsánál lévő α szög nagysága?',
+                    fields: [{ id: '7c', prefix: 'α =', suffix: '°', narrow: true, answer: '55', pts: 1 }]
+                },
+                {
+                    id: '7d',
+                    label: '<b>d)</b> Mekkora az <i>ADB</i> háromszög <i>D</i> csúcsánál lévő δ szög nagysága?',
+                    fields: [{ id: '7d', prefix: 'δ =', suffix: '°', narrow: true, answer: '30', pts: 1 }]
+                }
+            ],
+            solution: String.raw`
+                <h4>7. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> A \(CEB\) háromszög egyenlő szárú (\(BE = BC\)), az alapon fekvő szögei egyenlők, így \(\varepsilon = \gamma = \mathbf{50^\circ}\). (<b>1 pont</b>)</p>
+                <p><b>b)</b> A \(DEB\) szög kiegészítő szöge az \(\varepsilon\)-nak: \(180^\circ - 50^\circ = 130^\circ\). Az \(EBD\) háromszög egyenlő szárú (\(BE = DE\)), ezért \(\beta = \dfrac{180^\circ - 130^\circ}{2} = \mathbf{25^\circ}\). (<b>1 pont</b>)</p>
+                <p><b>c)</b> Az \(ABE\) háromszög szabályos (\(AB = AE = BE\)), így az \(AEB\) szög \(60^\circ\). A \(D\), \(E\), \(C\) pontok egy egyenesen vannak, ezért \(\angle DEA = 180^\circ - 60^\circ - 50^\circ = 70^\circ\). A \(DAE\) háromszög egyenlő szárú (\(AE = DE\)), így \(\alpha = \dfrac{180^\circ - 70^\circ}{2} = \mathbf{55^\circ}\). (<b>1 pont</b>)</p>
+                <p><b>d)</b> A \(DAE\) háromszög \(D\)-nél lévő szöge szintén \(55^\circ\), ebből levonjuk a \(\beta = 25^\circ\)-ot: \(\delta = 55^\circ - 25^\circ = \mathbf{30^\circ}\). (<b>1 pont</b>)</p>
+                <p class="pt-note">Ha az egyik szöget rosszul számoltad ki, de azzal a továbbiakban helyesen, a további pontok járnak.</p>`
+        },
+        {
+            num: 8,
+            title: '8. feladat – Egy helyes válasz',
+            points: 3,
+            prompt: 'Minden kérdésnél válaszd ki az egyetlen helyes választ!',
+            rows: [
+                {
+                    id: '8a',
+                    label: '<b>a)</b> Egy tó felszínén gyorsan szaporodtak az algák. Minden nap estére negyedakkora területtel nőtt az algával borított terület nagysága, mint amekkora előző nap este volt. ' +
+                        'Ma estére teljesen befedte az alga a tavat. Hány százalékát fedte alga <b>tegnap este</b> a tó felszínének?',
+                    fields: [{
+                        id: '8a', kind: 'choice', answer: 'D', pts: 1,
+                        options: [{ v: 'A', t: '25%' }, { v: 'B', t: '70%' }, { v: 'C', t: '75%' }, { v: 'D', t: '80%' }, { v: 'E', t: '90%' }]
+                    }]
+                },
+                {
+                    id: '8b',
+                    label: '<b>b)</b> Hány átlója van egy szabályos hétszögnek?',
+                    fields: [{
+                        id: '8b', kind: 'choice', answer: 'C', pts: 1,
+                        options: [{ v: 'A', t: '7' }, { v: 'B', t: '12' }, { v: 'C', t: '14' }, { v: 'D', t: '21' }, { v: 'E', t: '28' }]
+                    }]
+                },
+                {
+                    id: '8c',
+                    label: '<b>c)</b> Mennyi a 120 és a 186 legnagyobb közös osztója?',
+                    fields: [{
+                        id: '8c', kind: 'choice', answer: 'B', pts: 1,
+                        options: [{ v: 'A', t: '2' }, { v: 'B', t: '6' }, { v: 'C', t: '12' }, { v: 'D', t: '31' }, { v: 'E', t: '3720' }]
+                    }]
+                }
+            ],
+            solution: String.raw`
+                <h4>8. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> <b>(D) 80%</b> – Ha tegnap este az alga a tó \(y\) részét fedte, ma estére \(y + \dfrac{y}{4} = 1{,}25\,y\) lett, és ez a teljes tó (100%). Így \(y = 100\% : 1{,}25 = 80\%\). (<b>1 pont</b>)</p>
+                <p><b>b)</b> <b>(C) 14</b> – Egy \(n\) oldalú sokszög átlóinak száma \(\dfrac{n(n-3)}{2}\), hétszögnél \(\dfrac{7 \cdot 4}{2} = 14\). (<b>1 pont</b>)</p>
+                <p><b>c)</b> <b>(B) 6</b> – \(120 = 2^3 \cdot 3 \cdot 5\), \(186 = 2 \cdot 3 \cdot 31\), a közös prímtényezők szorzata \(2 \cdot 3 = 6\). (<b>1 pont</b>)</p>`
+        },
+        {
+            num: 9,
+            title: '9. feladat – Összeragasztott hasábok',
+            points: 6,
+            prompt: 'Hat darab egybevágó négyzet alapú hasáb összeragasztásával hoztuk létre az ábrán látható testet. A függőleges oszlopok azonos távolságra vannak egymástól. ' +
+                'Az összeragasztott test leghosszabb éle 20 cm, legrövidebb éle 2 cm. <span class="note-italic">(Az ábra csak tájékoztató jellegű vázlat, nem pontos méretű.)</span>' +
+                imgBlock('img/kif26-2-9-hasabok-.png', '9. feladat test', '380px') +
+                '<b>a-b)</b> Hány cm hosszúak a négyzetes hasáb élei?<br>' +
+                '<b>c)</b> Hány cm² az összeragasztott test <b>felszíne</b>? Írd le a számolás menetét is! <span class="note-italic">(Most a füzetedbe.)</span>',
+            rows: [
+                {
+                    id: '9a',
+                    label: '<b>a)</b>',
+                    fields: [{ id: '9a', prefix: 'a =', suffix: 'cm', narrow: true, answer: '2', pts: 1 }]
+                },
+                {
+                    id: '9b',
+                    label: '<b>b)</b>',
+                    fields: [{ id: '9b', prefix: 'b =', suffix: 'cm', narrow: true, answer: '16', pts: 1 }]
+                },
+                {
+                    id: '9c',
+                    label: '<b>c)</b> Az összeragasztott test felszíne:',
+                    fields: [{ id: '9c', suffix: 'cm²', narrow: true, answer: '752', pts: 1 }]
+                },
+                {
+                    id: '9cw',
+                    label: '',
+                    fields: [{ id: '9cw', kind: 'self', suffix: 'A felszín kiszámításának menetét leírtam a füzetembe. <span class="note-italic">(Ez a 3 pont csak helyes végeredmény mellett jár.)</span>', pts: 3, requires: '9c', correctText: 'igen' }]
+                }
+            ],
+            solution: String.raw`
+                <h4>9. feladat megoldása és pontozása</h4>
+                <p><b>a)</b> A négyzet alapú hasáb legrövidebb éle 2 cm, így az alap négyzet oldala is 2 cm: \(a = \mathbf{2}\) cm. (<b>1 pont</b>)</p>
+                <p><b>b)</b> A test leghosszabb éle a test magassága: felül és alul egy-egy vízszintes hasáb vastagsága (2-2 cm), közte pedig egy függőleges hasáb hossza áll. A függőleges hasáb hossza így \(20 - 2 - 2 = 16\) cm, és a vízszintes hasábok hossza is ennyi, vagyis \(b = \mathbf{16}\) cm. (<b>1 pont</b>)</p>
+                <p><b>c)</b> Egy hasáb felszíne: \(4 \cdot 16 \cdot 2 + 2 \cdot 2 \cdot 2 = (4ab + 2a^2) = 136\ \text{cm}^2\). (<b>2 pont</b>: 1 a felírásért, 1 az eredményért)</p>
+                <p>Az összeragasztott részek területe: a 8 ragasztási lap mindegyike \(2 \cdot 2 = 4\ \text{cm}^2\), ezért összesen \(8 \cdot 4 = 32\ \text{cm}^2\); ez a felszínből kétszer hiányzik: \(2 \cdot 32 = 64\ \text{cm}^2\) (\(= 16a^2\)). (<b>1 pont</b>)</p>
+                <p>A test felszíne: \(6 \cdot 136 - 64 = \mathbf{752}\ \text{cm}^2\). (<b>1 pont</b>)</p>
+                <p><b>Másik lehetséges megoldás:</b> egy hasáb oldallapja \(2 \cdot 16 = 32\ \text{cm}^2\), alaplapja \(2 \cdot 2 = 4\ \text{cm}^2\). A testen összesen 22 oldallap és 4 alaplap látszik, középen pedig \(2 \cdot (2 \cdot 16 - 4 \cdot 2 \cdot 2) = 32\ \text{cm}^2\) terület van. Így a felszín \(22 \cdot 32 + 4 \cdot 4 + 32 = 752\ \text{cm}^2\).</p>
+                <p class="pt-note">Ha indoklás nélkül adtad meg a végeredményt, a c) részre 1 pont jár.</p>`
+        },
+        {
+            num: 10,
+            title: '10. feladat – Tibi és az unokaöccse',
+            points: 8,
+            prompt: 'Tibi 2021-ben, tehát öt éve ötször idősebb volt, mint amennyi az unokaöccse volt akkor. ' +
+                'Három év múlva, 2029-ben Tibi már csak háromszor annyi idős lesz, mint amennyi az unokaöccse lesz akkor.<br><br>' +
+                '<b>a)</b> Hány éves Tibi most, 2026-ban? Írd le a számolás menetét is! <span class="note-italic">(Most a füzetedbe.)</span>',
+            rows: [
+                {
+                    id: '10a',
+                    label: '<b>a)</b> Tibi most',
+                    fields: [{ id: '10a', suffix: 'éves.', narrow: true, answer: '45', pts: 2 }]
+                },
+                {
+                    id: '10w',
+                    label: '',
+                    fields: [{ id: '10w', kind: 'self', suffix: 'Felírtam az egyenletet, és a füzetembe leírtam a megoldás lépéseit. <span class="note-italic">(Ez a 6 pont csak helyes végeredmény mellett jár.)</span>', pts: 6, requires: '10a', correctText: 'igen' }]
+                }
+            ],
+            solution: String.raw`
+                <h4>10. feladat megoldása és pontozása</h4>
+                <p>Legyen Tibi most \(x\) éves.</p>
+                <p>Öt éve Tibi \(x - 5\) éves volt (<b>1 pont</b>), az unokaöccse pedig \(\dfrac{x-5}{5}\) éves. (<b>1 pont</b>)</p>
+                <p>Három év múlva Tibi \(x + 3\) éves lesz (<b>1 pont</b>), az unokaöccse pedig \(\dfrac{x-5}{5} + 8\) éves (öt éve óta 8 év telik el). (<b>1 pont</b>)</p>
+                <p>A feltétel szerint: \(x + 3 = 3 \cdot \left(\dfrac{x-5}{5} + 8\right)\) (<b>1 pont</b>)</p>
+                <p>Összevonás: \(x + 3 = \dfrac{3x + 105}{5}\) (<b>1 pont</b>)</p>
+                <p>Átrendezés: \(5x + 15 = 3x + 105\) (<b>1 pont</b>)</p>
+                <p>\(x = \mathbf{45}\), Tibi most 45 éves. (<b>1 pont</b>)</p>
+                <p>Ellenőrzés: 2021-ben Tibi 40, az unokaöccse 8 éves volt (\(40 = 5 \cdot 8\)); 2029-ben Tibi 48, az unokaöccse 16 éves lesz (\(48 = 3 \cdot 16\)).</p>
+                <p class="pt-note">Ha indoklás nélkül adtad meg a helyes végeredményt, 2 pontot kapsz. Ha egy lépésben hibásan számoltál, de a rossz részeredménnyel tovább helyesen, a következő lépésre jár a pont.</p>`
+        }
+    ];
+
+    const MAX_TOTAL = TASKS.reduce((acc, t) => acc + t.points, 0);   // 50
+    let currentIdx = 0;
+    let totalSeconds = 0;
+    let ended = false;
+    let submitted = false;
+    let studentLabel = 'Azonosításra vár';
+
+    const state = TASKS.map((t) => ({
+        taskNum: t.num,
+        answers: {},
+        firstChecked: false,
+        firstScore: 0,
+        score: 0,
+        status: 'unsolved',
+        attempts: 0,
+        seconds: 0,
+        solutionShown: false,
+        hintOpen: false,
+        hintUsed: false
+    }));
+
+    const fieldsOf = (t) => {
+        const out = [];
+        (t.rows || []).forEach((r) => r.fields.forEach((f) => out.push(f)));
+        return out;
+    };
+    const FIELD_MAP = {};
+    const GROUPS = {};
+    TASKS.forEach((t) => fieldsOf(t).forEach((f) => {
+        FIELD_MAP[f.id] = f;
+        if (f.group) (GROUPS[f.group] = GROUPS[f.group] || []).push(f);
+    }));
+
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    /** Egy mezőre kapott pont (0 … f.pts). */
+    function earnedOf(f, val, answers) {
+        answers = answers || {};
+        if (f.kind === 'self') {
+            if (val !== '1') return 0;
+            if (f.requires) {
+                const r = FIELD_MAP[f.requires];
+                if (earnedOf(r, answers[r.id], answers) < r.pts) return 0;
+            }
+            return f.pts;
+        }
+        if (f.group) {
+            const ok = GROUPS[f.group].every((g) => ansMatch(answers[g.id], g.answer));
+            return ok ? f.pts : 0;
+        }
+        if (f.grade) return Math.min(f.pts, f.grade(val, answers));
+        return ansMatch(val, f.answer) ? f.pts : 0;
+    }
+
+    function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    function typeset() {
+        if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+            window.MathJax.typesetPromise().catch(() => {});
+        }
+    }
+
+    function comboHtml(f, val) {
+        const parts = String(val || '').split(',');
+        let h = '<div id="fld-' + f.id + '" class="fld combo-wrap"><div class="combo-title">Megoldásaim:</div><div class="combo-grid">';
+        h += '<div class="combo-box example">' + 'BBAAK'.split('').map((c) => '<span class="combo-fix">' + c + '</span>').join('') + '</div>';
+        for (let i = 0; i < COMBO_N; i++) {
+            const s = String(parts[i] || '').toUpperCase();
+            h += '<div class="combo-box" data-ci="' + i + '">';
+            for (let k = 0; k < 5; k++) {
+                h += '<input type="text" class="combo-cell" maxlength="1" autocomplete="off" autocapitalize="characters" data-fid="' + f.id + '" data-kind="combos" data-ci="' + i + '" data-ck="' + k + '" value="' + esc(s.charAt(k)) + '" aria-label="' + (i + 2) + '. keret, ' + (k + 1) + '. rekesz">';
+            }
+            h += '</div>';
+        }
+        return h + '</div></div>';
+    }
+
+    function fieldHtml(f, st) {
+        const val = st.answers[f.id] || '';
+        const pre = f.prefix ? `<span>${f.prefix}</span>` : '';
+        if (f.kind === 'self') {
+            return `<label id="fld-${f.id}" class="fld chk-line"><input type="checkbox" data-fid="${f.id}" data-kind="self"${val === '1' ? ' checked' : ''}> <span>${f.suffix}</span></label>`;
+        }
+        if (f.kind === 'combos') return comboHtml(f, val);
+        if (f.kind === 'choice') {
+            const opts = f.options.map((o) =>
+                `<label class="opt-line"><input type="radio" name="r-${f.id}" data-fid="${f.id}" data-kind="choice" value="${o.v}"${val === o.v ? ' checked' : ''}> <span><b>(${o.v})</b> ${o.t}</span></label>`
+            ).join('');
+            return `<div id="fld-${f.id}" class="fld opt-row">${opts}</div>`;
+        }
+        const cls = 'ans-inp' + (f.wide ? ' wide-inp' : '') + (f.narrow ? ' narrow-inp' : '');
+        const suf = f.suffix ? `<span>${f.suffix}</span>` : '';
+        return `${pre}<input type="text" id="inp-${f.id}" data-fid="${f.id}" class="${cls}" value="${esc(val)}" placeholder="válasz" autocomplete="off">${suf}`;
+    }
+
+    function renderSlide() {
+        const t = TASKS[currentIdx];
+        const st = state[currentIdx];
+
+        document.getElementById('hud-pos').textContent = (currentIdx + 1) + ' / ' + TASKS.length;
+        document.getElementById('progress-fill').style.width = (((currentIdx + 1) / TASKS.length) * 100) + '%';
+        document.getElementById('slide-title').textContent = t.title;
+        document.getElementById('slide-points').textContent = t.points + ' pont';
+        document.getElementById('hud-task-time').textContent = st.seconds + ' mp';
+
+        const statusEl = document.getElementById('slide-status');
+        if (st.status === 'correct') {
+            statusEl.textContent = 'Teljesítve (' + st.score + ' / ' + t.points + ' p)';
+            statusEl.style.color = '#4ade80';
+        } else if (st.status === 'partial') {
+            statusEl.textContent = 'Részleges (' + st.score + ' / ' + t.points + ' p)';
+            statusEl.style.color = '#fbbf24';
+        } else if (st.status === 'failed') {
+            statusEl.textContent = 'Megoldás megtekintve (' + st.score + ' / ' + t.points + ' p)';
+            statusEl.style.color = '#f87171';
+        } else {
+            statusEl.textContent = 'Megoldatlan';
+            statusEl.style.color = '#cbd5e1';
+        }
+
+        let promptHtml = t.prompt;
+        if (t.hint) {
+            promptHtml += '<div class="hint-wrap">' +
+                '<button type="button" class="hint-btn" onclick="toggleHint()"><i class="fa-solid fa-lightbulb"></i> Egy kis segítség, amit csak akkor olvass el, ha szükséged van rá:</button>' +
+                (st.hintOpen ? '<div class="hint-text">' + t.hint + '</div>' : '') +
+                '</div>';
+        }
+        document.getElementById('slide-prompt').innerHTML = promptHtml;
+
+        const inpArea = document.getElementById('slide-inputs');
+        inpArea.innerHTML = '';
+
+        (t.rows || []).forEach((r) => {
+            const div = document.createElement('div');
+            div.className = 'sub-box';
+            const fieldsHtml = r.fields.map((f) => fieldHtml(f, st)).join(' ');
+            div.innerHTML = `<div class="sub-label" style="width:100%">${r.label ? r.label + ' ' : ''}${fieldsHtml}</div>`;
+            inpArea.appendChild(div);
+        });
+
+        inpArea.querySelectorAll('[data-fid]').forEach((el) => {
+            const id = el.getAttribute('data-fid');
+            const kind = el.getAttribute('data-kind');
+            const isToggle = el.type === 'checkbox' || el.type === 'radio';
+            el.addEventListener(isToggle ? 'change' : 'input', () => {
+                if (kind === 'self') {
+                    st.answers[id] = el.checked ? '1' : '0';
+                } else if (kind === 'choice') {
+                    if (el.checked) st.answers[id] = el.value;
+                } else if (kind === 'combos') {
+                    el.value = el.value.toUpperCase().replace(/\s/g, '');
+                    const boxes = [];
+                    for (let i = 0; i < COMBO_N; i++) {
+                        let s = '';
+                        for (let k = 0; k < 5; k++) {
+                            const c = inpArea.querySelector(`[data-fid="${id}"][data-ci="${i}"][data-ck="${k}"]`);
+                            s += c && c.value ? c.value : ' ';
+                        }
+                        boxes.push(s.replace(/ +$/, '').replace(/ /g, '_'));
+                    }
+                    st.answers[id] = boxes.join(',');
+                    const ci = +el.getAttribute('data-ci'), ck = +el.getAttribute('data-ck');
+                    if (el.value && ck < 4) {
+                        const nx = inpArea.querySelector(`[data-fid="${id}"][data-ci="${ci}"][data-ck="${ck + 1}"]`);
+                        if (nx) nx.focus();
+                    }
+                } else {
+                    st.answers[id] = el.value;
+                }
+            });
+            if (kind === 'combos') {
+                el.addEventListener('keydown', (e) => {
+                    const ci = +el.getAttribute('data-ci'), ck = +el.getAttribute('data-ck');
+                    if (e.key === 'Backspace' && !el.value && ck > 0) {
+                        const pv = inpArea.querySelector(`[data-fid="${id}"][data-ci="${ci}"][data-ck="${ck - 1}"]`);
+                        if (pv) { pv.focus(); pv.select(); }
+                    }
+                });
+                el.addEventListener('focus', () => el.select());
+            }
+        });
+
+        document.getElementById('prev-btn').disabled = currentIdx === 0;
+        document.getElementById('next-btn').disabled = currentIdx === TASKS.length - 1;
+
+        const solBox = document.getElementById('slide-solution');
+        solBox.innerHTML = t.solution;
+        solBox.classList.toggle('hidden', !st.solutionShown);
+
+        document.getElementById('slide-feedback').classList.add('hidden');
+        typeset();
+    }
+
+    function markField(f, earned, val) {
+        const el = document.getElementById('inp-' + f.id) || document.getElementById('fld-' + f.id);
+        if (!el) return;
+        el.classList.remove('ok', 'bad', 'part');
+        el.classList.add(earned >= f.pts ? 'ok' : (earned > 0 ? 'part' : 'bad'));
+        if (f.kind === 'combos') {
+            const a = comboAnalyze(val);
+            el.querySelectorAll('.combo-box[data-ci]').forEach((b) => {
+                const s = a.st[+b.getAttribute('data-ci')];
+                b.classList.remove('ok', 'bad', 'dup');
+                if (s === 'ok') b.classList.add('ok');
+                else if (s === 'bad') b.classList.add('bad');
+                else if (s === 'dup') b.classList.add('dup');
+            });
+        }
+    }
+
+    function evaluateTask(idx) {
+        const t = TASKS[idx];
+        const st = state[idx];
+        let raw = 0;
+        fieldsOf(t).forEach((f) => {
+            const e = earnedOf(f, st.answers[f.id], st.answers);
+            raw += e;
+            if (idx === currentIdx) markField(f, e, st.answers[f.id]);
+        });
+        return Math.min(t.points, Math.round(raw * 100) / 100);
+    }
+
+    function updateHudScore() {
+        const sum = Math.round(state.reduce((a, b) => a + b.score, 0) * 100) / 100;
+        document.getElementById('hud-score').textContent = sum;
+    }
+
+    window.toggleHint = function () {
+        const st = state[currentIdx];
+        st.hintOpen = !st.hintOpen;
+        if (st.hintOpen) st.hintUsed = true;
+        renderSlide();
+        if (st.firstChecked) evaluateTask(currentIdx);
+    };
+
+    window.checkCurrent = function () {
+        if (ended) return;
+        const t = TASKS[currentIdx];
+        const st = state[currentIdx];
+        st.attempts += 1;
+
+        const raw = evaluateTask(currentIdx);
+        if (!st.firstChecked) {
+            st.firstChecked = true;
+            st.firstScore = raw;
+            st.score = raw;
+            st.firstAnswers = JSON.parse(JSON.stringify(st.answers));
+        } else {
+            st.score = st.firstScore;
+        }
+
+        if (st.firstScore >= t.points) {
+            st.status = 'correct';
+        } else if (st.firstScore > 0) {
+            st.status = 'partial';
+        } else {
+            st.status = 'failed';
+        }
+
+        updateHudScore();
+        const fb = document.getElementById('slide-feedback');
+        fb.classList.remove('hidden', 'ok', 'bad');
+        if (st.firstScore >= t.points) {
+            fb.classList.add('ok');
+            fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> Helyes! Elért pont: <b>${st.firstScore} / ${t.points}</b>.`;
+        } else {
+            fb.classList.add('bad');
+            fb.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Elért pont: <b>${st.firstScore} / ${t.points}</b>. Kattints a <b>Próbáld újra</b> gombra a javításhoz, vagy nézd meg a <b>Megoldás</b>t.`;
+        }
+        renderSlide();
+        evaluateTask(currentIdx);
+        fb.classList.remove('hidden');
+    };
+
+    window.retryCurrent = function () {
+        if (ended) return;
+        const st = state[currentIdx];
+        st.answers = {};
+        st.solutionShown = false;
+        renderSlide();
+    };
+
+    window.showSolutionCurrent = function () {
+        const st = state[currentIdx];
+        st.solutionShown = true;
+        if (!st.firstChecked) {
+            st.score = 0;
+            st.status = 'failed';
+        }
+        updateHudScore();
+        renderSlide();
+    };
+
+    window.goSlide = function (delta) {
+        const next = currentIdx + delta;
+        if (next >= 0 && next < TASKS.length) {
+            currentIdx = next;
+            renderSlide();
+        }
+    };
+
+    const firstAns = (s, id) => String((s.firstAnswers || {})[id] == null ? '' : s.firstAnswers[id]).trim();
+    const numHu = (n) => String(n).replace('.', ',');
+
+    function shownValue(f, val) {
+        if (f.kind === 'self') return val === '1' ? 'igen' : 'nem';
+        if (f.kind === 'combos') {
+            const list = String(val || '').split(',').filter((x) => x.trim() !== '').map((x) => x.replace(/_/g, '·'));
+            return list.length ? list.join(' | ') : '–';
+        }
+        return val || '–';
+    }
+
+    function buildPayload(reason) {
+        const totalScore = Math.round(state.reduce((a, b) => a + b.score, 0) * 100) / 100;
+        const pct = MAX_TOTAL ? Math.round((totalScore / MAX_TOTAL) * 100) : 0;
+        return {
+            score: totalScore,
+            total: MAX_TOTAL,
+            grade: pct + '% (' + totalScore + ' / ' + MAX_TOTAL + ' pont)',
+            reason: reason,
+            tasks: state.map((s, idx) => {
+                const t = TASKS[idx];
+                const fl = fieldsOf(t);
+                const studentLines = fl.map((f) => {
+                    const v = firstAns(s, f.id);
+                    const e = s.firstChecked ? earnedOf(f, v, s.firstAnswers || {}) : 0;
+                    return f.id + ': ' + shownValue(f, v) + (e >= f.pts ? '  ✔ ' : (e > 0 ? '  △ ' : '  ✘ ')) +
+                        '(' + numHu(Math.round(e * 100) / 100) + '/' + numHu(f.pts) + ' p)';
+                });
+                const correctLines = fl.map((f) => {
+                    const c = f.correctText || String(f.answer).split('|')[0];
+                    return f.id + ': ' + c + ' (' + numHu(f.pts) + ' p)';
+                });
+                return {
+                    expression: t.title,
+                    correct: s.score >= t.points,
+                    earned: s.score,
+                    max: t.points,
+                    finalAnswer: s.score + ' / ' + t.points + ' pont',
+                    correctAnswer: t.points + ' pont',
+                    seconds: s.seconds,
+                    stepErrors: 'Próbálkozások: ' + s.attempts + (s.solutionShown ? ' (megoldást megnézte)' : '') + (s.hintUsed ? ' (segítséget megnyitotta)' : ''),
+                    studentLines: studentLines,
+                    correctLines: correctLines,
+                    feedback: []
+                };
+            })
+        };
+    }
+
+    window.finishQuiz = async function (reason) {
+        if (ended && submitted) {
+            showSummaryView();
+            return;
+        }
+        ended = true;
+        if (window.UJITAS) window.UJITAS.emit('lezarva');
+
+        const payload = buildPayload(reason || 'befejezve');
+        showSummaryView();
+
+        const msgEl = document.getElementById('send-status-msg');
+        if (!submitted && window.UJITAS && typeof window.UJITAS.kuldes === 'function') {
+            msgEl.textContent = 'Eredmények küldése a tanári táblázatba...';
+            const ok = await window.UJITAS.kuldes(payload);
+            submitted = !!ok;
+            msgEl.textContent = ok
+                ? 'Az eredmények sikeresen rögzítésre kerültek a rendszerben.'
+                : 'A beküldés nem sikerült (ellenőrizd a hálózati kapcsolatot).';
+        } else {
+            msgEl.textContent = 'Összegzés elkészült.';
+        }
+    };
+
+    function showSummaryView() {
+        document.getElementById('slide-view').classList.add('hidden');
+        document.getElementById('summary-view').classList.remove('hidden');
+
+        const totalScore = Math.round(state.reduce((a, b) => a + b.score, 0) * 100) / 100;
+        const pct = MAX_TOTAL ? Math.round((totalScore / MAX_TOTAL) * 100) : 0;
+        const weakCount = state.filter((s, i) => s.score < TASKS[i].points).length;
+
+        document.getElementById('sum-score').textContent = totalScore + ' / ' + MAX_TOTAL;
+        document.getElementById('sum-pct').textContent = pct + '%';
+        document.getElementById('sum-time').textContent = fmtTime(totalSeconds);
+        document.getElementById('sum-weak').textContent = String(weakCount);
+
+        const tbody = document.getElementById('sum-tbody');
+        tbody.innerHTML = '';
+        state.forEach((s, idx) => {
+            const t = TASKS[idx];
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${t.title}</td>
+                <td>${s.score >= t.points ? '✔ Megoldva' : (s.score > 0 ? '△ Részleges' : '✘ Gyakorlandó')}</td>
+                <td><b>${s.score}</b> / ${t.points}</td>
+                <td>${s.seconds} mp</td>
+                <td>${s.attempts}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    window.backToSlides = function () {
+        document.getElementById('summary-view').classList.add('hidden');
+        document.getElementById('slide-view').classList.remove('hidden');
+        renderSlide();
+    };
+
+    setInterval(() => {
+        if (!ended) {
+            totalSeconds += 1;
+            state[currentIdx].seconds += 1;
+            document.getElementById('hud-total-time').textContent = fmtTime(totalSeconds);
+            document.getElementById('hud-task-time').textContent = state[currentIdx].seconds + ' mp';
+        }
+    }, 1000);
+
+    ['copy', 'cut', 'dragstart'].forEach((ev) => {
+        document.addEventListener(ev, (e) => e.preventDefault());
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'F12' || (e.ctrlKey && ['c', 'u', 'p', 's'].includes(e.key.toLowerCase()))) {
+            e.preventDefault();
+        }
+    });
+
+    if (window.UJITAS) {
+        window.UJITAS.aktiv = () => !ended;
+        window.UJITAS.on('lapvaltas', () => {
+            if (!ended) window.finishQuiz('lapvaltas');
+        });
+        window.UJITAS.on('kilepes', () => {
+            if (!ended && !submitted && typeof window.UJITAS.kuldes === 'function') {
+                window.UJITAS.kuldes(buildPayload('lapvaltas'), { csendes: true });
+            }
+        });
+    }
+
+    let started = false;
+    async function resolveStudentName(code) {
+        if (!code || !window.UJITAS_URL) return 'Azonosított diák';
+        try {
+            const url = window.UJITAS_URL +
+                '?akcio=kod&kod=' + encodeURIComponent(code) +
+                '&osztaly=' + encodeURIComponent((window.UJITAS && window.UJITAS.cfg && window.UJITAS.cfg.classId) || '8');
+            const resp = await fetch(url, { cache: 'no-store' });
+            const data = await resp.json();
+            if (data && data.ok && data.name) {
+                return data.class ? (data.name + ' (' + data.class + ')') : data.name;
+            }
+        } catch (e) {
+            // hálózati hiba esetén sem írunk ki kódot
+        }
+        return 'Azonosított diák';
+    }
+
+    async function boot() {
+        if (started) return;
+        started = true;
+
+        if (window.UJITAS && typeof window.UJITAS.run === 'function') {
+            const ok = await window.UJITAS.run('indulas');
+            if (!ok) {
+                document.getElementById('hud-user').textContent = 'Nincs azonosítva';
+                document.getElementById('slide-view').innerHTML =
+                    '<h2 style="margin:0 0 10px;color:#f472b6;">Azonosítás szükséges</h2>' +
+                    '<p style="color:#cbd5e1;">A feladatsor indításához érvényes személyes kód megadása szükséges. Frissítsd az oldalt az újbóli próbálkozáshoz.</p>';
+                return;
+            }
+            studentLabel = await resolveStudentName(window.UJITAS.kod);
+        } else {
+            studentLabel = 'Helyi mód';
+        }
+        document.getElementById('hud-user').textContent = studentLabel;
+        renderSlide();
+    }
+
+    if (window.UJITAS && window.UJITAS._modulok && window.UJITAS._modulok.azonosito) {
+        boot();
+    } else if (window.UJITAS && typeof window.UJITAS.on === 'function') {
+        window.UJITAS.on('kesz', boot);
+    } else {
+        window.addEventListener('load', boot);
+    }
+})();
+</script>
+</body>
+</html>

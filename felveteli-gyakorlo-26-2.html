@@ -403,6 +403,9 @@
         </div>
     </div>
 
+    <!-- UTÓLAGOS ELLENŐRZÉS (rajzos feladatrészek önértékelése) -->
+    <div id="review-view" class="slide-card hidden"></div>
+
     <!-- ZÁRÓ STATISZTIKA NÉZET -->
     <div id="summary-view" class="slide-card hidden">
         <h2 style="margin:0 0 8px; color:#f472b6;"><i class="fa-solid fa-chart-pie"></i> Feladatsor összegzés és statisztika</h2>
@@ -524,22 +527,22 @@ window.UJITAS_CFG = {
             rows: [
                 {
                     id: '1a',
-                    label: '<b>a)</b> \\(A = 42{,}36 \\cdot 20\\,000\\)',
+                    label: '<b>a)</b> \\(A = 42{,}36 \\cdot 20\\,000\\)<br>',
                     fields: [{ id: '1a', prefix: 'A =', answer: '847200|847 200', pts: 1 }]
                 },
                 {
                     id: '1b',
-                    label: '<b>b)</b> A <i>B</i> egy olyan számjegy, amelyet behelyettesítve a 43<i>B</i>17 ötjegyű számba, ez az ötjegyű szám osztható 9-cel.',
+                    label: '<b>b)</b> A <i>B</i> egy olyan számjegy, amelyet behelyettesítve a 43<i>B</i>17 ötjegyű számba, ez az ötjegyű szám osztható 9-cel.<br>',
                     fields: [{ id: '1b', prefix: 'B =', narrow: true, answer: '3', pts: 1 }]
                 },
                 {
                     id: '1c',
-                    label: '<b>c)</b> Az 1; 3; 6; 1; 3; 5; <i>C</i>; 7; 9 számsokaság egyetlen módusza 3.',
+                    label: '<b>c)</b> Az 1; 3; 6; 1; 3; 5; <i>C</i>; 7; 9 számsokaság egyetlen módusza 3.<br>',
                     fields: [{ id: '1c', prefix: 'C =', narrow: true, answer: '3', pts: 1 }]
                 },
                 {
                     id: '1d',
-                    label: String.raw`<b>d)</b> \(\dfrac{5}{3}\cdot D = 4\) &nbsp; <span class="note-italic">(Élesben a számolás menetét is le kell írni.)</span>`,
+                    label: String.raw`<b>d)</b> \(\dfrac{5}{3}\cdot D = 4\) &nbsp; <span class="note-italic">(Élesben a számolás menetét is le kell írni.)</span><br>`,
                     fields: [{ id: '1d', prefix: 'D =', narrow: true, answer: '2,4|12/5|22/5', pts: 1, correctText: '2,4 (vagy 12/5)' }]
                 },
                 {
@@ -624,19 +627,22 @@ window.UJITAS_CFG = {
             points: 4,
             prompt: 'Az alábbi koordináta-rendszerbe berajzoltuk az <i>A</i>(–7; –2), a <i>B</i>(8; 3) és a <i>P</i>(–1; 6) pontot, valamint az <i>e</i> egyenest.' +
                 imgBlock('img/kif26-2-4-koordinata-.png', '4. feladat koordináta-rendszer', '340px') +
-                '<b>a)</b> Rajzold be az ábrába a <i>P</i> pontnak az <i>e</i> egyenesre vonatkozó tükörképét, ez legyen az <i>R</i> pont! <span class="note-italic">(most a füzetedbe vagy nyomtatott ábrára)</span><br>' +
+                '<b>a)</b> Rajzold be az ábrába a <i>P</i> pontnak az <i>e</i> egyenesre vonatkozó tükörképét, ez legyen az <i>R</i> pont! <span class="note-italic">(Most a füzetedbe vagy nyomtatott ábrára. A berajzolás pontját a feladatsor lezárása után, a megoldás ábrája alapján te adod meg magadnak.)</span><br>' +
                 '<b>b)</b> Határozd meg az <i>R</i> pont koordinátáit!<br>' +
-                '<b>c)</b> Rajzold be az ábrába azt a <i>C</i> pontot, amelyre egyszerre teljesül az alábbi feltételek mindegyike:' +
+                '<b>c)</b> Rajzold be az ábrába azt a <i>C</i> pontot, amelyre egyszerre teljesül az alábbi feltételek mindegyike: <span class="note-italic">(A berajzolás pontját ennél is utólag, a megoldás ábrája alapján adod meg magadnak.)</span>' +
                 '<ul><li>az <i>ABC</i> háromszög derékszögű,</li>' +
                 '<li>az <i>ABC</i> háromszög mindkét befogója párhuzamos valamelyik koordinátatengellyel,</li>' +
                 '<li>a <i>C</i> pontnál van az <i>ABC</i> háromszög derékszöge,</li>' +
                 '<li>a <i>C</i> pont első koordinátája kisebb, mint a második koordinátája.</li></ul>' +
                 '<b>d)</b> Határozd meg a <i>C</i> pont koordinátáit!',
+            reviewTitle: '4. feladat – a berajzolt pontok ellenőrzése',
+            reviewText: 'Hasonlítsd össze a saját rajzodat az ábrával: az <b>R</b> pont a <i>P</i> pont tükörképe az <i>e</i> egyenesre (R(3; 2)), a <b>C</b> pont pedig C(–7; 3). Jelöld be, melyik pontot rajzoltad be helyesen!',
+            reviewImg: imgBlock('img/kif26-2-4-koordinata-megoldas.png', '4. feladat megoldás', '420px'),
             rows: [
                 {
                     id: '4a',
                     label: '<b>a)</b>',
-                    fields: [{ id: '4a', kind: 'self', suffix: 'Az R pontot helyesen berajzoltam.', pts: 1, correctText: 'igen' }]
+                    fields: [{ id: '4a', kind: 'self', late: true, suffix: 'Az R pontot (a P tükörképét) helyesen rajzoltam be.', pts: 1, correctText: 'igen (utólag, önértékeléssel)' }]
                 },
                 {
                     id: '4b',
@@ -649,7 +655,7 @@ window.UJITAS_CFG = {
                 {
                     id: '4c',
                     label: '<b>c)</b>',
-                    fields: [{ id: '4c', kind: 'self', suffix: 'A C pontot helyesen berajzoltam.', pts: 1, correctText: 'igen' }]
+                    fields: [{ id: '4c', kind: 'self', late: true, suffix: 'A C pontot helyesen rajzoltam be.', pts: 1, correctText: 'igen (utólag, önértékeléssel)' }]
                 },
                 {
                     id: '4d',
@@ -916,7 +922,8 @@ window.UJITAS_CFG = {
         seconds: 0,
         solutionShown: false,
         hintOpen: false,
-        hintUsed: false
+        hintUsed: false,
+        late: {}
     }));
 
     const fieldsOf = (t) => {
@@ -930,6 +937,14 @@ window.UJITAS_CFG = {
         FIELD_MAP[f.id] = f;
         if (f.group) (GROUPS[f.group] = GROUPS[f.group] || []).push(f);
     }));
+
+    const lateFields = () => {
+        const out = [];
+        TASKS.forEach((t, idx) => fieldsOf(t).forEach((f) => { if (f.late) out.push({ idx: idx, f: f }); }));
+        return out;
+    };
+    /** Az a pontszám, ami a feladat közbeni ellenőrzéssel megszerezhető (az utólag megadott pontok nélkül). */
+    const maxEarly = (t) => t.points - fieldsOf(t).reduce((a, f) => a + (f.late ? f.pts : 0), 0);
 
     const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -1036,6 +1051,7 @@ window.UJITAS_CFG = {
         inpArea.innerHTML = '';
 
         (t.rows || []).forEach((r) => {
+            if (r.fields.every((f) => f.late)) return;          // az utólag megadott pontok a lezáráskor jelennek meg
             const div = document.createElement('div');
             div.className = 'sub-box';
             const fieldsHtml = r.fields.map((f) => fieldHtml(f, st)).join(' ');
@@ -1118,6 +1134,7 @@ window.UJITAS_CFG = {
         const st = state[idx];
         let raw = 0;
         fieldsOf(t).forEach((f) => {
+            if (f.late) return;
             const e = earnedOf(f, st.answers[f.id], st.answers);
             raw += e;
             if (idx === currentIdx) markField(f, e, st.answers[f.id]);
@@ -1165,9 +1182,11 @@ window.UJITAS_CFG = {
         updateHudScore();
         const fb = document.getElementById('slide-feedback');
         fb.classList.remove('hidden', 'ok', 'bad');
-        if (st.firstScore >= t.points) {
+        const lateSum = t.points - maxEarly(t);
+        if (st.firstScore >= maxEarly(t)) {
             fb.classList.add('ok');
-            fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> Helyes! Elért pont: <b>${st.firstScore} / ${t.points}</b>.`;
+            fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> Helyes! Elért pont: <b>${st.firstScore} / ${t.points}</b>.` +
+                (lateSum ? ` A berajzolásért járó <b>${lateSum} pontot</b> a feladatsor lezárása után te adod meg magadnak.` : '');
         } else {
             fb.classList.add('bad');
             fb.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Elért pont: <b>${st.firstScore} / ${t.points}</b>. Kattints a <b>Próbáld újra</b> gombra a javításhoz, vagy nézd meg a <b>Megoldás</b>t.`;
@@ -1228,9 +1247,9 @@ window.UJITAS_CFG = {
                 const t = TASKS[idx];
                 const fl = fieldsOf(t);
                 const studentLines = fl.map((f) => {
-                    const v = firstAns(s, f.id);
-                    const e = s.firstChecked ? earnedOf(f, v, s.firstAnswers || {}) : 0;
-                    return f.id + ': ' + shownValue(f, v) + (e >= f.pts ? '  ✔ ' : (e > 0 ? '  △ ' : '  ✘ ')) +
+                    const v = f.late ? String(s.late[f.id] || '') : firstAns(s, f.id);
+                    const e = f.late ? (v === '1' ? f.pts : 0) : (s.firstChecked ? earnedOf(f, v, s.firstAnswers || {}) : 0);
+                    return f.id + (f.late ? ' (utólag, önértékelés)' : '') + ': ' + shownValue(f, v) + (e >= f.pts ? '  ✔ ' : (e > 0 ? '  △ ' : '  ✘ ')) +
                         '(' + numHu(Math.round(e * 100) / 100) + '/' + numHu(f.pts) + ' p)';
                 });
                 const correctLines = fl.map((f) => {
@@ -1254,12 +1273,84 @@ window.UJITAS_CFG = {
         };
     }
 
+    let reviewPending = false, reviewDone = false;
+
+    function showReviewView(late) {
+        const v = document.getElementById('review-view');
+        let h = '<h2 style="margin:0 0 8px; color:#f472b6;"><i class="fa-solid fa-pen-ruler"></i> Utólagos ellenőrzés</h2>' +
+            '<p style="color:#cbd5e1; font-size:14px; margin:0 0 6px;">A rajzos feladatrészek pontját te adod meg magadnak. Nézd meg a megoldás ábráját, és jelöld be, amit helyesen rajzoltál be. ' +
+            'Az így megadott pontok hozzáadódnak az eddig elért pontszámodhoz, és már ezzel együtt jelennek meg az értékelésben.</p>';
+        const seen = {};
+        late.forEach((x) => {
+            const t = TASKS[x.idx];
+            if (!seen[x.idx]) {
+                seen[x.idx] = true;
+                h += '<div class="solution-box" style="margin-top:14px"><h4>' + (t.reviewTitle || t.title) + '</h4>' +
+                    (t.reviewText ? '<p>' + t.reviewText + '</p>' : '') + (t.reviewImg || '') + '<div id="rv-' + x.idx + '"></div></div>';
+            }
+        });
+        v.innerHTML = h + '<div class="controls"><div></div><button class="btn btn-finish" onclick="completeReview()"><i class="fa-solid fa-flag-checkered"></i> Pontok rögzítése és statisztika</button></div>';
+        late.forEach((x) => {
+            document.getElementById('rv-' + x.idx).insertAdjacentHTML('beforeend',
+                '<p><label class="chk-line"><input type="checkbox" data-lf="' + x.f.id + '"> <span>' + x.f.suffix + ' <b>(' + x.f.pts + ' pont)</b></span></label></p>');
+        });
+        document.getElementById('slide-view').classList.add('hidden');
+        document.getElementById('summary-view').classList.add('hidden');
+        v.classList.remove('hidden');
+        typeset();
+        window.scrollTo(0, 0);
+    }
+
+    /** Az utólag megadott pontok hozzáadása a feladatok pontszámához (tick = false: nem jelölt semmit, 0 pont). */
+    function applyLate(tick) {
+        lateFields().forEach((x) => {
+            const el = document.querySelector('#review-view input[data-lf="' + x.f.id + '"]');
+            state[x.idx].late[x.f.id] = (tick && el && el.checked) ? '1' : '0';
+        });
+        state.forEach((s, idx) => {
+            const t = TASKS[idx];
+            const L = fieldsOf(t).reduce((a, f) => a + (f.late && s.late[f.id] === '1' ? f.pts : 0), 0);
+            if (!L) return;
+            s.score = Math.round(((s.firstChecked ? s.firstScore : 0) + L) * 100) / 100;
+            s.status = s.score >= t.points ? 'correct' : 'partial';
+        });
+        updateHudScore();
+    }
+
+    window.completeReview = function () {
+        if (!reviewPending) return;
+        reviewPending = false; reviewDone = true;
+        applyLate(true);
+        document.getElementById('review-view').classList.add('hidden');
+        sendFinal('befejezve');
+    };
+
     window.finishQuiz = async function (reason) {
         if (ended && submitted) {
             showSummaryView();
             return;
         }
+        if (reviewPending) {
+            // lapváltás / kilépés az ellenőrző lapon: a még meg nem adott pontok nélkül zárunk
+            if (reason === 'lapvaltas') {
+                reviewPending = false; reviewDone = true;
+                applyLate(false);
+                document.getElementById('review-view').classList.add('hidden');
+                sendFinal('lapvaltas');
+            }
+            return;
+        }
+        const late = lateFields();
         ended = true;
+        if (reason !== 'lapvaltas' && late.length && !submitted && !reviewDone) {
+            reviewPending = true;
+            showReviewView(late);
+            return;
+        }
+        sendFinal(reason || 'befejezve');
+    };
+
+    async function sendFinal(reason) {
         if (window.UJITAS) window.UJITAS.emit('lezarva');
 
         const payload = buildPayload(reason || 'befejezve');
@@ -1276,7 +1367,7 @@ window.UJITAS_CFG = {
         } else {
             msgEl.textContent = 'Összegzés elkészült.';
         }
-    };
+    }
 
     function showSummaryView() {
         document.getElementById('slide-view').classList.add('hidden');
@@ -1309,6 +1400,7 @@ window.UJITAS_CFG = {
 
     window.backToSlides = function () {
         document.getElementById('summary-view').classList.add('hidden');
+        document.getElementById('review-view').classList.add('hidden');
         document.getElementById('slide-view').classList.remove('hidden');
         renderSlide();
     };
@@ -1332,12 +1424,12 @@ window.UJITAS_CFG = {
     });
 
     if (window.UJITAS) {
-        window.UJITAS.aktiv = () => !ended;
+        window.UJITAS.aktiv = () => !ended || reviewPending;
         window.UJITAS.on('lapvaltas', () => {
-            if (!ended) window.finishQuiz('lapvaltas');
+            if (!ended || reviewPending) window.finishQuiz('lapvaltas');
         });
         window.UJITAS.on('kilepes', () => {
-            if (!ended && !submitted && typeof window.UJITAS.kuldes === 'function') {
+            if ((!ended || reviewPending) && !submitted && typeof window.UJITAS.kuldes === 'function') {
                 window.UJITAS.kuldes(buildPayload('lapvaltas'), { csendes: true });
             }
         });

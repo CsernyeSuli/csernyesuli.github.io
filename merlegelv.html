@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mérlegelv – Egyenletek megoldása</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+   /* body { background: #f2f4f6; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }*/
+     body { background: #f2f4f6; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Rögzített portál fejléc */
+    .top-navbar {
+      background: #16213e; color: white; padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25); z-index: 100; flex-shrink: 0;
+    }
+    .nav-btn {
+      text-decoration: none; color: white; padding: 8px 16px; border-radius: 8px;
+      font-weight: 600; font-size: 14px; cursor: pointer; border: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .btn-back { background: #334155; }
+    .btn-back:hover { background: #475569; }
+    .btn-download-open { background: #10b981; color: #fff; }
+    .btn-download-open:hover { background: #059669; }
+    .nav-title { font-size: 19px; font-weight: 700; letter-spacing: 0.3px; text-align: center; }
+
+    /* Játék vezérlősáv */
+    .controls-bar {
+      background: white; border: 1px solid #d5d9dd; margin: 8px 12px 4px;
+      padding: 8px 14px; border-radius: 6px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: center; gap: 14px; flex-shrink: 0;
+    }
+    .controls-bar label { font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .btn-new {
+      background: #17a2b8; color: white; border: none; padding: 7px 14px;
+      border-radius: 5px; font-weight: bold; font-size: 14px; cursor: pointer;
+    }
+    .btn-new:hover { background: #128a9c; }
+    .btn-help {
+      background: #e9ecef; color: #222; border: none; padding: 7px 12px;
+      border-radius: 5px; font-size: 14px; cursor: pointer;
+    }
+    .btn-help:hover { background: #dde2e6; }
+
+    /* Vászon terület */
+    .canvas-wrap {
+      flex: 1; margin: 4px 12px; background: white; border: 1px solid #d5d9dd;
+      border-radius: 6px; position: relative; overflow: hidden; min-height: 250px;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Alsó zöld műveleti panel */
+    .bottom-panel {
+      background: #0b5f5a; margin: 4px 12px 10px; padding: 10px 14px;
+      border-radius: 6px; display: flex; flex-wrap: wrap; gap: 14px;
+      align-items: flex-end; justify-content: center; flex-shrink: 0;
+    }
+    .op-group { display: flex; flex-direction: column; gap: 4px; }
+    .op-group span { color: #bfe3df; font-size: 12px; }
+    .op-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    select, input[type="text"] {
+      padding: 6px 8px; border-radius: 4px; border: none; font-size: 15px; outline: none;
+    }
+    input[type="text"] { width: 85px; text-align: center; font-weight: bold; }
+    .op-btn {
+      border: none; border-radius: 4px; padding: 7px 10px; font-size: 14px;
+      font-weight: bold; color: #0b3d3a; cursor: pointer; transition: filter 0.15s;
+    }
+    .op-btn:hover { filter: brightness(0.93); }
+    .bg-white { background: #f4fbfa; }
+    .bg-peach { background: #ffd9a8; }
+    .bg-green { background: #bfe6c8; }
+    .bg-blue { background: #cfe3ff; }
+    .bg-undo { background: #ffc9cf; font-size: 16px; padding: 5px 11px; }
+    .bg-redo { background: #ffe6a8; font-size: 16px; padding: 5px 11px; }
+
+    /* Lebegő ablakok (Modal) */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      z-index: 999; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      background: white; max-width: 500px; width: 100%; border-radius: 12px;
+      padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); position: relative;
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-card h2 { color: #16213e; margin-bottom: 12px; font-size: 20px; }
+    .modal-card p, .modal-card li { color: #334155; font-size: 14.5px; line-height: 1.55; margin-bottom: 10px; }
+    .modal-card ul { padding-left: 20px; margin-bottom: 14px; }
+    .info-box {
+      background: #f0f9ff; border-left: 4px solid #0284c7; padding: 10px 12px;
+      border-radius: 6px; font-size: 13.5px; color: #0c4a6e; margin-bottom: 16px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .btn-close { background: #e2e8f0; color: #1e293b; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-start-dl {
+      background: #10b981; color: white; text-decoration: none; padding: 9px 18px;
+      border-radius: 8px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-start-dl:hover { background: #059669; }
+     /* Mobil és tablet reszponzivitás */
+ @media (max-width: 768px) {
+      .top-navbar { flex-wrap: wrap; justify-content: center; padding: 8px 10px; gap: 8px; }
+      .nav-title { width: 100%; order: -1; font-size: 16px; }
+      .nav-btn { padding: 6px 12px; font-size: 13px; }
+      .controls-bar { gap: 8px; padding: 8px; }
+      .controls-bar label { font-size: 13px; }
+      .canvas-wrap { min-height: 330px; }
+      .bottom-panel { padding: 8px; gap: 8px; }
+      .op-btn { padding: 6px 8px; font-size: 13px; }
+    }  </style>
+</head>
+<body>
+
+  <!-- RÖGZÍTETT FEJLÉC -->
+  <header class="top-navbar">
+    <a href="index.html" class="nav-btn btn-back">⬅ Vissza a főoldalra</a>
+    <div class="nav-title">⚖️ Mérlegelv – Egyenletek megoldása</div>
+    <button class="nav-btn btn-download-open" onclick="openModal('dlModal')">⬇ Letöltés (Windows)</button>
+  </header>
+
+  <!-- BEÁLLÍTÁSOK SÁV -->
+  <div class="controls-bar">
+    <label><input type="radio" name="mode" value="int" checked onchange="newEquation()"> Egész számok</label>
+    <label><input type="radio" name="mode" value="frac" onchange="newEquation()"> Törtek</label>
+    <label><input type="checkbox" id="bracketsChk" onchange="newEquation()"> Zárójeles egyenletek</label>
+    <button class="btn-new" onclick="newEquation()">Új egyenlet generálása</button>
+    <button class="btn-help" onclick="openModal('helpModal')">? Súgó</button>
+  </div>
+
+  <!-- MÉRLEG VÁSZON -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="scaleCanvas"></canvas>
+  </div>
+
+  <!-- ALSÓ MŰVETI PANEL -->
+  <div class="bottom-panel">
+    <div class="op-group">
+      <span>Melyik oldalon?</span>
+      <select id="targetSel">
+        <option value="0">Mindkét oldalon</option>
+        <option value="1">Csak a bal oldalon</option>
+        <option value="2">Csak a jobb oldalon</option>
+      </select>
+    </div>
+
+    <div class="op-group">
+      <span>Szám (pl. 3, -2, 1/2):</span>
+      <input type="text" id="numInput" value="1">
+    </div>
+
+    <div class="op-group">
+      <span>Hozzáadhatunk, elvehetünk, szorozhatunk, oszthatunk:</span>
+      <div class="op-row">
+        <button class="op-btn bg-white" onclick="doOp('addx')">+ X</button>
+        <button class="op-btn bg-white" onclick="doOp('subx')">- X</button>
+        <button class="op-btn bg-white" onclick="doOp('addn')">+ Szám</button>
+        <button class="op-btn bg-white" onclick="doOp('subn')">- Szám</button>
+        <button class="op-btn bg-peach" onclick="doOp('mul')">* Szoroz</button>
+        <button class="op-btn bg-peach" onclick="doOp('div')">/ Oszt</button>
+      </div>
+    </div>
+
+    <div class="op-group">
+      <span>Egyéb:</span>
+      <div class="op-row">
+        <button class="op-btn bg-green" onclick="commonDenominator()">Közös Nevező</button>
+        <button class="op-btn bg-blue" onclick="expandBrackets()">Zárójel felbontás</button>
+        <button class="op-btn bg-undo" title="Visszavonás" onclick="undo()">↶</button>
+        <button class="op-btn bg-redo" title="Újra" onclick="redo()">↷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEBEGŐ LETÖLTÉSI ABLAK -->
+  <div class="modal-backdrop" id="dlModal" onclick="if(event.target===this) closeModal('dlModal')">
+    <div class="modal-card">
+      <h2>💻 Mérlegelv – Asztali változat letöltése</h2>
+      <p>A program letölthető Windows 10 és Windows 11 számítógépekre is, így internetkapcsolat nélkül, külön ablakban is használható.</p>
+      <div class="info-box">
+        <strong>Telepítési és indítási tudnivalók:</strong>
+        <ul>
+          <li>A letöltött <strong>merlegelv.zip</strong> fájlt csomagold ki egy tetszőleges mappába.</li>
+          <li>Indítsd el a <strong>merlegelv.exe</strong> fájlt.</li>
+          <li>Ha a Windows kék figyelmeztető ablakot jelenít meg, kattints a <em>„További információ”</em>, majd a <em>„Futtatás mindenképpen”</em> gombra.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-close" onclick="closeModal('dlModal')">Bezárás</button>
+        <a href="merlegelv.zip" download class="btn-start-dl" onclick="closeModal('dlModal')">⬇ Letöltés indítása (merlegelv.zip)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEBEGŐ SÚGÓ ABLAK -->
+  <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this) closeModal('helpModal')">
+    <div class="modal-card">
+      <h2>❓ Súgó – Hogyan működik a mérleg?</h2>
+      <p>A mérleg két oldala az egyenlet két oldala. Ha mindkét oldalon ugyanazt csinálod, a mérleg egyensúlyban marad.</p>
+      <ul>
+        <li><strong>Dobozok (X vagy 1):</strong> pozitív értékek, súlyként lenyomják a serpenyőt.</li>
+        <li><strong>Lufik (-X vagy -1):</strong> negatív értékek, felfelé húzzák a serpenyőt.</li>
+        <li><strong>+ X / - X:</strong> X-et ad hozzá / vesz el.</li>
+        <li><strong>+ Szám / - Szám:</strong> számot ad hozzá / vesz el.</li>
+        <li><strong>* Szoroz / / Oszt:</strong> szorozza / osztja az oldalt.</li>
+        <li><strong>Közös Nevező:</strong> eltünteti a törteket.</li>
+        <li><strong>Zárójel felbontás:</strong> felbontja a zárójeleket.</li>
+      </ul>
+      <p><strong>Cél:</strong> az X egyedül maradjon az egyik oldalon (X = szám).</p>
+      <div class="modal-actions">
+        <button class="btn-close" onclick="closeModal('helpModal')">Értem</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // --- Tört aritmetika (Fraction) ---
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    }
+    function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
+
+    class Frac {
+      constructor(n, d = 1) {
+        if (d === 0) throw new Error("ZeroDivision");
+        if (d < 0) { n = -n; d = -d; }
+        const g = gcd(n, d);
+        this.n = n / g;
+        this.d = d / g;
+      }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+      neg() { return new Frac(-this.n, this.d); }
+      abs() { return new Frac(Math.abs(this.n), this.d); }
+      eq(o) { return this.n === o.n && this.d === o.d; }
+      lt(o) { return this.n * o.d < o.n * this.d; }
+      gt(o) { return this.n * o.d > o.n * this.d; }
+      val() { return this.n / this.d; }
+      toString() { return this.d === 1 ? `${this.n}` : `${this.n}/${this.d}`; }
+      static parse(str) {
+        str = str.trim().replace(',', '.');
+        if (!str) return null;
+        if (str.includes('/')) {
+          const parts = str.split('/');
+          if (parts.length !== 2) return null;
+          const n = Number(parts[0]), d = Number(parts[1]);
+          if (!Number.isInteger(n) || !Number.isInteger(d) || d === 0) return null;
+          return new Frac(n, d);
+        }
+        if (str.includes('.')) {
+          const f = Number(str);
+          if (isNaN(f)) return null;
+          const dec = str.split('.')[1].length;
+          const d = Math.pow(10, dec);
+          return new Frac(Math.round(f * d), d);
+        }
+        const n = Number(str);
+        if (!Number.isInteger(n)) return null;
+        return new Frac(n, 1);
+      }
+    }
+    const F0 = new Frac(0), F1 = new Frac(1);
+
+    // --- Egyenlet oldal modell ---
+    class Side {
+      constructor(ra = F0, rb = F0, k = null, p = F0, q = F0) {
+        this.ra = ra; this.rb = rb; this.k = k; this.p = p; this.q = q;
+      }
+      get a() { return this.k ? this.ra.add(this.k.mul(this.p)) : this.ra; }
+      get b() { return this.k ? this.rb.add(this.k.mul(this.q)) : this.rb; }
+      value(x) { return this.a.mul(x).add(this.b); }
+      addX(c) { return new Side(this.ra.add(c), this.rb, this.k, this.p, this.q); }
+      addN(c) { return new Side(this.ra, this.rb.add(c), this.k, this.p, this.q); }
+      mul(c) { return new Side(this.ra.mul(c), this.rb.mul(c), this.k ? this.k.mul(c) : null, this.p, this.q); }
+      expand() { return new Side(this.a, this.b); }
+    }
+
+    // --- Tokenizálás emeletes törtekhez ---
+    function numTokens(c) {
+      c = c.abs();
+      return c.d === 1 ? [["t", `${c.n}`]] : [["f", `${c.n}`, `${c.d}`]];
+    }
+    function xtermTokens(c) {
+      c = c.abs();
+      const top = c.n === 1 ? "X" : `${c.n}X`;
+      return c.d === 1 ? [["t", top]] : [["f", top, `${c.d}`]];
+    }
+    function joinTerms(terms) {
+      if (!terms.length) return [["t", "0"]];
+      const out = [];
+      terms.forEach(([neg, toks], i) => {
+        if (i === 0) { if (neg) out.push(["t", "-"]); }
+        else out.push(["t", neg ? " - " : " + "]);
+        out.push(...toks);
+      });
+      return out;
+    }
+    function linTokens(a, b) {
+      const terms = [];
+      if (!a.eq(F0)) terms.push([a.lt(F0), xtermTokens(a)]);
+      if (!b.eq(F0)) terms.push([b.lt(F0), numTokens(b)]);
+      return joinTerms(terms);
+    }
+    function sideTokens(s) {
+      const terms = [];
+      if (s.k && !s.k.eq(F0)) {
+        const kk = s.k.abs();
+        let toks = [];
+        if (!kk.eq(F1)) {
+          toks = kk.d === 1 ? [["t", `${kk.n}`]] : [["p", "("], ...numTokens(kk), ["p", ")"]];
+        }
+        toks.push(["p", "("], ...linTokens(s.p, s.q), ["p", ")"]);
+        terms.push([s.k.lt(F0), toks]);
+      }
+      if (!s.ra.eq(F0)) terms.push([s.ra.lt(F0), xtermTokens(s.ra)]);
+      if (!s.rb.eq(F0)) terms.push([s.rb.lt(F0), numTokens(s.rb)]);
+      return joinTerms(terms);
+    }
+
+    // --- Generátor ---
+    const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    function generate(fracMode, brackets) {
+      function coef() {
+        while (true) {
+          const v = fracMode ? new Frac(randInt(-8, 8), choice([2, 3, 4])) : new Frac(randInt(-6, 6));
+          if (!v.eq(F0)) return v;
+        }
+      }
+      function constant() {
+        return fracMode ? new Frac(randInt(-12, 12), choice([1, 2, 3, 4])) : new Frac(randInt(-12, 12));
+      }
+      const xPool = [];
+      for (let i = -9; i <= 9; i++) if (i !== 0) xPool.push(i);
+
+      while (true) {
+        const x0 = new Frac(choice(xPool));
+        let left;
+        if (brackets) {
+          const k = new Frac(choice([2, 3, 4, 5, -2, -3]));
+          const p = fracMode ? coef() : new Frac(choice([1, 1, 1, -1, 2]));
+          const q = constant();
+          if (q.eq(F0)) continue;
+          const ra = choice([F0, F0, coef()]);
+          const rb = choice([F0, constant()]);
+          left = new Side(ra, rb, k, p, q);
+        } else {
+          left = new Side(Math.random() < 0.85 ? coef() : F0, constant());
+        }
+        const a1 = left.a, b1 = left.b;
+        const a2 = Math.random() < 0.9 ? coef() : F0;
+        if (a1.eq(a2)) continue;
+        const b2 = b1.add(a1.sub(a2).mul(x0));
+        const right = new Side(a2, b2);
+        if (b2.abs().val() > (fracMode ? 15 : 30) || b2.d > (fracMode ? 6 : 12)) continue;
+        const nonZero = [a1, b1, a2, b2].filter(v => !v.eq(F0)).length;
+        if (nonZero < 3) continue;
+        if (fracMode) {
+          const vals = [a1, b1, a2, b2];
+          if (left.k) vals.push(left.p, left.q);
+          if (vals.every(v => v.d === 1)) continue;
+        }
+        return Math.random() < 0.5 ? [right, left, x0] : [left, right, x0];
+      }
+    }
+    // --- Állapot és vezérlés ---
+    let L = new Side(), R = new Side(), x0 = F1;
+    let history = [], future = [];
+    let msg = "", msgColor = "#c0392b";
+
+    function getMode() { return document.querySelector('input[name="mode"]:checked').value; }
+    function getBrackets() { return document.getElementById('bracketsChk').checked; }
+
+    function newEquation() {
+      [L, R, x0] = generate(getMode() === 'frac', getBrackets());
+      history = []; future = []; msg = "";
+      redraw();
+    }
+
+    function say(text, color = "#c0392b") { msg = text; msgColor = color; redraw(); }
+
+    function readNumber() {
+      const n = Frac.parse(document.getElementById('numInput').value);
+      if (!n) { say("Csak számot (és mínusz jelet) írj a mezőbe!"); return null; }
+      if (getMode() === 'int' && n.d !== 1) { say("Egész számok módban csak egész számot adhatsz meg."); return null; }
+      return n;
+    }
+
+    function pushState() { history.push([L, R]); future = []; }
+
+    function doOp(kind) {
+      const n = readNumber();
+      if (!n) return;
+      if ((kind === 'mul' || kind === 'div') && n.eq(F0)) {
+        say("Nullával nem szorozhatsz és nem oszthatsz!"); return;
+      }
+      const apply = s => {
+        if (kind === 'addx') return s.addX(n);
+        if (kind === 'subx') return s.addX(n.neg());
+        if (kind === 'addn') return s.addN(n);
+        if (kind === 'subn') return s.addN(n.neg());
+        if (kind === 'mul') return s.mul(n);
+        return s.mul(F1.div(n));
+      };
+      const idx = Number(document.getElementById('targetSel').value);
+      pushState();
+      if (idx === 0 || idx === 1) L = apply(L);
+      if (idx === 0 || idx === 2) R = apply(R);
+      afterChange();
+    }
+
+    function expandBrackets() {
+      if (!L.k && !R.k) { say("Nincs zárójel az egyenletben.", "#0b5f5a"); return; }
+      pushState();
+      L = L.expand(); R = R.expand();
+      afterChange();
+    }
+
+    function commonDenominator() {
+      let m = 1;
+      [L, R].forEach(s => { m = lcm(m, s.a.d); m = lcm(m, s.b.d); });
+      if (m === 1) { say("Nincsenek törtek az egyenletben.", "#0b5f5a"); return; }
+      const c = new Frac(m);
+      pushState();
+      L = L.mul(c); R = R.mul(c);
+      afterChange();
+    }
+
+    function undo() {
+      if (!history.length) { say("Nincs visszavonható lépés.", "#0b5f5a"); return; }
+      future.push([L, R]);
+      [L, R] = history.pop();
+      afterChange();
+    }
+
+    function redo() {
+      if (!future.length) { say("Nincs újra végrehajtható lépés.", "#0b5f5a"); return; }
+      history.push([L, R]);
+      [L, R] = future.pop();
+      afterChange();
+    }
+
+    function afterChange() {
+      if (!L.value(x0).eq(R.value(x0))) {
+        msg = "⚠ A mérleg nincs egyensúlyban! Végezd el ugyanazt a másik oldalon is, vagy vond vissza a lépést.";
+        msgColor = "#c0392b";
+      } else {
+        let sol = null;
+        if (!L.k && !R.k) {
+          for (const [s, o] of [[L, R], [R, L]]) {
+            if (s.a.eq(F1) && s.b.eq(F0) && o.a.eq(F0)) sol = o.b;
+          }
+        }
+        if (sol) { msg = `✔ Megoldottad! X = ${sol.toString()}`; msgColor = "#1e8449"; }
+        else msg = "";
+      }
+      redraw();
+    }
+
+    // --- Rajzolás ---
+    const canvas = document.getElementById('scaleCanvas');
+    const ctx = canvas.getContext('2d');
+    const YELLOW = "#ffd400", YELLOW_O = "#c9a100";
+    const ORANGE = "#ff9f1a", ORANGE_O = "#c46f00";
+    let PAN_W = 260, PAN_DROP = 110, STACK_H = 220;
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('canvasWrap');
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redraw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawTokens(cx, cy, tokens, size, bold = false) {
+      const weight = bold ? "bold " : "";
+      const fm = `${weight}${size}px "Segoe UI", sans-serif`;
+      const fsSize = Math.max(7, Math.round(size * 0.78));
+      const fs = `${weight}${fsSize}px "Segoe UI", sans-serif`;
+      const hasFrac = tokens.some(t => t[0] === "f");
+      const fp = `${weight}${hasFrac ? Math.round(size * 1.5) : size}px "Segoe UI", sans-serif`;
+      const pad = Math.max(4, Math.round(size * 0.4));
+
+      function tokenWidth(t) {
+        if (t[0] === "t") { ctx.font = fm; return ctx.measureText(t[1]).width; }
+        if (t[0] === "p") { ctx.font = fp; return ctx.measureText(t[1]).width; }
+        ctx.font = fs;
+        return Math.max(ctx.measureText(t[1]).width, ctx.measureText(t[2]).width) + pad;
+      }
+
+      const totalW = tokens.reduce((acc, t) => acc + tokenWidth(t), 0);
+      let x = cx - totalW / 2;
+      const halfH = fsSize * 0.65;
+
+      ctx.fillStyle = "#222";
+      ctx.strokeStyle = "#222";
+      ctx.textBaseline = "middle";
+
+      for (const t of tokens) {
+        const w = tokenWidth(t);
+        if (t[0] === "t") {
+          ctx.font = fm; ctx.textAlign = "left";
+          ctx.fillText(t[1], x, cy);
+        } else if (t[0] === "p") {
+          ctx.font = fp; ctx.textAlign = "left";
+          ctx.fillText(t[1], x, cy);
+        } else {
+          const mx = x + w / 2;
+          ctx.font = fs; ctx.textAlign = "center";
+          ctx.fillText(t[1], mx, cy - halfH);
+          ctx.fillText(t[2], mx, cy + halfH);
+          ctx.lineWidth = size >= 14 ? 2 : 1;
+          ctx.beginPath(); ctx.moveTo(x + 2, cy); ctx.lineTo(x + w - 2, cy); ctx.stroke();
+        }
+        x += w;
+      }
+    }
+    function drawGroup(items, left, width, floor, balloon) {
+      const n = items.length;
+      const lift = balloon ? 16 : 0;
+      const H = STACK_H - lift;
+      let s = 10;
+      for (let cand = 36; cand >= 10; cand -= 2) {
+        const cols = Math.max(1, Math.floor(width / cand));
+        const rows = Math.ceil(n / cols);
+        if (rows * cand <= H) { s = cand; break; }
+      }
+      const cols = Math.max(1, Math.floor(width / s));
+      const fs = Math.max(7, Math.floor(s * 0.38));
+
+      const boxes = items.map(([kind, fr], i) => {
+        const r = Math.floor(i / cols), cc = i % cols;
+        const x0 = left + cc * s;
+        const yb = floor - lift - r * s;
+        return [kind, fr, x0, yb, s * fr.val()];
+      });
+
+      if (balloon) {
+        ctx.strokeStyle = "#555"; ctx.lineWidth = 1;
+        for (const [, , x0, yb, wd] of boxes) {
+          ctx.beginPath(); ctx.moveTo(x0 + wd / 2, yb); ctx.lineTo(x0 + wd / 2, floor); ctx.stroke();
+        }
+      }
+
+      for (const [kind, fr, x0, yb, wd] of boxes) {
+        ctx.fillStyle = kind === "x" ? ORANGE : YELLOW;
+        ctx.strokeStyle = kind === "x" ? ORANGE_O : YELLOW_O;
+        ctx.lineWidth = 1.5;
+        const bx = x0 + 1, by = yb - s + 1, bw = wd - 2, bh = s - 2;
+        ctx.beginPath();
+        if (balloon) ctx.ellipse(bx + bw / 2, by + bh / 2, Math.max(1, bw / 2), Math.max(1, bh / 2), 0, 0, Math.PI * 2);
+        else ctx.rect(bx, by, bw, bh);
+        ctx.fill(); ctx.stroke();
+
+        if (wd >= 12) {
+          if (fr.eq(F1)) {
+            ctx.fillStyle = "#222"; ctx.font = `bold ${fs}px "Segoe UI", sans-serif`;
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText((balloon ? "-" : "") + kind, x0 + wd / 2, yb - s / 2);
+          } else {
+            const top = kind === "x" ? (fr.n === 1 ? "x" : `${fr.n}x`) : `${fr.n}`;
+            const toks = [...(balloon ? [["t", "-"]] : []), ["f", top, `${fr.d}`]];
+            drawTokens(x0 + wd / 2, yb - s / 2, toks, fs, true);
+          }
+        }
+      }
+    }
+
+    function drawPan(ex, ey, side) {
+      const fl = ey + PAN_DROP;
+      const half = PAN_W / 2;
+      ctx.strokeStyle = "#d4a017"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey); ctx.lineTo(ex - half, fl);
+      ctx.moveTo(ex, ey); ctx.lineTo(ex + half, fl);
+      ctx.stroke();
+
+      function parts(a, b) {
+        const lst = [];
+        for (const [val, kind] of [[a, "x"], [b, "1"]]) {
+          const n = val.abs();
+          const whole = Math.floor(n.val());
+          for (let i = 0; i < whole; i++) lst.push([kind, F1]);
+          const rem = n.sub(new Frac(whole));
+          if (!rem.eq(F0)) lst.push([kind, rem]);
+        }
+        return lst;
+      }
+
+      const a = side.a, b = side.b;
+      const pos = parts(a.gt(F0) ? a : F0, b.gt(F0) ? b : F0);
+      const neg = parts(a.lt(F0) ? a.neg() : F0, b.lt(F0) ? b.neg() : F0);
+
+      const inner = PAN_W - 16, left = ex - half + 8;
+      if (pos.length && neg.length) {
+        const wp = inner * 0.55;
+        drawGroup(pos, left, wp, fl, false);
+        drawGroup(neg, left + wp, inner - wp, fl, true);
+      } else if (pos.length) {
+        drawGroup(pos, left, inner, fl, false);
+      } else if (neg.length) {
+        drawGroup(neg, left, inner, fl, true);
+      }
+
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - half - 10, fl); ctx.lineTo(ex + half + 10, fl); ctx.stroke();
+    }
+
+    function redraw() {
+      const wrap = document.getElementById('canvasWrap');
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      if (w < 100 || h < 100) return;
+
+      const scale = Math.min(1, w / 820, h / 460);
+      const half = Math.min(w * 0.25, 330 * scale);
+      PAN_W = Math.min(Math.round(half * 1.75), Math.round(260 * scale));
+      PAN_DROP = Math.max(55, Math.round(110 * scale));
+      STACK_H = Math.max(115, Math.round(220 * scale));
+
+      const cx = w / 2;
+      const baseY = h - Math.max(80, 125 * scale);
+      const by = baseY - (PAN_DROP + Math.max(25, 45 * scale));
+
+      const diff = L.value(x0).sub(R.value(x0));
+      let th = 0;
+      if (!diff.eq(F0)) {
+        th = (Math.min(12, 3 + Math.abs(diff.val())) * Math.PI / 180) * (diff.gt(F0) ? 1 : -1);
+      }
+      const dy = half * Math.sin(th), dx = half * Math.cos(th);
+      const lx = cx - dx, ly = by + dy;
+      const rx = cx + dx, ry = by - dy;
+
+      // Állvány
+      ctx.strokeStyle = "#6b7a8f"; ctx.lineWidth = 10; ctx.lineCap = "butt";
+      ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(cx, baseY); ctx.stroke();
+      ctx.fillStyle = "#6b7a8f"; ctx.fillRect(cx - 70, baseY, 140, 14);
+
+      // Serpenyők
+      drawPan(lx, ly, L);
+      drawPan(rx, ry, R);
+
+      // Rúd és forgáspont
+      ctx.strokeStyle = "#8b4513"; ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+      ctx.fillStyle = "#6b7a8f";
+      ctx.beginPath(); ctx.arc(cx, by, 9, 0, Math.PI * 2); ctx.fill();
+
+      // Egyenlet kiírása
+      const eqFontSize = Math.max(15, Math.round(22 * Math.min(1, w / 550)));
+      const toks = [...sideTokens(L), ["t", "   =   "], ...sideTokens(R)];
+      drawTokens(cx, h - Math.max(48, 72 * scale), toks, eqFontSize);
+
+      // Visszajelző üzenet
+      if (msg) {
+        ctx.fillStyle = msgColor;
+        ctx.font = `bold ${Math.max(11, Math.round(15 * Math.min(1, w / 650)))}px "Segoe UI", sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(msg, cx, h - Math.max(16, 22 * scale));
+      }
+    }
+
+    newEquation();
+    setTimeout(resizeCanvas, 50);
+  </script>
+</body>
+</html>

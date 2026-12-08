@@ -565,6 +565,96 @@
       }
     }
 
+    .thumb-row {
+      margin-top: 12px;
+    }
+
+    .thumb-btn {
+      display: inline-block;
+      padding: 0;
+      border: 2px solid var(--sky);
+      border-radius: 10px;
+      background: #fff;
+      cursor: zoom-in;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .thumb-btn:hover,
+    .thumb-btn:focus-visible {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+      outline: none;
+    }
+
+    .thumb-btn img {
+      display: block;
+      width: 200px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .thumb-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .img-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.82);
+      cursor: zoom-out;
+    }
+
+    .img-modal.open {
+      display: flex;
+    }
+
+    .img-modal-box {
+      position: relative;
+      max-width: min(1100px, 96vw);
+      max-height: 92vh;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      cursor: default;
+    }
+
+    .img-modal-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 92vh;
+      border-radius: 14px;
+    }
+
+    .img-modal-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #0f172a;
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .img-modal-close:hover {
+      background: #dc2626;
+    }
+
   </style>
 </head>
 <body>
@@ -801,7 +891,8 @@
           goal: 'Derékszögű háromszögben a befogók négyzetének összege egyenlő az átfogó négyzetével. Az oldalhosszhoz négyzetgyököt vonunk.',
           rule:
             '<strong>📐 Pitagorasz-tétel:</strong> Ha \\(a\\) és \\(b\\) a két befogó, \\(c\\) pedig a derékszöggel szemközti átfogó, akkor \\(a^2 + b^2 = c^2\\). Ebből \\(c = \\sqrt{a^2 + b^2}\\), befogó keresésekor pedig \\(a = \\sqrt{c^2 - b^2}\\).' +
-            '<div class="ext-link-row">🎬 További magyarázat és videók: <a href="https://hu.khanacademy.org/math/az-algebra-alapjai/x17cf222d75f5bcf0:egyenletek-es-geometria/x17cf222d75f5bcf0:a-pitagorasz-tetel/v/the-pythagorean-theorem" target="_blank" rel="noopener noreferrer">Khan Academy – A Pitagorasz-tétel bevezetése és kapcsolódó anyagok</a></div>',
+            '<div class="ext-link-row">🎬 További magyarázat és videók: <a href="https://hu.khanacademy.org/math/az-algebra-alapjai/x17cf222d75f5bcf0:egyenletek-es-geometria/x17cf222d75f5bcf0:a-pitagorasz-tetel/v/the-pythagorean-theorem" target="_blank" rel="noopener noreferrer">Khan Academy – A Pitagorasz-tétel bevezetése és kapcsolódó anyagok</a></div>' +
+            '<div class="thumb-row"><button type="button" class="thumb-btn" onclick="openImgModal()" aria-label="Pitagorasz-tétel összefoglaló kép megnyitása"><img src="pitagorasz.jpg" alt="Pitagorasz-tétel összefoglaló" loading="lazy"></button><span class="thumb-cap">🔍 Kattints a képre a nagyításhoz</span></div>',
           modes: [
             { id: 'hypotenuse', label: '1. Átfogó keresése: \\(c = \\sqrt{a^2 + b^2}\\)' },
             { id: 'leg', label: '2. Befogó keresése: \\(a = \\sqrt{c^2 - b^2}\\)' }
@@ -1678,6 +1769,26 @@ function renderPractice() {
         });
       });
     })();
+  </script>
+  <div id="imgModal" class="img-modal" role="dialog" aria-modal="true" aria-label="Pitagorasz-tétel kép">
+    <div class="img-modal-box">
+      <button type="button" class="img-modal-close" onclick="closeImgModal()" aria-label="Bezárás">✕</button>
+      <img src="pitagorasz.jpg" alt="Pitagorasz-tétel összefoglaló">
+    </div>
+  </div>
+  <script>
+    function openImgModal() {
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeImgModal() {
+      document.getElementById('imgModal').classList.remove('open');
+    }
+    document.getElementById('imgModal').addEventListener('click', function (e) {
+      if (!e.target.closest('.img-modal-box') || e.target.classList.contains('img-modal-close')) closeImgModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeImgModal();
+    });
   </script>
 </body>
 </html>

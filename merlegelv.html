@@ -207,7 +207,7 @@
         <li><strong>+ X / - X:</strong> X-et ad hozzá / vesz el.</li>
         <li><strong>+ Szám / - Szám:</strong> számot ad hozzá / vesz el.</li>
         <li><strong>* Szoroz / / Oszt:</strong> szorozza / osztja az oldalt.</li>
-        <li><strong>Közös Nevező:</strong> eltünteti a törteket.</li>
+        <li><strong>Közös Nevező:</strong> írd a számot a mezőbe (pl. 12); ha jó közös nevező, a törtek arra a nevezőre lesznek felírva. A nevezőt utána te szüntesd meg szorzással! Ha más számmal szorzol, a közös nevező megmarad, csak a számlálók változnak.</li>
         <li><strong>Zárójel felbontás:</strong> felbontja a zárójeleket.</li>
       </ul>
       <p><strong>Cél:</strong> az X egyedül maradjon az egyik oldalon (X = szám).</p>
@@ -311,7 +311,26 @@
       if (!b.eq(F0)) terms.push([b.lt(F0), numTokens(b)]);
       return joinTerms(terms);
     }
-    function sideTokens(s) {
+    // Közös nevezős kijelzés (csak megjelenítés): a törtes tagok a cd nevezőre vannak felírva.
+    // factor=true: a bővítő szám is látszik (4·2X / 12); false: kiszámolt számláló (8X / 12)
+    function cdXtermTokens(c, cd, factor) {
+      c = c.abs();
+      const top = c.n === 1 ? "X" : `${c.n}X`;
+      if (c.d === 1) return [["t", top]];
+      const f = cd / c.d;
+      if (!factor) { const k = c.n * f; return [["f", k === 1 ? "X" : `${k}X`, `${cd}`]]; }
+      return [["f", f === 1 ? top : `${f}·${top}`, `${cd}`]];
+    }
+    function cdNumTokens(c, cd, factor) {
+      c = c.abs();
+      if (c.d === 1) return [["t", `${c.n}`]];
+      const f = cd / c.d;
+      if (!factor) return [["f", `${c.n * f}`, `${cd}`]];
+      return [["f", f === 1 ? `${c.n}` : `${f}·${c.n}`, `${cd}`]];
+    }
+    function sideTokens(s, cd = null, factor = true) {
+      const xt = c => cd ? cdXtermTokens(c, cd, factor) : xtermTokens(c);
+      const nt = c => cd ? cdNumTokens(c, cd, factor) : numTokens(c);
       const terms = [];
       if (s.k && !s.k.eq(F0)) {
         const kk = s.k.abs();
@@ -322,8 +341,8 @@
         toks.push(["p", "("], ...linTokens(s.p, s.q), ["p", ")"]);
         terms.push([s.k.lt(F0), toks]);
       }
-      if (!s.ra.eq(F0)) terms.push([s.ra.lt(F0), xtermTokens(s.ra)]);
-      if (!s.rb.eq(F0)) terms.push([s.rb.lt(F0), numTokens(s.rb)]);
+      if (!s.ra.eq(F0)) terms.push([s.ra.lt(F0), xt(s.ra)]);
+      if (!s.rb.eq(F0)) terms.push([s.rb.lt(F0), nt(s.rb)]);
       return joinTerms(terms);
     }
 
@@ -377,6 +396,8 @@
     // --- Állapot és vezérlés ---
     let L = new Side(), R = new Side(), x0 = F1;
     let history = [], future = [];
+    let cd = null;     // ha nem null: a törtek erre a közös nevezőre vannak felírva (csak kijelzés)
+    let cdf = true;    // true: a bővítő szorzó is látszik (4·2X), false: kiszámolt számláló
     let msg = "", msgColor = "#c0392b";
 
     function getMode() { return document.querySelector('input[name="mode"]:checked').value; }
@@ -384,7 +405,7 @@
 
     function newEquation() {
       [L, R, x0] = generate(getMode() === 'frac', getBrackets());
-      history = []; future = []; msg = "";
+      history = []; future = []; cd = null; cdf = true; msg = "";
       redraw();
     }
 
@@ -397,7 +418,7 @@
       return n;
     }
 
-    function pushState() { history.push([L, R]); future = []; }
+    function pushState() { history.push([L, R, cd, cdf]); future = []; }
 
     function doOp(kind) {
       const n = readNumber();
@@ -415,6 +436,7 @@
       };
       const idx = Number(document.getElementById('targetSel').value);
       pushState();
+      cdf = false;   // a számlálók innentől kiszámolt alakban látszanak
       if (idx === 0 || idx === 1) L = apply(L);
       if (idx === 0 || idx === 2) R = apply(R);
       afterChange();
@@ -423,35 +445,70 @@
     function expandBrackets() {
       if (!L.k && !R.k) { say("Nincs zárójel az egyenletben.", "#0b5f5a"); return; }
       pushState();
+      cdf = false;
       L = L.expand(); R = R.expand();
       afterChange();
     }
 
+    // A kijelzett (törtes) X-es és számtagok nevezői
+    function shownDenominators() {
+      const set = new Set();
+      [L, R].forEach(s => [s.ra, s.rb].forEach(v => { if (v.d !== 1) set.add(v.d); }));
+      return [...set].sort((a, b) => a - b);
+    }
+
+    // A tanuló adja meg a közös nevezőt a szám mezőben; ha jó, a törtek erre a nevezőre
+    // lesznek felírva (a bővítés látszik), de a nevezőt a tanuló szünteti meg.
     function commonDenominator() {
-      let m = 1;
-      [L, R].forEach(s => { m = lcm(m, s.a.d); m = lcm(m, s.b.d); });
-      if (m === 1) { say("Nincsenek törtek az egyenletben.", "#0b5f5a"); return; }
-      const c = new Frac(m);
+      for (const s of [L, R]) {
+        if (s.k && [s.k, s.p, s.q].some(v => v.d !== 1)) {
+          say("Előbb bontsd fel a zárójelet!", "#0b5f5a"); return;
+        }
+      }
+      const dens = shownDenominators();
+      if (!dens.length) { say("Nincsenek törtek az egyenletben.", "#0b5f5a"); return; }
+      const n = readNumber();
+      if (!n) return;
+      if (n.d !== 1 || n.n < 2) {
+        say("Közös nevezőnek 1-nél nagyobb egész számot írj a mezőbe!"); return;
+      }
+      const c = n.n;
+      if (dens.some(d => c % d !== 0)) {
+        say(`Ez nem jó közös nevező. A nevezők: ${dens.join(", ")}. Olyan szám kell, ami mindegyikkel osztható.`);
+        return;
+      }
+      if (c === cd) { say(`A törtek már a ${c} közös nevezőn vannak.`, "#0b5f5a"); return; }
+      const m = dens.reduce((acc, d) => lcm(acc, d), 1);
       pushState();
-      L = L.mul(c); R = R.mul(c);
-      afterChange();
+      cd = c; cdf = true;
+      const extra = c === m ? "" : " (Van ennél kisebb közös nevező is.)";
+      msg = `✔ Jó közös nevező: ${c}.${extra} Az egyenlet értéke nem változott.`;
+      msgColor = "#1e8449";
+      redraw();
+    }
+
+    // A közös nevezős kijelzés csak addig él, amíg minden tört nevezője osztja
+    function fixCd() {
+      const dens = shownDenominators();
+      if (cd && (!dens.length || dens.some(d => cd % d !== 0))) { cd = null; cdf = true; }
     }
 
     function undo() {
       if (!history.length) { say("Nincs visszavonható lépés.", "#0b5f5a"); return; }
-      future.push([L, R]);
-      [L, R] = history.pop();
+      future.push([L, R, cd, cdf]);
+      [L, R, cd, cdf] = history.pop();
       afterChange();
     }
 
     function redo() {
       if (!future.length) { say("Nincs újra végrehajtható lépés.", "#0b5f5a"); return; }
-      history.push([L, R]);
-      [L, R] = future.pop();
+      history.push([L, R, cd, cdf]);
+      [L, R, cd, cdf] = future.pop();
       afterChange();
     }
 
     function afterChange() {
+      fixCd();
       if (!L.value(x0).eq(R.value(x0))) {
         msg = "⚠ A mérleg nincs egyensúlyban! Végezd el ugyanazt a másik oldalon is, vagy vond vissza a lépést.";
         msgColor = "#c0392b";
@@ -661,15 +718,26 @@
 
       // Egyenlet kiírása
       const eqFontSize = Math.max(15, Math.round(22 * Math.min(1, w / 550)));
-      const toks = [...sideTokens(L), ["t", "   =   "], ...sideTokens(R)];
+      const toks = [...sideTokens(L, cd, cdf), ["t", "   =   "], ...sideTokens(R, cd, cdf)];
       drawTokens(cx, h - Math.max(48, 72 * scale), toks, eqFontSize);
 
       // Visszajelző üzenet
       if (msg) {
+        const msgSize = Math.max(11, Math.round(15 * Math.min(1, w / 650)));
         ctx.fillStyle = msgColor;
-        ctx.font = `bold ${Math.max(11, Math.round(15 * Math.min(1, w / 650)))}px "Segoe UI", sans-serif`;
+        ctx.font = `bold ${msgSize}px "Segoe UI", sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(msg, cx, h - Math.max(16, 22 * scale));
+        // hosszú üzenet tördelése, hogy ne lógjon ki a vászonról
+        const lines = [];
+        let line = "";
+        for (const word of msg.split(" ")) {
+          const test = line ? line + " " + word : word;
+          if (line && ctx.measureText(test).width > w - 16) { lines.push(line); line = word; }
+          else line = test;
+        }
+        lines.push(line);
+        const lh = msgSize + 3, yLast = h - Math.max(16, 22 * scale);
+        lines.forEach((ln, i) => ctx.fillText(ln, cx, yLast - (lines.length - 1 - i) * lh));
       }
     }
 

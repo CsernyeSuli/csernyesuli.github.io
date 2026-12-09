@@ -170,6 +170,7 @@
       <div class="op-row">
         <button class="op-btn bg-green" onclick="commonDenominator()">Közös Nevező</button>
         <button class="op-btn bg-blue" onclick="expandBrackets()">Zárójel felbontás</button>
+        <button class="op-btn bg-blue" onclick="combineTerms()">Összevonás</button>
         <button class="op-btn bg-undo" title="Visszavonás" onclick="undo()">↶</button>
         <button class="op-btn bg-redo" title="Újra" onclick="redo()">↷</button>
       </div>
@@ -208,7 +209,8 @@
         <li><strong>+ Szám / - Szám:</strong> számot ad hozzá / vesz el.</li>
         <li><strong>* Szoroz / / Oszt:</strong> szorozza / osztja az oldalt.</li>
         <li><strong>Közös Nevező:</strong> írd a számot a mezőbe (pl. 12); ha jó közös nevező, a törtek arra a nevezőre lesznek felírva. A nevezőt utána te szüntesd meg szorzással! Ha más számmal szorzol, a közös nevező megmarad, csak a számlálók változnak.</li>
-        <li><strong>Zárójel felbontás:</strong> felbontja a zárójeleket.</li>
+        <li><strong>Zárójel felbontás:</strong> tagonként beszorozza a zárójelet (az összevonást még nem végzi el).</li>
+        <li><strong>Összevonás:</strong> összevonja a hasonló tagokat. Törtes tagoknál előbb a Közös Nevező gombbal közös nevezőre kell hozni őket.</li>
       </ul>
       <p><strong>Cél:</strong> az X egyedül maradjon az egyik oldalon (X = szám).</p>
       <div class="modal-actions">
@@ -273,16 +275,45 @@
 
     // --- Egyenlet oldal modell ---
     class Side {
-      constructor(ra = F0, rb = F0, k = null, p = F0, q = F0) {
-        this.ra = ra; this.rb = rb; this.k = k; this.p = p; this.q = q;
+      // terms: ha a zárójelet felbontottuk, de az összevonást még nem végezték el, a tagok külön
+      // állnak: [["x", együttható], ["n", szám], ...] – ilyenkor k = null.
+      constructor(ra = F0, rb = F0, k = null, p = F0, q = F0, terms = null) {
+        this.ra = ra; this.rb = rb; this.k = k; this.p = p; this.q = q; this.terms = terms;
       }
-      get a() { return this.k ? this.ra.add(this.k.mul(this.p)) : this.ra; }
-      get b() { return this.k ? this.rb.add(this.k.mul(this.q)) : this.rb; }
+      static fromTerms(terms) { return new Side(F0, F0, null, F0, F0, terms); }
+      get a() {
+        if (this.terms) return this.terms.filter(t => t[0] === "x").reduce((acc, t) => acc.add(t[1]), F0);
+        return this.k ? this.ra.add(this.k.mul(this.p)) : this.ra;
+      }
+      get b() {
+        if (this.terms) return this.terms.filter(t => t[0] === "n").reduce((acc, t) => acc.add(t[1]), F0);
+        return this.k ? this.rb.add(this.k.mul(this.q)) : this.rb;
+      }
+      group(kind) { return this.terms ? this.terms.filter(t => t[0] === kind).map(t => t[1]) : []; }
       value(x) { return this.a.mul(x).add(this.b); }
-      addX(c) { return new Side(this.ra.add(c), this.rb, this.k, this.p, this.q); }
-      addN(c) { return new Side(this.ra, this.rb.add(c), this.k, this.p, this.q); }
-      mul(c) { return new Side(this.ra.mul(c), this.rb.mul(c), this.k ? this.k.mul(c) : null, this.p, this.q); }
-      expand() { return new Side(this.a, this.b); }
+      addX(c) {
+        if (this.terms) return c.eq(F0) ? this : Side.fromTerms([...this.terms, ["x", c]]);
+        return new Side(this.ra.add(c), this.rb, this.k, this.p, this.q);
+      }
+      addN(c) {
+        if (this.terms) return c.eq(F0) ? this : Side.fromTerms([...this.terms, ["n", c]]);
+        return new Side(this.ra, this.rb.add(c), this.k, this.p, this.q);
+      }
+      mul(c) {
+        if (this.terms) return Side.fromTerms(this.terms.map(t => [t[0], t[1].mul(c)]));
+        return new Side(this.ra.mul(c), this.rb.mul(c), this.k ? this.k.mul(c) : null, this.p, this.q);
+      }
+      // 1. lépés: csak a zárójel felbontása (tagonkénti beszorzás), összevonás nélkül
+      expand() {
+        if (!this.k) return this;
+        const terms = [["x", this.k.mul(this.p)], ["n", this.k.mul(this.q)], ["x", this.ra], ["n", this.rb]]
+          .filter(t => !t[1].eq(F0));
+        const t = Side.fromTerms(terms);
+        if (t.group("x").length <= 1 && t.group("n").length <= 1) return new Side(t.a, t.b); // nincs mit összevonni
+        return t;
+      }
+      // 2. lépés: a hasonló tagok összevonása
+      combine() { return this.terms ? new Side(this.a, this.b) : this; }
     }
 
     // --- Tokenizálás emeletes törtekhez ---
@@ -328,7 +359,29 @@
       if (!factor) return [["f", `${c.n * f}`, `${cd}`]];
       return [["f", f === 1 ? `${c.n}` : `${f}·${c.n}`, `${cd}`]];
     }
+    // Felbontott, de még össze nem vont oldal. Közös nevezőnél az egész tagok is átalakulnak
+    // (pl. X -> 4X/4), ha törtes taggal vonandók össze.
+    function termsSideTokens(s, cd, factor) {
+      const conv = {};
+      ["x", "n"].forEach(kind => {
+        const g = s.group(kind);
+        conv[kind] = !!cd && g.length >= 2 && g.some(v => v.d !== 1);
+      });
+      const out = s.terms.map(([kind, v]) => {
+        let toks;
+        if (cd && v.d === 1 && conv[kind]) {
+          const n = Math.abs(v.n);
+          const top = kind === "x" ? (n === 1 ? "X" : `${n}X`) : `${n}`;
+          if (factor) toks = [["f", cd === 1 ? top : `${cd}·${top}`, `${cd}`]];
+          else { const k = n * cd; toks = [["f", kind === "x" ? (k === 1 ? "X" : `${k}X`) : `${k}`, `${cd}`]]; }
+        } else if (kind === "x") toks = cd ? cdXtermTokens(v, cd, factor) : xtermTokens(v);
+        else toks = cd ? cdNumTokens(v, cd, factor) : numTokens(v);
+        return [v.lt(F0), toks];
+      });
+      return joinTerms(out);
+    }
     function sideTokens(s, cd = null, factor = true) {
+      if (s.terms) return termsSideTokens(s, cd, factor);
       const xt = c => cd ? cdXtermTokens(c, cd, factor) : xtermTokens(c);
       const nt = c => cd ? cdNumTokens(c, cd, factor) : numTokens(c);
       const terms = [];
@@ -448,12 +501,41 @@
       cdf = false;
       L = L.expand(); R = R.expand();
       afterChange();
+      if (msg === "" && (L.terms || R.terms)) {
+        msg = "A zárójelet felbontottad: minden tagot külön szoroztál be. Most vond össze a hasonló tagokat (Összevonás).";
+        msgColor = "#0b5f5a";
+        redraw();
+      }
+    }
+
+    // 2. lépés: a hasonló tagok összevonása (törtes tagoknál előbb közös nevező kell)
+    function combineTerms() {
+      if (!L.terms && !R.terms) {
+        say(L.k || R.k ? "Előbb bontsd fel a zárójelet!" : "Nincs mit összevonni.", "#0b5f5a");
+        return;
+      }
+      for (const s of [L, R]) {
+        for (const [kind, name] of [["x", "X-es"], ["n", "szám"]]) {
+          const g = s.group(kind);
+          if (g.length < 2) continue;
+          const dens = new Set(g.map(v => v.d));
+          if (dens.size === 1) continue;
+          if (cd && [...dens].every(d => cd % d === 0)) continue;
+          say(`A ${name} tagok nevezője különböző. Előbb hozd őket közös nevezőre (írd a közös nevezőt a mezőbe, és nyomd meg a Közös Nevező gombot)!`);
+          return;
+        }
+      }
+      pushState();
+      cdf = false;
+      L = L.combine(); R = R.combine();
+      afterChange();
+      if (msg === "") { msg = "✔ A hasonló tagokat összevontad."; msgColor = "#1e8449"; redraw(); }
     }
 
     // A kijelzett (törtes) X-es és számtagok nevezői
     function shownDenominators() {
       const set = new Set();
-      [L, R].forEach(s => [s.ra, s.rb].forEach(v => { if (v.d !== 1) set.add(v.d); }));
+      [L, R].forEach(s => (s.terms ? s.terms.map(t => t[1]) : [s.ra, s.rb]).forEach(v => { if (v.d !== 1) set.add(v.d); }));
       return [...set].sort((a, b) => a - b);
     }
 
@@ -514,7 +596,7 @@
         msgColor = "#c0392b";
       } else {
         let sol = null;
-        if (!L.k && !R.k) {
+        if (!L.k && !R.k && !L.terms && !R.terms) {
           for (const [s, o] of [[L, R], [R, L]]) {
             if (s.a.eq(F1) && s.b.eq(F0) && o.a.eq(F0)) sol = o.b;
           }

@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mérlegelv – Egyenletek megoldása</title>
+  <link rel="manifest" href="merlegelv.webmanifest">
+  <meta name="theme-color" content="#16213e">
+  <link rel="icon" href="merlegelv-192.png">
+  <link rel="apple-touch-icon" href="merlegelv-192.png">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
    /* body { background: #f2f4f6; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }*/
@@ -113,13 +117,14 @@
       .btn-download-open { display: none; }
       .bottom-panel { padding: 8px; gap: 8px; }
       .op-btn { padding: 6px 8px; font-size: 13px; }
-    }  </style>
+    }    @media (display-mode: standalone) { .btn-download-open { display: none; } }
+  </style>
 </head>
 <body>
 
   <!-- RÖGZÍTETT FEJLÉC -->
   <header class="top-navbar">
-    <a href="index.html" class="nav-btn btn-back">⬅ Vissza a főoldalra</a>
+    <a href="../index.html" class="nav-btn btn-back">⬅ Vissza a főoldalra</a>
     <div class="nav-title">⚖️ Mérlegelv – Egyenletek megoldása</div>
     <button class="nav-btn btn-download-open" onclick="openModal('dlModal')">⬇ Letöltés (Windows)</button>
   </header>
@@ -193,7 +198,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn-close" onclick="closeModal('dlModal')">Bezárás</button>
-        <a href="merlegelv.zip" download class="btn-start-dl" onclick="closeModal('dlModal')">⬇ Letöltés indítása (merlegelv.zip)</a>
+        <a href="../merlegelv.zip" download class="btn-start-dl" onclick="closeModal('dlModal')">⬇ Letöltés indítása (merlegelv.zip)</a>
       </div>
     </div>
   </div>
@@ -846,6 +851,9 @@
 
     newEquation();
     setTimeout(resizeCanvas, 50);
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('merlegelv-sw.js');
   </script>
 </body>
 </html>

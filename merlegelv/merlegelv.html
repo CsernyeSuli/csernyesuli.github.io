@@ -92,6 +92,7 @@
       animation: popIn 0.2s ease-out;
     }
     @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-card { max-height: 90vh; overflow-y: auto; }
     .modal-card h2 { color: #16213e; margin-bottom: 12px; font-size: 20px; }
     .modal-card p, .modal-card li { color: #334155; font-size: 14.5px; line-height: 1.55; margin-bottom: 10px; }
     .modal-card ul { padding-left: 20px; margin-bottom: 14px; }
@@ -114,7 +115,7 @@
       .controls-bar { gap: 8px; padding: 8px; }
       .controls-bar label { font-size: 13px; }
       .canvas-wrap { min-height: 350px; }
-      .btn-download-open { display: none; }
+      .pc-only { display: none; }
       .bottom-panel { padding: 8px; gap: 8px; }
       .op-btn { padding: 6px 8px; font-size: 13px; }
     }    @media (display-mode: standalone) { .btn-download-open { display: none; } }
@@ -126,7 +127,7 @@
   <header class="top-navbar">
     <a href="../index.html" class="nav-btn btn-back">⬅ Vissza a főoldalra</a>
     <div class="nav-title">⚖️ Mérlegelv – Egyenletek megoldása</div>
-    <button class="nav-btn btn-download-open" onclick="openModal('dlModal')">⬇ Letöltés (Windows)</button>
+    <button class="nav-btn btn-download-open" onclick="openModal('dlModal')">📲 Telepítés / Letöltés</button>
   </header>
 
   <!-- BEÁLLÍTÁSOK SÁV -->
@@ -186,7 +187,26 @@
   <!-- LEBEGŐ LETÖLTÉSI ABLAK -->
   <div class="modal-backdrop" id="dlModal" onclick="if(event.target===this) closeModal('dlModal')">
     <div class="modal-card">
-      <h2>💻 Mérlegelv – Asztali változat letöltése</h2>
+      <h2>📲 Telepítés alkalmazásként</h2>
+      <p>Telefonra, tabletre és számítógépre is telepíthető: saját ikonja lesz, külön ablakban fut, és az első megnyitás után internet nélkül is használható.</p>
+      <p><button class="btn-start-dl" id="installBtn" style="display:none;border:0;cursor:pointer">📲 Telepítés most</button></p>
+      <ul>
+        <li><strong>Android (Chrome, Brave):</strong> ⋮ menü → „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.</li>
+        <li><strong>iPhone, iPad (Safari):</strong> Megosztás → „Főképernyőhöz adás”.</li>
+        <li><strong>Windows, Linux (Chrome, Edge, Brave):</strong> a címsor telepítés ikonja vagy a böngésző menüje.</li>
+      </ul>
+      <details style="margin-bottom:14px">
+        <summary style="cursor:pointer"><strong>🗑 Hogyan törölhető?</strong></summary>
+        <ul>
+          <li><strong>Android:</strong> tartsd nyomva az ikont → „Eltávolítás”.</li>
+          <li><strong>iPhone, iPad:</strong> tartsd nyomva az ikont → törlés.</li>
+          <li><strong>Számítógép:</strong> az alkalmazás ablakában ⋮ vagy … menü → „Eltávolítás”, és jelöld be az adatok törlését, ha felajánlja.</li>
+          <li><strong>Mentett adatok:</strong> ha megmaradtak, a böngésző beállításaiban a webhelyadatok között töröld a csernyesuli.github.io bejegyzést.</li>
+          <li><strong>Letöltött ZIP-változat:</strong> töröld a kibontott mappát, a ZIP-fájlt és az általad készített parancsikont.</li>
+        </ul>
+      </details>
+      <div class="pc-only">
+      <h2>💻 Vagy: Windows-program letöltése</h2>
       <p>A program letölthető Windows 10 és Windows 11 számítógépekre is, így internetkapcsolat nélkül, külön ablakban is használható.</p>
       <div class="info-box">
         <strong>Telepítési és indítási tudnivalók:</strong>
@@ -196,9 +216,10 @@
           <li>Ha a Windows kék figyelmeztető ablakot jelenít meg, kattints a <em>„További információ”</em>, majd a <em>„Futtatás mindenképpen”</em> gombra.</li>
         </ul>
       </div>
+      </div>
       <div class="modal-actions">
         <button class="btn-close" onclick="closeModal('dlModal')">Bezárás</button>
-        <a href="../merlegelv.zip" download class="btn-start-dl" onclick="closeModal('dlModal')">⬇ Letöltés indítása (merlegelv.zip)</a>
+        <a href="../merlegelv.zip" download class="btn-start-dl pc-only" onclick="closeModal('dlModal')">⬇ Letöltés indítása (merlegelv.zip)</a>
       </div>
     </div>
   </div>
@@ -225,6 +246,15 @@
     </div>
   </div>
   <script>
+    // Ahol a böngésző engedi, egy gombbal is telepíthető
+    let installPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); installPrompt = e; installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', () => {
+      installPrompt.prompt(); installPrompt = null; installBtn.style.display = 'none';
+    });
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 

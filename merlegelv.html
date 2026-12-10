@@ -109,7 +109,8 @@
       .nav-btn { padding: 6px 12px; font-size: 13px; }
       .controls-bar { gap: 8px; padding: 8px; }
       .controls-bar label { font-size: 13px; }
-      .canvas-wrap { min-height: 330px; }
+      .canvas-wrap { min-height: 350px; }
+      .btn-download-open { display: none; }
       .bottom-panel { padding: 8px; gap: 8px; }
       .op-btn { padding: 6px 8px; font-size: 13px; }
     }  </style>
@@ -624,7 +625,7 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
-    function drawTokens(cx, cy, tokens, size, bold = false) {
+    function drawTokens(cx, cy, tokens, size, bold = false, maxW = Infinity) {
       const weight = bold ? "bold " : "";
       const fm = `${weight}${size}px "Segoe UI", sans-serif`;
       const fsSize = Math.max(7, Math.round(size * 0.78));
@@ -642,6 +643,10 @@
 
       const totalW = tokens.reduce((acc, t) => acc + tokenWidth(t), 0);
       let x = cx - totalW / 2;
+      // a túl széles egyenletet arányosan kicsinyítjük
+      const fit = Math.min(1, maxW / totalW);
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(fit, fit); ctx.translate(-cx, -cy);
       const halfH = fsSize * 0.65;
 
       ctx.fillStyle = "#222";
@@ -666,6 +671,7 @@
         }
         x += w;
       }
+      ctx.restore();
     }
     function drawGroup(items, left, width, floor, balloon) {
       const n = items.length;
@@ -770,9 +776,35 @@
       PAN_DROP = Math.max(55, Math.round(110 * scale));
       STACK_H = Math.max(115, Math.round(220 * scale));
 
+      const narrow = w < 600;
+      if (narrow) STACK_H = 150;   // telefonon magasabb oszlopok, nagyobb elemek
       const cx = w / 2;
-      const baseY = h - Math.max(80, 125 * scale);
-      const by = baseY - (PAN_DROP + Math.max(25, 45 * scale));
+
+      // Üzenet tördelése előre, hogy tudjuk, mennyi hely kell neki
+      const msgSize = Math.max(12, Math.round(15 * Math.min(1, w / 650)));
+      const msgFont = `bold ${msgSize}px "Segoe UI", sans-serif`;
+      ctx.font = msgFont;
+      const lines = [];
+      let line = "";
+      for (const word of msg.split(" ")) {
+        const test = line ? line + " " + word : word;
+        if (line && ctx.measureText(test).width > w - 16) { lines.push(line); line = word; }
+        else line = test;
+      }
+      lines.push(line);
+
+      // Függőleges elrendezés: mérleg, egyenlet, üzenet – egymás alatt, átfedés nélkül
+      const eqFontSize = Math.max(17, Math.round(22 * Math.min(1, w / 550)));
+      const eqH = eqFontSize * 2.4, lh = msgSize + 3, gap = 12;
+      const above = Math.max(30, STACK_H - PAN_DROP) + 12;
+      const below = PAN_DROP + Math.max(25, 45 * scale);
+      const msgH = Math.max(3, lines.length) * lh;
+      const total = above + below + 14 + gap + eqH + gap + msgH;
+      const top = Math.max(6, (h - total) / 2);
+      const by = top + above;
+      const baseY = by + below;
+      const eqY = baseY + 14 + gap + eqH / 2;
+      const msgY = eqY + eqH / 2 + gap + lh / 2;
 
       const diff = L.value(x0).sub(R.value(x0));
       let th = 0;
@@ -786,7 +818,8 @@
       // Állvány
       ctx.strokeStyle = "#6b7a8f"; ctx.lineWidth = 10; ctx.lineCap = "butt";
       ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(cx, baseY); ctx.stroke();
-      ctx.fillStyle = "#6b7a8f"; ctx.fillRect(cx - 70, baseY, 140, 14);
+      ctx.fillStyle = "#6b7a8f"; const foot = narrow ? 90 : 140;
+      ctx.fillRect(cx - foot / 2, baseY, foot, 14);
 
       // Serpenyők
       drawPan(lx, ly, L);
@@ -799,27 +832,15 @@
       ctx.beginPath(); ctx.arc(cx, by, 9, 0, Math.PI * 2); ctx.fill();
 
       // Egyenlet kiírása
-      const eqFontSize = Math.max(15, Math.round(22 * Math.min(1, w / 550)));
       const toks = [...sideTokens(L, cd, cdf), ["t", "   =   "], ...sideTokens(R, cd, cdf)];
-      drawTokens(cx, h - Math.max(48, 72 * scale), toks, eqFontSize);
+      drawTokens(cx, eqY, toks, eqFontSize, false, w - 16);
 
       // Visszajelző üzenet
       if (msg) {
-        const msgSize = Math.max(11, Math.round(15 * Math.min(1, w / 650)));
         ctx.fillStyle = msgColor;
-        ctx.font = `bold ${msgSize}px "Segoe UI", sans-serif`;
+        ctx.font = msgFont;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        // hosszú üzenet tördelése, hogy ne lógjon ki a vászonról
-        const lines = [];
-        let line = "";
-        for (const word of msg.split(" ")) {
-          const test = line ? line + " " + word : word;
-          if (line && ctx.measureText(test).width > w - 16) { lines.push(line); line = word; }
-          else line = test;
-        }
-        lines.push(line);
-        const lh = msgSize + 3, yLast = h - Math.max(16, 22 * scale);
-        lines.forEach((ln, i) => ctx.fillText(ln, cx, yLast - (lines.length - 1 - i) * lh));
+        lines.forEach((ln, i) => ctx.fillText(ln, cx, msgY + i * lh));
       }
     }
 

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tengelyes tükrözés – animációk</title>
+    <link rel="stylesheet" href="/osztalylap_style.css">
+    <style>
+        /* Reszponzív 16:9 keret az animációknak */
+        .anim-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background-color: #0f172a;
+        }
+        .anim-frame iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .anim-leiras {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin: 0 0 12px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a class="btn-back" href="https://csernyesuli.github.io/6-osztaly.html">← Vissza a csoportválasztóra</a>
+    </header>
+
+    <div class="layout">
+        <main class="main-content">
+            <h2 class="date-title">📐 Tengelyes tükrözés – animációk</h2>
+            <p class="anim-leiras">Nézd meg az animációkat, és figyeld meg, hogyan keletkezik az alakzatok tükörképe!</p>
+
+            <div class="feladat-container">
+                <h3>1. Szakasz tükrözése</h3>
+                <div class="anim-frame">
+                    <iframe src="https://www.robocompass.com/embed?id=1iun4c98q64iu" title="Szakasz tükrözése" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="feladat-container">
+                <h3>2. Félegyenes tükrözése</h3>
+                <div class="anim-frame">
+                    <iframe src="https://www.robocompass.com/embed?id=1hrp9wekxb691" title="Félegyenes tükrözése" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="feladat-container">
+                <h3>3. Egyenes tükrözése</h3>
+                <div class="anim-frame">
+                    <iframe src="https://www.robocompass.com/embed?id=s18c8kw7uybb" title="Egyenes tükrözése" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="feladat-container">
+                <h3>4. Kör tükrözése</h3>
+                <div class="anim-frame">
+                    <iframe src="https://www.robocompass.com/embed?id=s4xxmbc3rk9t" title="Kör tükrözése" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <p style="text-align:center; margin-top: 20px;">
+                <a class="btn-back" href="https://csernyesuli.github.io/6-osztaly.html">← Vissza a csoportválasztóra</a>
+            </p>
+        </main>
+    </div>
+
+</body>
+</html>

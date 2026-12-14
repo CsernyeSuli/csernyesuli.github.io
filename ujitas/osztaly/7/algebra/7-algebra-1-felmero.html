@@ -402,9 +402,14 @@
   }
 
   .hidden { display: none !important; }
+
+  body.auth-locked > header,
+  body.auth-locked > main {
+    display: none !important;
+  }
 </style>
 </head>
-<body>
+<body class="auth-locked">
   <header class="top-fixed">
     <div class="top-left">
       <a class="back-btn" href="../index.html">⬅ Vissza</a>
@@ -475,7 +480,7 @@
       setId: '7-algebra-1-felmero-1214'
     };
   </script>
-  <script src="../../../kozos/v1/betolto.js" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/ujitas/kozos/v1/betolto.js';}"></script>
+  <script src="../../../kozos/v1/betolto.js" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/ujitas/kozos/v1/betolto.js';}else{window.location.replace('../index.html');}"></script>
 
   <script>
     (function () {
@@ -1100,15 +1105,15 @@
         if (window.UJITAS && typeof window.UJITAS.run === 'function') {
           const ok = await window.UJITAS.run('indulas');
           if (!ok) {
-            authInfo.textContent = 'Azonosítás megszakítva – frissítsd az oldalt az újbóli próbálkozáshoz.';
-            submitBtn.disabled = true;
+            window.location.replace('../index.html');
             return;
           }
+          document.body.classList.remove('auth-locked');
           isActive = true;
           authInfo.textContent = 'Azonosítva (kód: ' + (window.UJITAS.kod || '') + ') – a dolgozat aktív.';
         } else {
-          isActive = true;
-          authInfo.textContent = 'Helyi mód – a dolgozat aktív.';
+          window.location.replace('../index.html');
+          return;
         }
         updateProgress();
         syncKeypad();

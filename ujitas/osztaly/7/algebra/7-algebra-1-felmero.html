@@ -711,7 +711,7 @@
           return p.trim()
             .replace(/\^([+-]?\d+)/g, '<sup>$1</sup>')
             .replace(/(\d+)\s+(\d+)\/(\d+)/g, '$1 <span class="tk-f"><span class="tk-n">$2</span><span class="tk-d">$3</span></span>')
-            .replace(/([^\s=]+)\/([^\s=]+)/g, '<span class="tk-f"><span class="tk-n">$1</span><span class="tk-d">$2</span></span>');
+            .replace(/([^\s=<>/]+)\/([^\s=<>/]+)/g, '<span class="tk-f"><span class="tk-n">$1</span><span class="tk-d">$2</span></span>');
         }).join(' = ');
       }
 
@@ -1051,6 +1051,21 @@
               if (cOk && !xOk) {
                 return { pts: 1, reason: 'A számtag (9) jó, de az x-es tag számítása hibás (−3x helyett ' + term2 + ').' };
               }
+            }
+          }
+
+          // Two parts separated by whitespace in raw final segment, e.g. "-3x 9" or "-3x 25"
+          const rawFinal = extractFinalSegment(rawValue).replace(/[−–—]/g, '-').trim();
+          const spParts = rawFinal.split(/\s+/);
+          if (spParts.length === 2) {
+            const p1Norm = normalizePartial(spParts[0]);
+            const xSp1 = matchSingleXCoeff(p1Norm);
+            const cSp2 = evalNumericChain(spParts[1]);
+            if (xSp1 !== null && Math.abs(xSp1 - (-3)) < 1e-9 && cSp2 !== null) {
+              if (Math.abs(cSp2 - 9) < 1e-9) {
+                return { pts: 1, reason: 'Mindkét tag (−3x és 9) jó, de hiányzik a műveleti jel (+9) közöttük.' };
+              }
+              return { pts: 1, reason: 'Az x-es tag (−3x) jó, de a számtag számítása hibás (9 helyett ' + String(cSp2).replace('.', ',') + ').' };
             }
           }
 

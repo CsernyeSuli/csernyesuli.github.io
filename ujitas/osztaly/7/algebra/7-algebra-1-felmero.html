@@ -525,7 +525,8 @@
           plainExpr: '3 * (x + 4)',
           symbolicAnswers: ['3x+12', '12+3x'],
           partialRules: [
-            { patterns: ['3x+3*4', '3*x+3*4', '3*4+3x', '3*4+3*x', 'x*3+4*3', '3x+4*3'], pts: 1, reason: 'A zárójelfelbontás jó, de a számok szorzata nincs elvégezve.' }
+            { patterns: ['3x+3*4', '3*x+3*4', '3*4+3x', '3*4+3*x', 'x*3+4*3', '3x+4*3'], pts: 1, reason: 'A zárójelfelbontás jó, de a számok szorzata nincs elvégezve.' },
+            { patterns: ['12*3x', '3x*12', '12*x*3', '3*x*12', '12·3x', '3x·12'], pts: 1, reason: 'A két tag szorzata jó, de összeadás (+) helyett szorzásjel került közéjük.' }
           ],
           displayCorrect: '3x + 12'
         },
@@ -538,7 +539,8 @@
           plainExpr: '(-4 + x) * 2',
           symbolicAnswers: ['2x-8', '-8+2x'],
           partialRules: [
-            { patterns: ['-4*2+2x', '-4*2+x*2', '(-4)*2+2x', '(-4)*2+x*2', '2x-4*2', 'x*2-4*2', '2x+(-8)', '-8+x*2'], pts: 1, reason: 'A zárójelfelbontás jó, de a szorzat / előjel nincs összevonva.' }
+            { patterns: ['-4*2+2x', '-4*2+x*2', '(-4)*2+2x', '(-4)*2+x*2', '2x-4*2', 'x*2-4*2', '2x+(-8)', '-8+x*2'], pts: 1, reason: 'A zárójelfelbontás jó, de a szorzat / előjel nincs összevonva.' },
+            { patterns: ['-8*2x', '2x*-8', '(-8)*2x', '2x*(-8)', '-8*x*2', '2*x*(-8)'], pts: 1, reason: 'A két tag szorzata jó, de összeadás/kivonás helyett szorzásjel került közéjük.' }
           ],
           displayCorrect: '2x − 8 (vagy −8 + 2x)'
         },
@@ -621,6 +623,7 @@
           promptHtml: '2x + 5x − 8 + 9 − 3x + 8 − 7x =',
           plainExpr: '2x + 5x - 8 + 9 - 3x + 8 - 7x',
           symbolicAnswers: ['-3x+9', '9-3x'],
+          followThroughEval: '5b',
           partialRules: [
             { patterns: ['-3x+8+1', '8-3x+1', '1-3x+8', '1+8-3x', '7x-10x+9', '9+7x-10x', '-3x-8+9+8', '9+2x+5x-3x-7x'], pts: 1, reason: 'Az egyik tagcsoport (x-ek vagy számok) még nincs teljesen összevonva.' }
           ],
@@ -637,6 +640,7 @@
           plainExpr: '8*x - (3 + 2*x + 12) - (4*x + 6) : 2, x=2',
           expectedNum: -10,
           expectedDen: 1,
+          followThroughEval: '6a',
           partialRules: [
             {
               patterns: ['16-19-7', '16-(3+4+12)-(8+6):2', '16-19-14:2', '8*2-(3+2*2+12)-(4*2+6):2', '4x-18', '4*2-18', '8-18'],
@@ -655,6 +659,7 @@
           plainExpr: '(4*x - 12) + (6*x + 3*y) - (9 + 10*y), x=2; y=-1,2',
           expectedNum: 7.4,
           expectedDen: 1,
+          followThroughEval: '6b',
           partialRules: [
             {
               patterns: ['-4+8,4-(-3)', '-4+8,4+3', '4,4+3', '4.4+3', '10x-7y-21', '10*2-7*(-1,2)-21', '20+8,4-21', '-4+(12-3,6)-(9-12)'],
@@ -878,6 +883,185 @@
           .replace(/³/g, '^3');
       }
 
+      
+      function evalNumericChain(exprRaw) {
+        let s = String(exprRaw || '')
+          .trim()
+          .replace(/[−–—]/g, '-')
+          .replace(/,/g, '.')
+          .replace(/\s+/g, '');
+        if (!s) return null;
+        // Reject variables or unknown characters
+        if (/[a-zA-Z]/.test(s)) return null;
+        // Convert -- to +
+        s = s.replace(/--/g, '+');
+        // Insert explicit * before ( if preceded by number or )
+        s = s.replace(/(\d|\))\(/g, '$1*(');
+        // Only allow digits, +, -, *, /, :, ., (, )
+        if (!/^[0-9+\-*/:.()]+$/.test(s)) return null;
+        s = s.replace(/:/g, '/');
+        // Prevent consecutive operators like */ or /+ (except unary - after operator or ()
+        if (/[+*/]{2,}/.test(s)) return null;
+        try {
+          const val = Function('"use strict"; return (' + s + ');')();
+          if (typeof val === 'number' && isFinite(val)) return val;
+        } catch (_) {}
+        return null;
+      }
+
+      function evaluateFollowThrough6(kind, rawValue) {
+        const parts = String(rawValue || '')
+          .split('=')
+          .map(function (p) { return p.trim(); })
+          .filter(Boolean);
+        if (!parts.length) return null;
+
+        const firstExpr = parts[0];
+        const lastExpr = parts[parts.length - 1];
+        const firstVal = evalNumericChain(firstExpr);
+        const lastVal = evalNumericChain(lastExpr);
+
+        if (kind === '6a') {
+          // Expected structure: 16 - 19 - 7 = -10
+          // Student example: "16-19-6=-9" -> firstVal = -9, lastVal = -9
+          if (firstVal !== null && lastVal !== null && Math.abs(firstVal - lastVal) < 1e-9) {
+            // Check if it looks like a 3-term substitution chain around 16 and -19
+            const normFirst = normalizePartial(firstExpr);
+            const has16and19 = normFirst.indexOf('16-19') !== -1;
+            if (has16and19 && Math.abs(firstVal - (-10)) > 1e-9) {
+              return {
+                pts: 2,
+                reason: 'Egy részeredmény hibás volt, de a kapott értékkel a további számítás helyes (' +
+                  String(lastVal).replace('.', ',') + ').'
+              };
+            }
+          }
+          if (firstVal !== null && Math.abs(firstVal - (-10)) > 1e-9 && normalizePartial(firstExpr).indexOf('16-19') !== -1) {
+            return {
+              pts: 1,
+              reason: 'A behelyettesítés/részlépés részben jó, de a számolás hibás.'
+            };
+          }
+        }
+
+        if (kind === '6b') {
+          // Expected structure: -4 + 8,4 - (-3) = 7,4
+          // Student example: "-4+7,6-(-3)=-4+7,6+3=6,6" -> chain of equivalent steps evaluating to 6,6
+          const vals = parts.map(evalNumericChain).filter(function (v) { return v !== null; });
+          const normFirst = normalizePartial(firstExpr);
+          const hasStructure = normFirst.indexOf('-4+') !== -1 && (normFirst.indexOf('-(-3)') !== -1 || normFirst.indexOf('+3') !== -1);
+          if (vals.length >= 2 && hasStructure) {
+            const allMatch = vals.every(function (v) { return Math.abs(v - vals[0]) < 1e-9; });
+            if (allMatch && Math.abs(vals[0] - 7.4) > 1e-9) {
+              return {
+                pts: 2,
+                reason: 'A középső tag hibás volt, de az előjel- és további számolás a kapott értékkel helyes (' +
+                  String(vals[0]).replace('.', ',') + ').'
+              };
+            }
+          }
+          if (firstVal !== null && hasStructure && Math.abs(firstVal - 7.4) > 1e-9) {
+            return {
+              pts: 1,
+              reason: 'A felírás/előjelezés részben jó, de a számolás hibás.'
+            };
+          }
+        }
+
+        if (kind === '5b') {
+          const expr = normalizePartial(extractFinalSegment(rawValue));
+          if (!expr) return null;
+
+          // Extract x coefficient if written as a single linear x term like -3x, +3x, 3x, -x, x, -3*x
+          function matchSingleXCoeff(termStr) {
+            const m = /^([+-]?(?:\d+(?:[.,]\d+)?)?)\*?x$/.exec(termStr);
+            if (!m) return null;
+            const rawC = m[1];
+            if (rawC === '' || rawC === '+') return 1;
+            if (rawC === '-') return -1;
+            return parseFloat(rawC.replace(',', '.'));
+          }
+
+          // Split top-level additive/multiplicative terms of two-piece expressions
+          // Case 1: Both -3x and 9 appear, e.g. -3x*9, 9*-3x, -3x-9, 9+3x
+          const hasMinus3x = /(^|[+\-])-?3\*?x($|[+\-*/])/.test(expr) && expr.indexOf('-3x') !== -1;
+          const hasConst9 = /(^|[+\-*/])9($|[+\-*/])/.test(expr);
+          if (hasMinus3x && hasConst9) {
+            if (expr.indexOf('*') !== -1) {
+              return {
+                pts: 1,
+                reason: 'A két tag (-3x és 9) jól van összevonva, de összeadás/kivonás helyett szorzásjel került közéjük.'
+              };
+            }
+            return {
+              pts: 1,
+              reason: 'A két tag nagy része jó, de a tagok közötti előjel/művelet hibás.'
+            };
+          }
+
+          // Try splitting into two terms separated by + or - (ignoring leading sign)
+          const sub = expr[0] === '-' || expr[0] === '+' ? expr.slice(1) : expr;
+          const leadSign = expr[0] === '-' ? -1 : 1;
+          // Find split operator position (not right after *, /, +, -)
+          let splitIdx = -1;
+          for (let i = 1; i < expr.length; i++) {
+            const ch = expr[i];
+            const prev = expr[i - 1];
+            if ((ch === '+' || ch === '-') && prev !== '*' && prev !== '/' && prev !== '+' && prev !== '-') {
+              splitIdx = i;
+              break;
+            }
+          }
+
+          if (splitIdx !== -1) {
+            const term1 = expr.slice(0, splitIdx);
+            const term2 = expr.slice(splitIdx);
+            const x1 = matchSingleXCoeff(term1);
+            const x2 = matchSingleXCoeff(term2);
+            const c1 = evalNumericChain(term1);
+            const c2 = evalNumericChain(term2);
+
+            // First term is x, second term is constant
+            if (x1 !== null && c2 !== null) {
+              const xOk = Math.abs(x1 - (-3)) < 1e-9;
+              const cOk = Math.abs(c2 - 9) < 1e-9;
+              if (xOk && !cOk) {
+                return { pts: 1, reason: 'Az x-es tag (−3x) jó, de a számtag számítása hibás (9 helyett ' + String(c2).replace('.', ',') + ').' };
+              }
+              if (cOk && !xOk) {
+                return { pts: 1, reason: 'A számtag (+9) jó, de az x-es tag számítása hibás (−3x helyett ' + term1 + ').' };
+              }
+            }
+
+            // First term is constant, second term is x
+            if (c1 !== null && x2 !== null) {
+              const cOk = Math.abs(c1 - 9) < 1e-9;
+              const xOk = Math.abs(x2 - (-3)) < 1e-9;
+              if (xOk && !cOk) {
+                return { pts: 1, reason: 'Az x-es tag (−3x) jó, de a számtag számítása hibás (9 helyett ' + String(c1).replace('.', ',') + ').' };
+              }
+              if (cOk && !xOk) {
+                return { pts: 1, reason: 'A számtag (9) jó, de az x-es tag számítása hibás (−3x helyett ' + term2 + ').' };
+              }
+            }
+          }
+
+          // Single term written only: e.g. only -3x or only 9
+          const singleX = matchSingleXCoeff(expr);
+          if (singleX !== null && Math.abs(singleX - (-3)) < 1e-9) {
+            return { pts: 1, reason: 'Az x-es tag (−3x) jó, de a számtag hiányzik.' };
+          }
+          const singleC = evalNumericChain(expr);
+          if (singleC !== null && Math.abs(singleC - 9) < 1e-9) {
+            return { pts: 1, reason: 'A számtag (9) jó, de az x-es tag hiányzik.' };
+          }
+
+          return null;
+        }
+
+        return null;
+      }
+
       function evaluateTask(task, rawValue) {
         const val = String(rawValue || '').trim();
         if (!val) {
@@ -903,6 +1087,18 @@
             answered: true, correct: true, partial: false,
             earned: task.pts, max: task.pts, studentAnswer: val, finalPart: finalPart, reason: ''
           };
+        }
+
+        if (task.followThroughEval) {
+          const ft = evaluateFollowThrough6(task.followThroughEval, val);
+          if (ft) {
+            return {
+              answered: true, correct: false, partial: true,
+              earned: Math.min(task.pts - 1, Math.max(1, ft.pts)),
+              max: task.pts, studentAnswer: val, finalPart: finalPart,
+              reason: ft.reason
+            };
+          }
         }
 
         if (Array.isArray(task.partialRules)) {

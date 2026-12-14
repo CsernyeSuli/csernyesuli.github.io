@@ -15,8 +15,8 @@
     --muted: #94a3b8;
     --accent: #38bdf8;
     --ok: #34d399;
-    --err: #f87171;
     --warn: #fbbf24;
+    --err: #f87171;
   }
 
   * { box-sizing: border-box; }
@@ -180,6 +180,7 @@
   }
 
   .task-card.is-ok { border-color: var(--ok); }
+  .task-card.is-partial { border-color: var(--warn); }
   .task-card.is-err { border-color: var(--err); }
 
   .task-header {
@@ -246,6 +247,7 @@
   }
 
   .ok-txt { color: var(--ok); }
+  .warn-txt { color: var(--warn); }
   .err-txt { color: var(--err); }
 
   .modal-backdrop {
@@ -361,6 +363,10 @@
     border-left: 4px solid var(--ok);
   }
 
+  .summary-table tr.row-partial td:first-child {
+    border-left: 4px solid var(--warn);
+  }
+
   .summary-table tr.row-err td:first-child {
     border-left: 4px solid var(--err);
   }
@@ -371,6 +377,16 @@
     border-radius: 999px;
     background: rgba(52, 211, 153, 0.16);
     color: var(--ok);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .pill-partial {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    color: var(--warn);
     font-weight: 700;
     font-size: 12px;
   }
@@ -466,6 +482,7 @@
       'use strict';
 
       const TASKS = [
+        // 1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel
         {
           id: 't1a',
           group: '1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel',
@@ -474,6 +491,9 @@
           promptHtml: '(2x) · (3y) =',
           plainExpr: '(2x) * (3y)',
           symbolicAnswers: ['6xy', '6yx'],
+          partialRules: [
+            { patterns: ['2*3xy', '2*3yx', '2x*3y', '3y*2x', '6*x*y', '6*y*x'], pts: 1, reason: 'Nincs teljesen összevonva a szorzat.' }
+          ],
           displayCorrect: '6xy'
         },
         {
@@ -484,8 +504,13 @@
           promptHtml: '<span class="tk-f"><span class="tk-n">2x</span><span class="tk-d">15</span></span> · 5 =',
           plainExpr: '(2x/15) * 5',
           symbolicAnswers: ['2x/3', '2/3x', '2/3*x', '(2/3)x', '2x:3'],
+          partialRules: [
+            { patterns: ['10x/15', '10/15x', '10/15*x', '(10/15)x', '10x:15', '2x*5/15', '(2x*5)/15'], pts: 1, reason: 'Jó megoldás, de nincs egyszerűsítve 5-tel.' }
+          ],
           displayCorrect: '2x/3'
         },
+
+        // 2. Zárójelfelbontás
         {
           id: 't2a',
           group: '2. Zárójelfelbontás',
@@ -494,6 +519,9 @@
           promptHtml: '3 · (x + 4) =',
           plainExpr: '3 * (x + 4)',
           symbolicAnswers: ['3x+12', '12+3x'],
+          partialRules: [
+            { patterns: ['3x+3*4', '3*x+3*4', '3*4+3x', '3*4+3*x', 'x*3+4*3', '3x+4*3'], pts: 1, reason: 'A zárójelfelbontás jó, de a számok szorzata nincs elvégezve.' }
+          ],
           displayCorrect: '3x + 12'
         },
         {
@@ -504,8 +532,13 @@
           promptHtml: '(−4 + x) · 2 =',
           plainExpr: '(-4 + x) * 2',
           symbolicAnswers: ['2x-8', '-8+2x'],
+          partialRules: [
+            { patterns: ['-4*2+2x', '-4*2+x*2', '(-4)*2+2x', '(-4)*2+x*2', '2x-4*2', 'x*2-4*2', '2x+(-8)', '-8+x*2'], pts: 1, reason: 'A zárójelfelbontás jó, de a szorzat / előjel nincs összevonva.' }
+          ],
           displayCorrect: '2x − 8 (vagy −8 + 2x)'
         },
+
+        // 3. Kiemelés – szorzattá alakítás
         {
           id: 't3a',
           group: '3. Kiemelés – szorzattá alakítás',
@@ -514,6 +547,9 @@
           promptHtml: '4 · x + 4 · 2 =',
           plainExpr: '4 * x + 4 * 2',
           symbolicAnswers: ['4(x+2)', '4*(x+2)', '4(2+x)', '4*(2+x)', '(x+2)4', '(2+x)4'],
+          partialRules: [
+            { patterns: ['2(2x+4)', '2*(2x+4)', '2(4+2x)', '2*(4+2x)'], pts: 1, reason: 'Csak 2-t emeltél ki a 4 helyett.' }
+          ],
           displayCorrect: '4(x + 2)'
         },
         {
@@ -524,8 +560,13 @@
           promptHtml: '4 · x + 12 =',
           plainExpr: '4 * x + 12',
           symbolicAnswers: ['4(x+3)', '4*(x+3)', '4(3+x)', '4*(3+x)', '(x+3)4', '(3+x)4'],
+          partialRules: [
+            { patterns: ['4*x+4*3', '4x+4*3', '2(2x+6)', '2*(2x+6)', '2(6+2x)', '2*(6+2x)'], pts: 1, reason: 'Részleges kiemelés vagy még nincs szorzattá alakítva.' }
+          ],
           displayCorrect: '4(x + 3)'
         },
+
+        // 4. Szöveges állítások felírása betűs kifejezéssel
         {
           id: 't4a',
           group: '4. Szöveges állítások felírása betűs kifejezéssel',
@@ -534,6 +575,9 @@
           promptHtml: 'A <i>b</i> szám 3-szorosa:',
           plainExpr: '3 * b',
           symbolicAnswers: ['3b', '3*b', 'b*3'],
+          partialRules: [
+            { patterns: ['b+b+b'], pts: 1, reason: 'Összegként írtad fel szorzat helyett.' }
+          ],
           displayCorrect: '3b'
         },
         {
@@ -543,9 +587,14 @@
           pts: 2,
           promptHtml: 'A <i>c</i> szám a 2-szeresével megnövelve:',
           plainExpr: 'c + 2*c',
-          symbolicAnswers: ['3c', 'c+2c', '2c+c'],
-          displayCorrect: '3c'
+          symbolicAnswers: ['3c', 'c+2c', '2c+c', 'c+2*c', '2*c+c', 'c+c*2', 'c*2+c'],
+          partialRules: [
+            { patterns: ['2c', '2*c', 'c*2'], pts: 1, reason: 'Csak a c 2-szeresét írtad fel, nem adtad hozzá a c-hez.' }
+          ],
+          displayCorrect: '3c (vagy c + 2c)'
         },
+
+        // 5. Egynemű tagok összevonása
         {
           id: 't5a',
           group: '5. Egynemű tagok összevonása',
@@ -554,6 +603,9 @@
           promptHtml: '8a + 4a − 7a + 5a =',
           plainExpr: '8a + 4a - 7a + 5a',
           symbolicAnswers: ['10a'],
+          partialRules: [
+            { patterns: ['12a-7a+5a', '5a+5a', '17a-7a', '12a-2a', '8a+4a+5a-7a'], pts: 1, reason: 'Részleges összevonás – még tovább összevonható.' }
+          ],
           displayCorrect: '10a'
         },
         {
@@ -563,9 +615,14 @@
           pts: 2,
           promptHtml: '2x + 5x − 8 + 9 − 3x + 8 − 7x =',
           plainExpr: '2x + 5x - 8 + 9 - 3x + 8 - 7x',
-          symbolicAnswers: ['-3x+9', '9-3x', '-3x+8+1', '8-3x+1', '1-3x+8', '1+8-3x'],
+          symbolicAnswers: ['-3x+9', '9-3x'],
+          partialRules: [
+            { patterns: ['-3x+8+1', '8-3x+1', '1-3x+8', '1+8-3x', '7x-10x+9', '9+7x-10x', '-3x-8+9+8', '9+2x+5x-3x-7x'], pts: 1, reason: 'Az egyik tagcsoport (x-ek vagy számok) még nincs teljesen összevonva.' }
+          ],
           displayCorrect: '−3x + 9 (vagy 9 − 3x)'
         },
+
+        // 6. Helyettesítési érték
         {
           id: 't6a',
           group: '6. Helyettesítési érték',
@@ -575,6 +632,13 @@
           plainExpr: '8*x - (3 + 2*x + 12) - (4*x + 6) : 2, x=2',
           expectedNum: -6,
           expectedDen: 1,
+          partialRules: [
+            {
+              patterns: ['16-19-7', '16-(3+4+12)-(8+6):2', '16-19-14:2', '8*2-(3+2*2+12)-(4*2+6):2'],
+              pts: 1,
+              reason: 'A helyettesítés vagy a részlépések jók, de a végeredmény nincs kiszámolva.'
+            }
+          ],
           displayCorrect: '−6'
         },
         {
@@ -586,6 +650,13 @@
           plainExpr: '(4*x - 12) + (6*x + 3*y) - (9 + 10*y), x=2; y=-1,2',
           expectedNum: -0.6,
           expectedDen: 1,
+          partialRules: [
+            {
+              patterns: ['-4+8,4-(-3)', '-4+8,4+3', '10x-7y-21', '10*2-7*(-1,2)-21', '-4+(12-3,6)-(9-12)'],
+              pts: 1,
+              reason: 'A helyettesítés / összevonás jó, de a végeredmény nincs kiszámolva.'
+            }
+          ],
           displayCorrect: '−0,6'
         }
       ];
@@ -782,6 +853,7 @@
         return null;
       }
 
+      // Teljes egyezéshez: szorzásjelek nélkül (pl. 3*x == 3x)
       function normalizeSymbolic(raw) {
         return String(raw || '')
           .toLowerCase()
@@ -792,11 +864,29 @@
           .replace(/³/g, '^3');
       }
 
+      // Részpontokhoz: szorzásjel megtartásával, hogy a 3*4 és 34 ne keveredjen
+      function normalizePartial(raw) {
+        return String(raw || '')
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .replace(/[−–—]/g, '-')
+          .replace(/[·*×]/g, '*')
+          .replace(/²/g, '^2')
+          .replace(/³/g, '^3');
+      }
+
       function evaluateTask(task, rawValue) {
         const val = String(rawValue || '').trim();
-        if (!val) return { answered: false, correct: false, earned: 0, max: task.pts, studentAnswer: '', finalPart: '' };
+        if (!val) {
+          return {
+            answered: false, correct: false, partial: false,
+            earned: 0, max: task.pts, studentAnswer: '', finalPart: '', reason: ''
+          };
+        }
+
         const finalPart = extractFinalSegment(val);
         let isCorrect = false;
+
         if (Array.isArray(task.symbolicAnswers)) {
           const norm = normalizeSymbolic(finalPart);
           isCorrect = task.symbolicAnswers.some(function (ans) { return normalizeSymbolic(ans) === norm; });
@@ -804,13 +894,38 @@
           const q = parseRational(finalPart);
           if (q) isCorrect = Math.abs(q.n * task.expectedDen - task.expectedNum * q.d) < 1e-9;
         }
+
+        if (isCorrect) {
+          return {
+            answered: true, correct: true, partial: false,
+            earned: task.pts, max: task.pts, studentAnswer: val, finalPart: finalPart, reason: ''
+          };
+        }
+
+        // Részpont-szabályok ellenőrzése (végeredményre és teljes beírt levezetésre is)
+        if (Array.isArray(task.partialRules)) {
+          const normFinalPart = normalizePartial(finalPart);
+          const normFullVal = normalizePartial(val);
+          for (let i = 0; i < task.partialRules.length; i++) {
+            const rule = task.partialRules[i];
+            const matched = rule.patterns.some(function (pat) {
+              const p = normalizePartial(pat);
+              return p === normFinalPart || p === normFullVal;
+            });
+            if (matched) {
+              const pts = Math.min(task.pts - 1, Math.max(1, Number(rule.pts) || 1));
+              return {
+                answered: true, correct: false, partial: true,
+                earned: pts, max: task.pts, studentAnswer: val, finalPart: finalPart,
+                reason: rule.reason || 'Részmegoldás.'
+              };
+            }
+          }
+        }
+
         return {
-          answered: true,
-          correct: isCorrect,
-          earned: isCorrect ? task.pts : 0,
-          max: task.pts,
-          studentAnswer: val,
-          finalPart: finalPart
+          answered: true, correct: false, partial: false,
+          earned: 0, max: task.pts, studentAnswer: val, finalPart: finalPart, reason: ''
         };
       }
 
@@ -860,38 +975,60 @@
             .replace(/"/g, '&quot;');
         }
 
-        let earnedSum = 0, maxSum = 0, okCount = 0, errCount = 0;
+        let earnedSum = 0, maxSum = 0, okCount = 0, partialCount = 0, errCount = 0;
         const rowsHtml = [];
         const payloadTasks = TASKS.map(function (t) {
           inputs[t.id].disabled = true;
           const r = evaluateTask(t, inputs[t.id].value);
           results[t.id] = r;
           earnedSum += r.earned; maxSum += r.max;
-          if (r.correct) okCount++; else errCount++;
+          if (r.correct) okCount++;
+          else if (r.partial) partialCount++;
+          else errCount++;
+
           const card = document.getElementById('card-' + t.id), resEl = document.getElementById('res-' + t.id);
-          card.classList.remove('is-ok', 'is-err');
+          card.classList.remove('is-ok', 'is-partial', 'is-err');
+
+          let rowClass = 'row-err';
+          let pillClass = 'pill-err';
+          let pillText = r.answered ? 'Hibás' : 'Üres';
+
           if (r.correct) {
-            card.classList.add('is-ok'); resEl.className = 'result-line ok-txt';
+            card.classList.add('is-ok');
+            resEl.className = 'result-line ok-txt';
             resEl.textContent = 'Helyes (' + r.earned + ' / ' + r.max + ' pont)';
+            rowClass = 'row-ok';
+            pillClass = 'pill-ok';
+            pillText = 'Helyes';
+          } else if (r.partial) {
+            card.classList.add('is-partial');
+            resEl.className = 'result-line warn-txt';
+            resEl.textContent = 'Részpont (' + r.earned + ' / ' + r.max + ' pont) – ' + r.reason + ' Helyes: ' + t.displayCorrect;
+            rowClass = 'row-partial';
+            pillClass = 'pill-partial';
+            pillText = 'Részpont';
           } else {
-            card.classList.add('is-err'); resEl.className = 'result-line err-txt';
+            card.classList.add('is-err');
+            resEl.className = 'result-line err-txt';
             resEl.textContent = 'Hibás vagy üres (0 / ' + r.max + ' pont) – Helyes: ' + t.displayCorrect;
           }
+
           const givenDisplay = r.studentAnswer ? r.studentAnswer : '(nem adott választ)';
           rowsHtml.push(
-            '<tr class="' + (r.correct ? 'row-ok' : 'row-err') + '">' +
+            '<tr class="' + rowClass + '">' +
               '<td><strong>' + escapeHtml(t.label) + '</strong></td>' +
               '<td><code>' + escapeHtml(givenDisplay) + '</code></td>' +
               '<td><strong>' + escapeHtml(t.displayCorrect) + '</strong></td>' +
-              '<td><span class="' + (r.correct ? 'pill-ok' : 'pill-err') + '">' + (r.correct ? 'Helyes' : (r.answered ? 'Hibás' : 'Üres')) + '</span></td>' +
+              '<td><span class="' + pillClass + '">' + pillText + '</span></td>' +
               '<td>' + r.earned + ' / ' + r.max + '</td>' +
             '</tr>'
           );
+
           return {
             expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
             finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
             seconds: startedAt[t.id] ? Math.max(1, Math.round((Date.now() - startedAt[t.id]) / 1000)) : 0,
-            stepErrors: '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: []
+            stepErrors: r.partial ? r.reason : '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: r.partial ? [r.reason] : []
           };
         });
 
@@ -902,7 +1039,7 @@
         document.getElementById('scoreText').textContent = 'Pontszám: ' + earnedSum + ' / ' + maxSum + ' pont (' + pct + '%)';
         document.getElementById('gradeText').textContent = 'Érdemjegy: ' + grade;
         document.getElementById('statLine').textContent =
-          'Helyes feladatok: ' + okCount + ' / ' + TASKS.length + ' · Hibás vagy üres: ' + errCount + ' / ' + TASKS.length;
+          'Teljes pont: ' + okCount + ' / ' + TASKS.length + ' · Részpont: ' + partialCount + ' / ' + TASKS.length + ' · Hibás vagy üres: ' + errCount + ' / ' + TASKS.length;
         document.getElementById('summaryTableBody').innerHTML = rowsHtml.join('');
         sendStatus.textContent = 'Eredmény küldése folyamatban…';
         summaryBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -946,7 +1083,7 @@
             return {
               expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
               finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
-              seconds: 0, stepErrors: '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: []
+              seconds: 0, stepErrors: r.partial ? r.reason : '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: r.partial ? [r.reason] : []
             };
           });
           const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;

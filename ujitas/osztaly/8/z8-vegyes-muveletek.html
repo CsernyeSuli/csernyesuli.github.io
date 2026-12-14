@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. osztály – Vegyes műveletek ismétlő dolgozat</title>
+<link rel="stylesheet" href="/osztalylap_style.css">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --err: #f87171;
+    --warn: #fbbf24;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+
+  /* Feljebb pozícionált, kompakt hatványkitevő */
+  sup {
+    position: relative;
+    top: -0.45em;
+    font-size: 0.68em;
+    line-height: 1;
+    vertical-align: baseline;
+    font-weight: 700;
+    margin-left: 1px;
+  }
+
+  /* Emeletes tört (minden böngészőben, file:// alatt is stabil) */
+  .tk-f {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.15;
+    margin: 0 3px;
+  }
+  .tk-f > .tk-n {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 4px 1px;
+  }
+  .tk-f > .tk-d {
+    padding: 1px 4px 0;
+  }
+
+  /* Rögzített felső fejléc */
+  .top-fixed {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(15, 23, 42, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #0284c7;
+    color: #fff !important;
+    text-decoration: none !important;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .back-btn:hover {
+    background: #38bdf8;
+    color: #0f172a !important;
+  }
+
+  .top-title {
+    margin: 0;
+    font-size: clamp(15px, 2.2vw, 19px);
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--ok);
+    color: #06281e;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: #334155;
+    color: #f8fafc;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 18px 14px 280px;
+  }
+
+  .info-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .task-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    scroll-margin-top: 76px;
+  }
+
+  .task-card.is-ok { border-color: var(--ok); }
+  .task-card.is-err { border-color: var(--err); }
+
+  .task-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .task-label {
+    font-weight: 800;
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  .task-expr {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .task-pts {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .ans-input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 9px;
+    border: 1.5px solid #475569;
+    background: var(--panel-2);
+    color: #f8fafc;
+    font-size: 17px;
+    font-family: Consolas, Menlo, monospace;
+  }
+
+  .ans-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .live-preview {
+    margin-top: 7px;
+    min-height: 28px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: rgba(2, 6, 23, 0.55);
+    color: #7dd3fc;
+    font-size: 16px;
+  }
+
+  .result-line {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .ok-txt { color: var(--ok); }
+  .err-txt { color: var(--err); }
+
+  /* Megerősítő / Azonosító ablak */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 6, 23, 0.82);
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--panel);
+    border: 1px solid #475569;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal-input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1.5px solid #475569;
+    background: var(--panel-2);
+    color: #f8fafc;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  /* Mobil / érintőképernyős billentyűzet */
+  .keypad {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(2, 6, 23, 0.98);
+    border-top: 1px solid #475569;
+    padding: 8px;
+  }
+
+  .keypad[hidden] { display: none; }
+
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 600px) {
+    .keypad-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .k-btn {
+    height: 42px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .k-btn.op { background: #0f172a; color: #7dd3fc; }
+  .k-btn.act { background: #0f766e; color: #ecfeff; }
+  .k-btn.wide { grid-column: span 2; font-size: 14px; }
+
+  .summary-card {
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 18px;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="top-fixed">
+    <div class="top-left">
+      <a class="back-btn" href="index.html">⬅ Vissza</a>
+      <h1 class="top-title">8. osztály – Vegyes műveletek ismétlő dolgozat</h1>
+    </div>
+    <div class="top-right">
+      <span id="statusBadge" class="badge">Kitöltve: 0 / 9</span>
+      <button type="button" id="togglePadBtn" class="btn btn-secondary">⌨ Billentyűzet</button>
+      <button type="button" id="submitBtn" class="btn btn-primary" disabled>Lezárás és beküldés</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="info-box">
+      <strong>Ismétlő dolgozat (12. 14.)</strong> – Bármelyik feladatra visszaléphetsz és folytathatod a gépelést a lezárásig.
+      Beírhatsz részlépéseket is, a végén az <code>=</code> jel után pedig az eredményt (pl. <code>9+16=25</code>).
+      Törteknél a <code>/</code> jelet (pl. <code>-10/9</code>), vegyes számnál egész + <b>szóköz</b> + tört alakot (pl. <code>-1 1/9</code>),
+      tizedestörteknél vesszőt (<code>,</code>), hatványnál <code>^</code> vagy <code>x²</code> / <code>x³</code> gombot használhatsz.
+      <div id="authInfo" style="margin-top:8px;color:#fbbf24;font-size:13px;">Azonosítás indítása…</div>
+    </div>
+
+    <form id="quizForm" novalidate></form>
+
+    <section id="summaryBox" class="summary-card hidden" aria-live="polite">
+      <h2 style="margin-top:0;color:#38bdf8;">Értékelés</h2>
+      <p id="scoreText" style="font-size:18px;font-weight:800;"></p>
+      <p id="gradeText" style="font-size:16px;"></p>
+      <p id="sendStatus" style="font-size:14px;color:#cbd5e1;"></p>
+    </section>
+  </main>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h2 id="confirmTitle" style="margin-top:0;color:#fbbf24;">Dolgozat lezárása</h2>
+      <p id="confirmMessage" style="margin:0;color:#e2e8f0;"></p>
+      <div class="modal-actions">
+        <button type="button" id="cancelSubmitBtn" class="btn btn-secondary">Mégsem, folytatom</button>
+        <button type="button" id="confirmSubmitBtn" class="btn btn-primary">Igen, lezárom és elküldöm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <h2 id="authTitle" style="margin-top:0;color:#38bdf8;">🔑 Azonosítás</h2>
+      <p style="margin:0;color:#e2e8f0;font-size:14px;">
+        Írd be a személyes kódodat. A kódot a tanárodtól kaptad.
+      </p>
+      <input type="text" id="authCodeInput" class="modal-input" autocomplete="off" placeholder="XXXX - XXXX">
+      <div class="modal-actions">
+        <button type="button" id="authSubmitBtn" class="btn btn-primary">Tovább</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="keypad" class="keypad" hidden role="group" aria-label="Matematikai billentyűzet">
+    <div id="keypadGrid" class="keypad-grid"></div>
+  </div>
+
+  <script>
+    window.UJITAS_CFG = {
+      mod: 'elo',
+      classId: '8',
+      kodEllenorzes: true,
+      assignmentType: 'Felmero',
+      taskTitle: '8. osztály – Vegyes műveletek ismétlő dolgozat',
+      setId: '8-vegyes-muveletek-1214',
+      tema: ['tortek-motor']
+    };
+  </script>
+  <script src="../../kozos/v1/betolto.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TASKS = [
+        { id: 't1', label: '1.', pts: 2, promptHtml: 'Műveletek egész számokkal: (−23) − [14 − (−7)] · (−2) =', plainExpr: '(-23) - [14 - (-7)] * (-2)', expectedNum: 19, expectedDen: 1, displayCorrect: '19' },
+        { id: 't2a', label: '2. a)', pts: 2, promptHtml: 'Műveletek törtekkel: (−11,2) : 1,4 − 2 · (0,7 + 2,3) =', plainExpr: '(-11,2) : 1,4 - 2 * (0,7 + 2,3)', expectedNum: -14, expectedDen: 1, displayCorrect: '−14' },
+        { id: 't2b', label: '2. b)', pts: 2, promptHtml: 'Műveletek törtekkel: <span class="tk-f"><span class="tk-n">2</span><span class="tk-d">3</span></span> : (−<span class="tk-f"><span class="tk-n">3</span><span class="tk-d">5</span></span>) =', plainExpr: '2/3 : (-3/5)', expectedNum: -10, expectedDen: 9, displayCorrect: '−10/9 (vagy −1 1/9)' },
+        { id: 't3a', label: '3. a)', pts: 1, promptHtml: 'Hatványozás: 3<sup>2</sup> + 4<sup>2</sup> =', plainExpr: '3^2 + 4^2', expectedNum: 25, expectedDen: 1, displayCorrect: '25' },
+        { id: 't3b', label: '3. b)', pts: 1, promptHtml: 'Hatványozás: −5<sup>2</sup> =', plainExpr: '-5^2', expectedNum: -25, expectedDen: 1, displayCorrect: '−25' },
+        { id: 't3c', label: '3. c)', pts: 1, promptHtml: 'Hatványozás: (−5)<sup>2</sup> =', plainExpr: '(-5)^2', expectedNum: 25, expectedDen: 1, displayCorrect: '25' },
+        { id: 't3d', label: '3. d)', pts: 1, promptHtml: 'Hatványozás: a<sup>3</sup> · a<sup>5</sup> =', plainExpr: 'a^3 * a^5', symbolicAnswers: ['a^8', 'a8'], displayCorrect: 'a^8' },
+        { id: 't3e', label: '3. e)', pts: 1, promptHtml: 'Hatványozás: b<sup>7</sup> : b<sup>4</sup> =', plainExpr: 'b^7 : b^4', symbolicAnswers: ['b^3', 'b3'], displayCorrect: 'b^3' },
+        { id: 't3f', label: '3. f)', pts: 1, promptHtml: 'Hatványozás: <span class="tk-f"><span class="tk-n">(a<sup>2</sup>)<sup>8</sup></span><span class="tk-d">a<sup>4</sup></span></span> =', plainExpr: '(a^2)^8 / a^4', symbolicAnswers: ['a^12', 'a12'], displayCorrect: 'a^12' }
+      ];
+
+      const KEYS = [
+        ['7', ''], ['8', ''], ['9', ''], ['+', 'op'], ['−', 'op'], ['/', 'op'], ['^', 'op'], ['⌫', 'act'],
+        ['4', ''], ['5', ''], ['6', ''], ['·', 'op'], [':', 'op'], [',', 'op'], ['x²', 'op'], ['x³', 'op'],
+        ['1', ''], ['2', ''], ['3', ''], ['(', 'op'], [')', 'op'], ['a', 'op'], ['b', 'op'], ['=', 'op'],
+        ['0', ''], ['szóköz', 'op wide'], ['Előző', 'act'], ['Következő', 'act']
+      ];
+
+      const form = document.getElementById('quizForm');
+      const mainContainer = document.querySelector('.container');
+      const statusBadge = document.getElementById('statusBadge');
+      const submitBtn = document.getElementById('submitBtn');
+      const keypad = document.getElementById('keypad');
+      const keypadGrid = document.getElementById('keypadGrid');
+      const togglePadBtn = document.getElementById('togglePadBtn');
+      const authInfo = document.getElementById('authInfo');
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const cancelSubmitBtn = document.getElementById('cancelSubmitBtn');
+      const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+
+      const inputs = {}, previews = {}, results = {}, startedAt = {};
+      let activeInput = null, isActive = false, submitted = false, sentOnce = false, started = false;
+      const submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+
+      function extractFinalSegment(raw) {
+        const str = String(raw || '').trim();
+        if (!str) return '';
+        const eqIdx = str.lastIndexOf('=');
+        return eqIdx === -1 ? str : str.slice(eqIdx + 1).trim();
+      }
+
+      function formatMathHtml(str) {
+        const s = String(str || '').trim();
+        if (!s) return '';
+        return s.split('=').map(function (part) {
+          return part.trim()
+            .replace(/\^([+-]?\d+)/g, '<sup>$1</sup>')
+            .replace(/(\d+)\s+(\d+)\/(\d+)/g, '$1 <span class="tk-f"><span class="tk-n">$2</span><span class="tk-d">$3</span></span>')
+            .replace(/(-?\d+)\/(\d+)/g, '<span class="tk-f"><span class="tk-n">$1</span><span class="tk-d">$2</span></span>');
+        }).join(' = ');
+      }
+
+      function ensureVisibleAboveKeypad(el) {
+        if (!el) return;
+        const card = el.closest('.task-card') || el;
+        const padH = !keypad.hidden ? keypad.offsetHeight : 0;
+        const rect = card.getBoundingClientRect();
+        const availableBottom = window.innerHeight - padH - 16;
+        if (rect.bottom > availableBottom) window.scrollBy({ top: rect.bottom - availableBottom, behavior: 'smooth' });
+        else if (rect.top < 72) window.scrollBy({ top: rect.top - 80, behavior: 'smooth' });
+      }
+
+      TASKS.forEach(function (t) {
+        const card = document.createElement('section');
+        card.className = 'task-card';
+        card.id = 'card-' + t.id;
+        card.innerHTML =
+          '<div class="task-header"><div class="task-expr"><span class="task-label">' + t.label + '</span>' + t.promptHtml + '</div><span class="task-pts">' + t.pts + ' pont</span></div>' +
+          '<input type="text" class="ans-input" id="in-' + t.id + '" autocomplete="off" spellcheck="false" placeholder="Írd be az eredményt (pl. 9+16=25 vagy -10/9)…">' +
+          '<div class="live-preview" id="pv-' + t.id + '"></div>' +
+          '<div class="result-line" id="res-' + t.id + '"></div>';
+        form.appendChild(card);
+        const inp = card.querySelector('.ans-input');
+        inputs[t.id] = inp;
+        previews[t.id] = card.querySelector('.live-preview');
+        inp.addEventListener('focus', function () {
+          activeInput = inp;
+          if (!startedAt[t.id]) startedAt[t.id] = Date.now();
+          setTimeout(function () { ensureVisibleAboveKeypad(inp); }, 60);
+        });
+        inp.addEventListener('input', function () {
+          renderPreview(t.id, inp.value);
+          updateProgress();
+        });
+      });
+
+      KEYS.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'k-btn' + (item[1] ? ' ' + item[1] : '');
+        btn.textContent = item[0];
+        btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        btn.addEventListener('click', function () { handleKey(item[0]); });
+        keypadGrid.appendChild(btn);
+      });
+
+      let padVisible = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      function syncKeypad() {
+        keypad.hidden = !padVisible || submitted;
+        mainContainer.style.paddingBottom = !keypad.hidden ? ((keypad.offsetHeight || 220) + 80) + 'px' : '48px';
+      }
+      togglePadBtn.addEventListener('click', function () {
+        padVisible = !padVisible;
+        syncKeypad();
+        if (!keypad.hidden && activeInput) setTimeout(function () { ensureVisibleAboveKeypad(activeInput); }, 40);
+      });
+
+      function focusTaskByOffset(currentInp, offset) {
+        const idx = TASKS.findIndex(function (x) { return inputs[x.id] === currentInp; });
+        const nextInp = inputs[TASKS[((idx >= 0 ? idx : 0) + offset + TASKS.length) % TASKS.length].id];
+        activeInput = nextInp;
+        nextInp.focus();
+        try { nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length); } catch (_) {}
+        ensureVisibleAboveKeypad(nextInp);
+      }
+
+      function handleKey(label) {
+        if (submitted) return;
+        const target = activeInput || inputs[TASKS[0].id];
+        if (!target) return;
+        if (label === 'Következő') return focusTaskByOffset(target, 1);
+        if (label === 'Előző') return focusTaskByOffset(target, -1);
+        target.focus();
+        const start = target.selectionStart != null ? target.selectionStart : target.value.length;
+        const end = target.selectionEnd != null ? target.selectionEnd : start;
+        if (label === '⌫') {
+          const nextS = start !== end ? start : Math.max(0, start - 1);
+          const nextE = start !== end ? end : start;
+          target.value = target.value.slice(0, nextS) + target.value.slice(nextE);
+          target.setSelectionRange(nextS, nextS);
+        } else {
+          const ins = label === 'szóköz' ? ' ' : (label === 'x²' ? '^2' : (label === 'x³' ? '^3' : label));
+          target.value = target.value.slice(0, start) + ins + target.value.slice(end);
+          target.setSelectionRange(start + ins.length, start + ins.length);
+        }
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      function renderPreview(taskId, raw) {
+        const pv = previews[taskId], trimmed = String(raw || '').trim();
+        if (!trimmed) { pv.innerHTML = ''; return; }
+        const finalPart = extractFinalSegment(trimmed);
+        const norm = finalPart.replace(/[\u2212\u2013\u2014]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3');
+        let finalHtml = formatMathHtml(finalPart);
+        if (window.TORTEK_MOTOR && typeof window.TORTEK_MOTOR.fx === 'function' && !/[ab^]/.test(norm)) {
+          try { const ansHtml = window.TORTEK_MOTOR.fx().answer(norm); if (ansHtml) finalHtml = ansHtml; } catch (_) {}
+        }
+        pv.innerHTML = trimmed.indexOf('=') !== -1
+          ? 'Levezetés: ' + formatMathHtml(trimmed) + ' &nbsp;|&nbsp; Végeredmény: ' + finalHtml
+          : 'Előnézet: ' + finalHtml;
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const r = a % b; a = b; b = r; }
+        return a || 1;
+      }
+
+      function parseRational(raw) {
+        const s = String(raw || '').trim().replace(/\s+/g, ' ').replace(/[\u2212\u2013\u2014]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3').replace(/,/g, '.');
+        if (!s) return null;
+        const powM = /^\(?(-?\d+(?:\.\d+)?)\)?\^(\d+)$/.exec(s);
+        if (powM) {
+          const b = parseRational(powM[1]), exp = parseInt(powM[2], 10);
+          if (!b || !isFinite(exp)) return null;
+          const n = Math.pow(b.n, exp), d = Math.pow(b.d, exp), g = gcd(n, d);
+          return { n: n / g, d: d / g };
+        }
+        const mixM = /^(-?\d+)\s+(\d+)\/(\d+)$/.exec(s);
+        if (mixM) {
+          const w = parseInt(mixM[1], 10), num = parseInt(mixM[2], 10), den = parseInt(mixM[3], 10);
+          if (!den) return null;
+          const tot = (w < 0 ? -1 : 1) * (Math.abs(w) * den + num), g = gcd(tot, den);
+          return { n: tot / g, d: den / g };
+        }
+        const frM = /^(-?\d+)\/(\d+)$/.exec(s);
+        if (frM) {
+          const num = parseInt(frM[1], 10), den = parseInt(frM[2], 10);
+          if (!den) return null;
+          const sign = den < 0 ? -1 : 1, g = gcd(num, den);
+          return { n: (sign * num) / g, d: Math.abs(den) / g };
+        }
+        const decM = /^(-?\d+)(?:\.(\d+))?$/.exec(s);
+        if (decM) {
+          const fr = decM[2] || '', sc = Math.pow(10, fr.length);
+          const val = Math.round(parseFloat(s) * sc), g = gcd(val, sc);
+          return { n: val / g, d: sc / g };
+        }
+        return null;
+      }
+
+      function normalizeSymbolic(raw) {
+        return String(raw || '').toLowerCase().replace(/\s+/g, '').replace(/[\u2212\u2013\u2014]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3');
+      }
+
+      function evaluateTask(task, rawValue) {
+        const val = String(rawValue || '').trim();
+        if (!val) return { answered: false, correct: false, earned: 0, max: task.pts, studentAnswer: '', finalPart: '' };
+        const finalPart = extractFinalSegment(val);
+        let isCorrect = false;
+        if (Array.isArray(task.symbolicAnswers)) {
+          const norm = normalizeSymbolic(finalPart);
+          isCorrect = task.symbolicAnswers.some(function (ans) { return normalizeSymbolic(ans) === norm; });
+        } else {
+          const q = parseRational(finalPart);
+          if (q) isCorrect = Math.abs(q.n * task.expectedDen - task.expectedNum * q.d) < 1e-9;
+        }
+        return { answered: true, correct: isCorrect, earned: isCorrect ? task.pts : 0, max: task.pts, studentAnswer: val, finalPart: finalPart };
+      }
+
+      function getAnsweredCount() {
+        return TASKS.filter(function (t) { return String(inputs[t.id].value || '').trim() !== ''; }).length;
+      }
+
+      function updateProgress() {
+        const count = getAnsweredCount();
+        statusBadge.textContent = 'Kitöltve: ' + count + ' / ' + TASKS.length;
+        submitBtn.disabled = submitted || count === 0;
+      }
+
+      function getGrade(percent) {
+        if (percent >= 85) return 'Jeles (5)';
+        if (percent >= 70) return 'Jó (4)';
+        if (percent >= 55) return 'Közepes (3)';
+        if (percent >= 40) return 'Elégséges (2)';
+        return 'Elégtelen (1)';
+      }
+
+      async function sendOnce(payload, csendes) {
+        if (sentOnce) return 'already-sent';
+        if (!window.UJITAS || typeof window.UJITAS.kuldes !== 'function') return 'no-kernel';
+        sentOnce = true;
+        try {
+          return await Promise.race([
+            window.UJITAS.kuldes(payload, { csendes: !!csendes }),
+            new Promise(function (resolve) { setTimeout(function () { resolve('timeout'); }, 8000); })
+          ]);
+        } catch (_) { return false; }
+      }
+
+      async function finalizeExam(reason) {
+        if (submitted) return;
+        submitted = true;
+        isActive = false;
+        syncKeypad();
+        submitBtn.disabled = true;
+        if (window.UJITAS && typeof window.UJITAS.emit === 'function') window.UJITAS.emit('lezarva');
+
+        let earnedSum = 0, maxSum = 0;
+        const payloadTasks = TASKS.map(function (t) {
+          inputs[t.id].disabled = true;
+          const r = evaluateTask(t, inputs[t.id].value);
+          results[t.id] = r;
+          earnedSum += r.earned; maxSum += r.max;
+          const card = document.getElementById('card-' + t.id), resEl = document.getElementById('res-' + t.id);
+          card.classList.remove('is-ok', 'is-err');
+          if (r.correct) {
+            card.classList.add('is-ok'); resEl.className = 'result-line ok-txt';
+            resEl.textContent = 'Helyes (' + r.earned + ' / ' + r.max + ' pont)';
+          } else {
+            card.classList.add('is-err'); resEl.className = 'result-line err-txt';
+            resEl.textContent = 'Hibás vagy üres (0 / ' + r.max + ' pont) – Helyes: ' + t.displayCorrect;
+          }
+          return {
+            expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
+            finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
+            seconds: startedAt[t.id] ? Math.max(1, Math.round((Date.now() - startedAt[t.id]) / 1000)) : 0,
+            stepErrors: '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: []
+          };
+        });
+
+        const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
+        const grade = getGrade(pct);
+        const summaryBox = document.getElementById('summaryBox'), sendStatus = document.getElementById('sendStatus');
+        summaryBox.classList.remove('hidden');
+        document.getElementById('scoreText').textContent = 'Pontszám: ' + earnedSum + ' / ' + maxSum + ' pont (' + pct + '%)';
+        document.getElementById('gradeText').textContent = 'Érdemjegy: ' + grade;
+        sendStatus.textContent = 'Eredmény küldése folyamatban…';
+        summaryBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        const sent = await sendOnce({
+          submissionId: submissionId, sentAt: new Date().toISOString(), score: earnedSum, total: maxSum,
+          grade: grade, reason: reason || 'befejezve', tasks: payloadTasks
+        }, reason === 'lapvaltas');
+
+      sendStatus.textContent = sent === null ? 'Archív mód (táblázat szerint): nincs szerverre küldés.' : 'Beküldés elküldve feldolgozásra.';        }
+      submitBtn.addEventListener('click', function () {
+        if (submitted) return;
+        confirmMessage.textContent = 'Kitöltött feladatok: ' + getAnsweredCount() + ' / ' + TASKS.length + '. Tényleg lezárod a dolgozatot és el akarod küldeni az eredményt?';
+        confirmModal.classList.remove('hidden');
+      });
+      cancelSubmitBtn.addEventListener('click', function () {
+        confirmModal.classList.add('hidden');
+        if (activeInput && !activeInput.disabled) activeInput.focus();
+      });
+      confirmSubmitBtn.addEventListener('click', function () {
+        confirmModal.classList.add('hidden');
+        finalizeExam('befejezve');
+      });
+
+      if (window.UJITAS) {
+        window.UJITAS.aktiv = function () { return isActive && !submitted && !sentOnce; };
+        window.UJITAS.on('lapvaltas', function () { if (window.UJITAS.aktiv()) finalizeExam('lapvaltas'); });
+        window.UJITAS.on('kilepes', function () {
+          if (!window.UJITAS.aktiv() || sentOnce) return;
+          isActive = false; submitted = true;
+          let earnedSum = 0, maxSum = 0;
+          const payloadTasks = TASKS.map(function (t) {
+            const r = evaluateTask(t, inputs[t.id].value);
+            earnedSum += r.earned; maxSum += r.max;
+            return {
+              expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
+              finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
+              seconds: 0, stepErrors: '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: []
+            };
+          });
+          const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
+          sendOnce({
+            submissionId: submissionId, sentAt: new Date().toISOString(), score: earnedSum, total: maxSum,
+            grade: getGrade(pct), reason: 'lapvaltas', tasks: payloadTasks
+          }, true);
+        });
+      }
+
+      async function boot() {
+        if (started) return;
+        started = true;
+        if (window.UJITAS && typeof window.UJITAS.run === 'function') {
+          const ok = await window.UJITAS.run('indulas');
+          if (!ok) {
+            authInfo.textContent = 'Azonosítás megszakítva – frissítsd az oldalt az újbóli próbálkozáshoz.';
+            submitBtn.disabled = true;
+            return;
+          }
+          isActive = true;
+          authInfo.textContent = 'Azonosítva (kód: ' + (window.UJITAS.kod || '') + ') – a dolgozat aktív.';
+        } else {
+          isActive = true;
+          authInfo.textContent = 'Helyi mód – a dolgozat aktív.';
+        }
+        updateProgress();
+        syncKeypad();
+      }
+
+      if (window.UJITAS && window.UJITAS._modulok && window.UJITAS._modulok.azonosito) {
+        boot();
+      } else if (window.UJITAS && typeof window.UJITAS.on === 'function') {
+        window.UJITAS.on('kesz', boot);
+      } else {
+        window.addEventListener('load', boot);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -327,7 +327,6 @@
     margin-top: 18px;
   }
 
-
   .summary-table-wrap {
     margin-top: 14px;
     overflow-x: auto;
@@ -396,7 +395,7 @@
       <h1 class="top-title">7. osztály – Algebra 1. dolgozat</h1>
     </div>
     <div class="top-right">
-      <span id="statusBadge" class="badge">Kitöltve: 0 / 13</span>
+      <span id="statusBadge" class="badge">Kitöltve: 0 / 12</span>
       <button type="button" id="togglePadBtn" class="btn btn-secondary">⌨ Billentyűzet</button>
       <button type="button" id="submitBtn" class="btn btn-primary" disabled>Lezárás és beküldés</button>
     </div>
@@ -467,7 +466,6 @@
       'use strict';
 
       const TASKS = [
-        // 1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel
         {
           id: 't1a',
           group: '1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel',
@@ -489,19 +487,6 @@
           displayCorrect: '2x/3'
         },
         {
-          id: 't1c',
-          group: '1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel',
-          label: '1. c)',
-          pts: 2,
-          promptHtml: '(7,2 × 6) : (3 × 2) =',
-          plainExpr: '(7,2 * 6) : (3 * 2)',
-          expectedNum: 7.2,
-          expectedDen: 1,
-          displayCorrect: '7,2'
-        },
-
-        // 2. Zárójelfelbontás
-        {
           id: 't2a',
           group: '2. Zárójelfelbontás',
           label: '2. a)',
@@ -521,8 +506,6 @@
           symbolicAnswers: ['2x-8', '-8+2x'],
           displayCorrect: '2x − 8 (vagy −8 + 2x)'
         },
-
-        // 3. Kiemelés – szorzattá alakítás
         {
           id: 't3a',
           group: '3. Kiemelés – szorzattá alakítás',
@@ -543,8 +526,6 @@
           symbolicAnswers: ['4(x+3)', '4*(x+3)', '4(3+x)', '4*(3+x)', '(x+3)4', '(3+x)4'],
           displayCorrect: '4(x + 3)'
         },
-
-        // 4. Szöveges állítások felírása betűs kifejezéssel
         {
           id: 't4a',
           group: '4. Szöveges állítások felírása betűs kifejezéssel',
@@ -565,8 +546,6 @@
           symbolicAnswers: ['3c', 'c+2c', '2c+c'],
           displayCorrect: '3c'
         },
-
-        // 5. Egynemű tagok összevonása
         {
           id: 't5a',
           group: '5. Egynemű tagok összevonása',
@@ -587,8 +566,6 @@
           symbolicAnswers: ['-3x+9', '9-3x', '-3x+8+1', '8-3x+1', '1-3x+8', '1+8-3x'],
           displayCorrect: '−3x + 9 (vagy 9 − 3x)'
         },
-
-        // 6. Helyettesítési érték
         {
           id: 't6a',
           group: '6. Helyettesítési érték',

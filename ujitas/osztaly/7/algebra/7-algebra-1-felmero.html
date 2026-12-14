@@ -922,12 +922,19 @@
         const lastVal = evalNumericChain(lastExpr);
 
         if (kind === '6a') {
-          // Expected structure: 16 - 19 - 7 = -10
-          // Student example: "16-19-6=-9" -> firstVal = -9, lastVal = -9
+          const normFirst = normalizePartial(firstExpr);
+          const has16and19 = normFirst.indexOf('16-19') !== -1;
+
+          // Case 1: Substitution/intermediate chain is right (-10), e.g. "16-19-7=4", but final result is wrong
+          if (firstVal !== null && Math.abs(firstVal - (-10)) < 1e-9 && (lastVal === null || Math.abs(lastVal - (-10)) > 1e-9)) {
+            return {
+              pts: 2,
+              reason: 'A behelyettesítés és a részlépések (16 − 19 − 7) jók, csak a végeredmény számolása hibás (−10 helyett ' + lastExpr + ').'
+            };
+          }
+
+          // Case 2: One intermediate step was wrong, e.g. "16-19-6=-9", but carried-over calculation is consistent
           if (firstVal !== null && lastVal !== null && Math.abs(firstVal - lastVal) < 1e-9) {
-            // Check if it looks like a 3-term substitution chain around 16 and -19
-            const normFirst = normalizePartial(firstExpr);
-            const has16and19 = normFirst.indexOf('16-19') !== -1;
             if (has16and19 && Math.abs(firstVal - (-10)) > 1e-9) {
               return {
                 pts: 2,
@@ -936,7 +943,8 @@
               };
             }
           }
-          if (firstVal !== null && Math.abs(firstVal - (-10)) > 1e-9 && normalizePartial(firstExpr).indexOf('16-19') !== -1) {
+
+          if (firstVal !== null && Math.abs(firstVal - (-10)) > 1e-9 && has16and19) {
             return {
               pts: 1,
               reason: 'A behelyettesítés/részlépés részben jó, de a számolás hibás.'

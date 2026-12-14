@@ -635,16 +635,16 @@
           pts: 3,
           promptHtml: '8 · x − (3 + 2 · x + 12) − (4 · x + 6) : 2, ahol <i>x</i> = 2',
           plainExpr: '8*x - (3 + 2*x + 12) - (4*x + 6) : 2, x=2',
-          expectedNum: -6,
+          expectedNum: -10,
           expectedDen: 1,
           partialRules: [
             {
-              patterns: ['16-19-7', '16-(3+4+12)-(8+6):2', '16-19-14:2', '8*2-(3+2*2+12)-(4*2+6):2'],
+              patterns: ['16-19-7', '16-(3+4+12)-(8+6):2', '16-19-14:2', '8*2-(3+2*2+12)-(4*2+6):2', '4x-18', '4*2-18', '8-18'],
               pts: 1,
               reason: 'A helyettesítés vagy a részlépések jók, de a végeredmény nincs kiszámolva.'
             }
           ],
-          displayCorrect: '−6'
+          displayCorrect: '−10'
         },
         {
           id: 't6b',
@@ -653,16 +653,16 @@
           pts: 3,
           promptHtml: '(4 · x − 12) + (6 · x + 3 · y) − (9 + 10 · y), ahol <i>x</i> = 2; <i>y</i> = −1,2',
           plainExpr: '(4*x - 12) + (6*x + 3*y) - (9 + 10*y), x=2; y=-1,2',
-          expectedNum: -0.6,
+          expectedNum: 7.4,
           expectedDen: 1,
           partialRules: [
             {
-              patterns: ['-4+8,4-(-3)', '-4+8,4+3', '10x-7y-21', '10*2-7*(-1,2)-21', '-4+(12-3,6)-(9-12)'],
+              patterns: ['-4+8,4-(-3)', '-4+8,4+3', '4,4+3', '4.4+3', '10x-7y-21', '10*2-7*(-1,2)-21', '20+8,4-21', '-4+(12-3,6)-(9-12)'],
               pts: 1,
               reason: 'A helyettesítés / összevonás jó, de a végeredmény nincs kiszámolva.'
             }
           ],
-          displayCorrect: '−0,6'
+          displayCorrect: '7,4'
         }
       ];
 
@@ -858,7 +858,6 @@
         return null;
       }
 
-      // Teljes egyezéshez: szorzásjelek nélkül (pl. 3*x == 3x)
       function normalizeSymbolic(raw) {
         return String(raw || '')
           .toLowerCase()
@@ -869,7 +868,6 @@
           .replace(/³/g, '^3');
       }
 
-      // Részpontokhoz: szorzásjel megtartásával, hogy a 3*4 és 34 ne keveredjen
       function normalizePartial(raw) {
         return String(raw || '')
           .toLowerCase()
@@ -907,7 +905,6 @@
           };
         }
 
-        // Részpont-szabályok ellenőrzése (végeredményre és teljes beírt levezetésre is)
         if (Array.isArray(task.partialRules)) {
           const normFinalPart = normalizePartial(finalPart);
           const normFullVal = normalizePartial(val);

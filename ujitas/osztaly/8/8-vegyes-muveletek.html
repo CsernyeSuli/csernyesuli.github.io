@@ -741,11 +741,19 @@
         submitBtn.disabled = submitted || count === 0;
       }
 
-      function getGrade(percent) {
-        if (percent >= 85) return 'Jeles (5)';
-        if (percent >= 70) return 'Jó (4)';
-        if (percent >= 55) return 'Közepes (3)';
-        if (percent >= 40) return 'Elégséges (2)';
+      function getGrade(earned, total) {
+        if (total === 12) {
+          if (earned >= 11) return 'Jeles (5)';
+          if (earned >= 9) return 'Jó (4)';
+          if (earned >= 6) return 'Közepes (3)';
+          if (earned >= 4) return 'Elégséges (2)';
+          return 'Elégtelen (1)';
+        }
+        const pct = total > 0 ? Math.round((earned / total) * 100) : 0;
+        if (pct >= 91) return 'Jeles (5)';
+        if (pct >= 75) return 'Jó (4)';
+        if (pct >= 50) return 'Közepes (3)';
+        if (pct >= 33) return 'Elégséges (2)';
         return 'Elégtelen (1)';
       }
 
@@ -842,7 +850,7 @@
         });
 
         const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
-        const grade = getGrade(pct);
+        const grade = getGrade(earnedSum, maxSum);
         const summaryBox = document.getElementById('summaryBox'), sendStatus = document.getElementById('sendStatus');
         summaryBox.classList.remove('hidden');
         document.getElementById('scoreText').textContent = 'Pontszám: ' + earnedSum + ' / ' + maxSum + ' pont (' + pct + '%)';
@@ -894,7 +902,7 @@
           const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
           sendOnce({
             submissionId: submissionId, sentAt: new Date().toISOString(), score: earnedSum, total: maxSum,
-            grade: getGrade(pct), reason: 'lapvaltas', tasks: payloadTasks
+            grade: getGrade(earnedSum, maxSum), reason: 'lapvaltas', tasks: payloadTasks
           }, true);
         });
       }

@@ -174,6 +174,7 @@
   }
 
   .task-card.is-ok { border-color: var(--ok); }
+  .task-card.is-partial { border-color: var(--warn); }
   .task-card.is-err { border-color: var(--err); }
 
   .task-header {
@@ -240,6 +241,7 @@
   }
 
   .ok-txt { color: var(--ok); }
+  .warn-txt { color: var(--warn); }
   .err-txt { color: var(--err); }
 
   /* Megerősítő / Azonosító ablak */
@@ -370,6 +372,10 @@
     border-left: 4px solid var(--ok);
   }
 
+  .summary-table tr.row-partial td:first-child {
+    border-left: 4px solid var(--warn);
+  }
+
   .summary-table tr.row-err td:first-child {
     border-left: 4px solid var(--err);
   }
@@ -380,6 +386,16 @@
     border-radius: 999px;
     background: rgba(52, 211, 153, 0.16);
     color: var(--ok);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .pill-partial {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    color: var(--warn);
     font-weight: 700;
     font-size: 12px;
   }
@@ -490,9 +506,9 @@
       'use strict';
 
       const TASKS = [
-        { id: 't1', label: '1.', pts: 2, promptHtml: 'Műveletek egész számokkal: (−23) − [14 − (−7)] · (−2) =', plainExpr: '(-23) - [14 - (-7)] * (-2)', expectedNum: 19, expectedDen: 1, displayCorrect: '19' },
-        { id: 't2a', label: '2. a)', pts: 2, promptHtml: 'Műveletek törtekkel: (−11,2) : 1,4 − 2 · (0,7 + 2,3) =', plainExpr: '(-11,2) : 1,4 - 2 * (0,7 + 2,3)', expectedNum: -14, expectedDen: 1, displayCorrect: '−14' },
-        { id: 't2b', label: '2. b)', pts: 2, promptHtml: 'Műveletek törtekkel: <span class="tk-f"><span class="tk-n">2</span><span class="tk-d">3</span></span> : (−<span class="tk-f"><span class="tk-n">3</span><span class="tk-d">5</span></span>) =', plainExpr: '2/3 : (-3/5)', expectedNum: -10, expectedDen: 9, displayCorrect: '−10/9 (vagy −1 1/9)' },
+        { id: 't1', label: '1.', pts: 2, allowAbsPartial: true, promptHtml: 'Műveletek egész számokkal: (−23) − [14 − (−7)] · (−2) =', plainExpr: '(-23) - [14 - (-7)] * (-2)', expectedNum: 19, expectedDen: 1, displayCorrect: '19' },
+        { id: 't2a', label: '2. a)', pts: 2, allowAbsPartial: true, promptHtml: 'Műveletek törtekkel: (−11,2) : 1,4 − 2 · (0,7 + 2,3) =', plainExpr: '(-11,2) : 1,4 - 2 * (0,7 + 2,3)', expectedNum: -14, expectedDen: 1, displayCorrect: '−14' },
+        { id: 't2b', label: '2. b)', pts: 2, allowAbsPartial: true, promptHtml: 'Műveletek törtekkel: <span class="tk-f"><span class="tk-n">2</span><span class="tk-d">3</span></span> : (−<span class="tk-f"><span class="tk-n">3</span><span class="tk-d">5</span></span>) =', plainExpr: '2/3 : (-3/5)', expectedNum: -10, expectedDen: 9, displayCorrect: '−10/9 (vagy −1 1/9)' },
         { id: 't3a', label: '3. a)', pts: 1, promptHtml: 'Hatványozás: 3<sup>2</sup> + 4<sup>2</sup> =', plainExpr: '3^2 + 4^2', expectedNum: 25, expectedDen: 1, displayCorrect: '25' },
         { id: 't3b', label: '3. b)', pts: 1, promptHtml: 'Hatványozás: −5<sup>2</sup> =', plainExpr: '-5^2', expectedNum: -25, expectedDen: 1, displayCorrect: '−25' },
         { id: 't3c', label: '3. c)', pts: 1, promptHtml: 'Hatványozás: (−5)<sup>2</sup> =', plainExpr: '(-5)^2', expectedNum: 25, expectedDen: 1, displayCorrect: '25' },
@@ -688,17 +704,31 @@
 
       function evaluateTask(task, rawValue) {
         const val = String(rawValue || '').trim();
-        if (!val) return { answered: false, correct: false, earned: 0, max: task.pts, studentAnswer: '', finalPart: '' };
+        if (!val) return { answered: false, correct: false, partial: false, earned: 0, max: task.pts, studentAnswer: '', finalPart: '', reason: '' };
         const finalPart = extractFinalSegment(val);
         let isCorrect = false;
+        let isPartial = false;
+        let reason = '';
+
         if (Array.isArray(task.symbolicAnswers)) {
           const norm = normalizeSymbolic(finalPart);
           isCorrect = task.symbolicAnswers.some(function (ans) { return normalizeSymbolic(ans) === norm; });
         } else {
           const q = parseRational(finalPart);
-          if (q) isCorrect = Math.abs(q.n * task.expectedDen - task.expectedNum * q.d) < 1e-9;
+          if (q) {
+            isCorrect = Math.abs(q.n * task.expectedDen - task.expectedNum * q.d) < 1e-9;
+            if (!isCorrect && task.allowAbsPartial && task.pts >= 2) {
+              const absMatch = Math.abs(Math.abs(q.n) * Math.abs(task.expectedDen) - Math.abs(task.expectedNum) * Math.abs(q.d)) < 1e-9;
+              if (absMatch) {
+                isPartial = true;
+                reason = 'Abszolútértékben helyes, csak az előjel hibás.';
+              }
+            }
+          }
         }
-        return { answered: true, correct: isCorrect, earned: isCorrect ? task.pts : 0, max: task.pts, studentAnswer: val, finalPart: finalPart };
+
+        const earned = isCorrect ? task.pts : (isPartial ? 1 : 0);
+        return { answered: true, correct: isCorrect, partial: isPartial, earned: earned, max: task.pts, studentAnswer: val, finalPart: finalPart, reason: reason };
       }
 
       function getAnsweredCount() {
@@ -755,30 +785,51 @@
             .replace(/(-?\d+)\/(\d+)/g, '<span class="tk-f"><span class="tk-n">$1</span><span class="tk-d">$2</span></span>');
         }
 
-        let earnedSum = 0, maxSum = 0, okCount = 0, errCount = 0;
+        let earnedSum = 0, maxSum = 0, okCount = 0, partialCount = 0, errCount = 0;
         const rowsHtml = [];
         const payloadTasks = TASKS.map(function (t) {
           inputs[t.id].disabled = true;
           const r = evaluateTask(t, inputs[t.id].value);
           results[t.id] = r;
           earnedSum += r.earned; maxSum += r.max;
-          if (r.correct) okCount++; else errCount++;
+          if (r.correct) okCount++;
+          else if (r.partial) partialCount++;
+          else errCount++;
+
           const card = document.getElementById('card-' + t.id), resEl = document.getElementById('res-' + t.id);
-          card.classList.remove('is-ok', 'is-err');
+          card.classList.remove('is-ok', 'is-partial', 'is-err');
+
+          let rowClass = 'row-err';
+          let pillClass = 'pill-err';
+          let pillText = r.answered ? 'Hibás' : 'Üres';
+
           if (r.correct) {
-            card.classList.add('is-ok'); resEl.className = 'result-line ok-txt';
+            card.classList.add('is-ok');
+            resEl.className = 'result-line ok-txt';
             resEl.textContent = 'Helyes (' + r.earned + ' / ' + r.max + ' pont)';
+            rowClass = 'row-ok';
+            pillClass = 'pill-ok';
+            pillText = 'Helyes';
+          } else if (r.partial) {
+            card.classList.add('is-partial');
+            resEl.className = 'result-line warn-txt';
+            resEl.innerHTML = 'Részpont (' + r.earned + ' / ' + r.max + ' pont) – ' + escapeHtml(r.reason) + ' Helyes: ' + formatDisplayHtml(t.displayCorrect);
+            rowClass = 'row-partial';
+            pillClass = 'pill-partial';
+            pillText = 'Részpont';
           } else {
-            card.classList.add('is-err'); resEl.className = 'result-line err-txt';
+            card.classList.add('is-err');
+            resEl.className = 'result-line err-txt';
             resEl.innerHTML = 'Hibás vagy üres (0 / ' + r.max + ' pont) – Helyes: ' + formatDisplayHtml(t.displayCorrect);
           }
+
           const givenDisplay = r.studentAnswer ? r.studentAnswer : '(nem adott választ)';
           rowsHtml.push(
-            '<tr class="' + (r.correct ? 'row-ok' : 'row-err') + '">' +
+            '<tr class="' + rowClass + '">' +
               '<td><strong>' + escapeHtml(t.label) + '</strong></td>' +
               '<td><code>' + formatDisplayHtml(givenDisplay) + '</code></td>' +
               '<td><strong>' + formatDisplayHtml(t.displayCorrect) + '</strong></td>' +
-              '<td><span class="' + (r.correct ? 'pill-ok' : 'pill-err') + '">' + (r.correct ? 'Helyes' : (r.answered ? 'Hibás' : 'Üres')) + '</span></td>' +
+              '<td><span class="' + pillClass + '">' + pillText + '</span></td>' +
               '<td>' + r.earned + ' / ' + r.max + '</td>' +
             '</tr>'
           );
@@ -786,7 +837,7 @@
             expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
             finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
             seconds: startedAt[t.id] ? Math.max(1, Math.round((Date.now() - startedAt[t.id]) / 1000)) : 0,
-            stepErrors: '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: []
+            stepErrors: r.partial ? r.reason : '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: r.partial ? [r.reason] : []
           };
         });
 
@@ -797,7 +848,7 @@
         document.getElementById('scoreText').textContent = 'Pontszám: ' + earnedSum + ' / ' + maxSum + ' pont (' + pct + '%)';
         document.getElementById('gradeText').textContent = 'Érdemjegy: ' + grade;
         document.getElementById('statLine').textContent =
-          'Helyes feladatok: ' + okCount + ' / ' + TASKS.length + ' · Hibás vagy üres: ' + errCount + ' / ' + TASKS.length;
+          'Teljes pont: ' + okCount + ' / ' + TASKS.length + ' · Részpont: ' + partialCount + ' / ' + TASKS.length + ' · Hibás vagy üres: ' + errCount + ' / ' + TASKS.length;
         document.getElementById('summaryTableBody').innerHTML = rowsHtml.join('');
         sendStatus.textContent = 'Eredmény küldése folyamatban…';
         summaryBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -837,7 +888,7 @@
             return {
               expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
               finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
-              seconds: 0, stepErrors: '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: []
+              seconds: 0, stepErrors: r.partial ? r.reason : '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: r.partial ? [r.reason] : []
             };
           });
           const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;

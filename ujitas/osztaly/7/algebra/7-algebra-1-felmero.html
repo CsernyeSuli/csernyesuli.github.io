@@ -537,7 +537,7 @@
           pts: 2,
           promptHtml: '(−4 + x) · 2 =',
           plainExpr: '(-4 + x) * 2',
-          symbolicAnswers: ['2x-8', '-8+2x'],
+          symbolicAnswers: ['2x-8', '-8+2x', '(-8)+2x', '2x+(-8)'],
           partialRules: [
             { patterns: ['-4*2+2x', '-4*2+x*2', '(-4)*2+2x', '(-4)*2+x*2', '2x-4*2', 'x*2-4*2', '2x+(-8)', '-8+x*2'], pts: 1, reason: 'A zárójelfelbontás jó, de a szorzat / előjel nincs összevonva.' },
             { patterns: ['-8*2x', '2x*-8', '(-8)*2x', '2x*(-8)', '-8*x*2', '2*x*(-8)'], pts: 1, reason: 'A két tag szorzata jó, de összeadás/kivonás helyett szorzásjel került közéjük.' }
@@ -622,7 +622,7 @@
           pts: 2,
           promptHtml: '2x + 5x − 8 + 9 − 3x + 8 − 7x =',
           plainExpr: '2x + 5x - 8 + 9 - 3x + 8 - 7x',
-          symbolicAnswers: ['-3x+9', '9-3x'],
+          symbolicAnswers: ['-3x+9', '9-3x', '(-3x)+9', '9+(-3x)'],
           followThroughEval: '5b',
           partialRules: [
             { patterns: ['-3x+8+1', '8-3x+1', '1-3x+8', '1+8-3x', '7x-10x+9', '9+7x-10x', '-3x-8+9+8', '9+2x+5x-3x-7x'], pts: 1, reason: 'Az egyik tagcsoport (x-ek vagy számok) még nincs teljesen összevonva.' }
@@ -870,7 +870,10 @@
           .replace(/[−–—]/g, '-')
           .replace(/[·*×:]/g, '')
           .replace(/²/g, '^2')
-          .replace(/³/g, '^3');
+          .replace(/³/g, '^3')
+          .replace(/\(\s*([-+][0-9a-z.,^]+)\s*\)/g, '$1')
+          .replace(/\+-/g, '-')
+          .replace(/--/g, '+');
       }
 
       function normalizePartial(raw) {

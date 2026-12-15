@@ -747,6 +747,14 @@
             .replace(/"/g, '&quot;');
         }
 
+        function formatDisplayHtml(str) {
+          const esc = escapeHtml(str);
+          return esc
+            .replace(/\^([+-]?\d+)/g, '<sup>$1</sup>')
+            .replace(/(\d+)\s+(\d+)\/(\d+)/g, '$1 <span class="tk-f"><span class="tk-n">$2</span><span class="tk-d">$3</span></span>')
+            .replace(/(-?\d+)\/(\d+)/g, '<span class="tk-f"><span class="tk-n">$1</span><span class="tk-d">$2</span></span>');
+        }
+
         let earnedSum = 0, maxSum = 0, okCount = 0, errCount = 0;
         const rowsHtml = [];
         const payloadTasks = TASKS.map(function (t) {
@@ -762,14 +770,14 @@
             resEl.textContent = 'Helyes (' + r.earned + ' / ' + r.max + ' pont)';
           } else {
             card.classList.add('is-err'); resEl.className = 'result-line err-txt';
-            resEl.textContent = 'Hibás vagy üres (0 / ' + r.max + ' pont) – Helyes: ' + t.displayCorrect;
+            resEl.innerHTML = 'Hibás vagy üres (0 / ' + r.max + ' pont) – Helyes: ' + formatDisplayHtml(t.displayCorrect);
           }
           const givenDisplay = r.studentAnswer ? r.studentAnswer : '(nem adott választ)';
           rowsHtml.push(
             '<tr class="' + (r.correct ? 'row-ok' : 'row-err') + '">' +
               '<td><strong>' + escapeHtml(t.label) + '</strong></td>' +
-              '<td><code>' + escapeHtml(givenDisplay) + '</code></td>' +
-              '<td><strong>' + escapeHtml(t.displayCorrect) + '</strong></td>' +
+              '<td><code>' + formatDisplayHtml(givenDisplay) + '</code></td>' +
+              '<td><strong>' + formatDisplayHtml(t.displayCorrect) + '</strong></td>' +
               '<td><span class="' + (r.correct ? 'pill-ok' : 'pill-err') + '">' + (r.correct ? 'Helyes' : (r.answered ? 'Hibás' : 'Üres')) + '</span></td>' +
               '<td>' + r.earned + ' / ' + r.max + '</td>' +
             '</tr>'

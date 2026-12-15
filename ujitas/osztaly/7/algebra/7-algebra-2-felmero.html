@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. osztály – Algebra 2. dolgozat</title>
+<link rel="stylesheet" href="../../../../osztalylap_style.css">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+
+  sup {
+    position: relative;
+    top: -0.45em;
+    font-size: 0.68em;
+    line-height: 1;
+    vertical-align: baseline;
+    font-weight: 700;
+    margin-left: 1px;
+  }
+
+  .tk-f {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.15;
+    margin: 0 3px;
+  }
+  .tk-f > .tk-n {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 4px 1px;
+  }
+  .tk-f > .tk-d {
+    padding: 1px 4px 0;
+  }
+
+  .top-fixed {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(15, 23, 42, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #0284c7;
+    color: #fff !important;
+    text-decoration: none !important;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .back-btn:hover {
+    background: #38bdf8;
+    color: #0f172a !important;
+  }
+
+  .top-title {
+    margin: 0;
+    font-size: clamp(15px, 2.2vw, 19px);
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--ok);
+    color: #06281e;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: #334155;
+    color: #f8fafc;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 18px 14px 280px;
+  }
+
+  .info-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .group-title {
+    margin: 20px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .task-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    scroll-margin-top: 76px;
+  }
+
+  .task-card.is-ok { border-color: var(--ok); }
+  .task-card.is-partial { border-color: var(--warn); }
+  .task-card.is-err { border-color: var(--err); }
+
+  .task-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .task-label {
+    font-weight: 800;
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  .task-expr {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .task-pts {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .ans-input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 9px;
+    border: 1.5px solid #475569;
+    background: var(--panel-2);
+    color: #f8fafc;
+    font-size: 17px;
+    font-family: Consolas, Menlo, monospace;
+  }
+
+  .ans-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .live-preview {
+    margin-top: 7px;
+    min-height: 28px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: rgba(2, 6, 23, 0.55);
+    color: #7dd3fc;
+    font-size: 16px;
+  }
+
+  .result-line {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .ok-txt { color: var(--ok); }
+  .warn-txt { color: var(--warn); }
+  .err-txt { color: var(--err); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 6, 23, 0.82);
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--panel);
+    border: 1px solid #475569;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .keypad {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(2, 6, 23, 0.98);
+    border-top: 1px solid #475569;
+    padding: 8px;
+  }
+
+  .keypad[hidden] { display: none; }
+
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 600px) {
+    .keypad-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .k-btn {
+    height: 42px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .k-btn.op { background: #0f172a; color: #7dd3fc; }
+  .k-btn.act { background: #0f766e; color: #ecfeff; }
+  .k-btn.wide { grid-column: span 2; font-size: 14px; }
+
+  .summary-card {
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 18px;
+  }
+
+  .summary-table-wrap {
+    margin-top: 14px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+  }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 560px;
+  }
+
+  .summary-table th,
+  .summary-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #1e293b;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .summary-table th {
+    background: #0f172a;
+    color: var(--accent);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .summary-table tr.row-ok td:first-child {
+    border-left: 4px solid var(--ok);
+  }
+
+  .summary-table tr.row-partial td:first-child {
+    border-left: 4px solid var(--warn);
+  }
+
+  .summary-table tr.row-err td:first-child {
+    border-left: 4px solid var(--err);
+  }
+
+  .pill-ok {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--ok);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .pill-partial {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    color: var(--warn);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .pill-err {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(248, 113, 113, 0.16);
+    color: var(--err);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .hidden { display: none !important; }
+
+  body.auth-locked > header,
+  body.auth-locked > main {
+    display: none !important;
+  }
+</style>
+</head>
+<body class="auth-locked">
+  <header class="top-fixed">
+    <div class="top-left">
+      <a class="back-btn" href="../index.html">⬅ Vissza</a>
+      <h1 class="top-title">7. osztály – Algebra 2. dolgozat</h1>
+    </div>
+    <div class="top-right">
+      <span id="statusBadge" class="badge">Kitöltve: 0 / 13</span>
+      <button type="button" id="togglePadBtn" class="btn btn-secondary">⌨ Billentyűzet</button>
+      <button type="button" id="submitBtn" class="btn btn-primary" disabled>Lezárás és beküldés</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="info-box">
+      <strong>Algebra 2. dolgozat (22 pont)</strong> – Bármelyik feladatra visszaléphetsz és folytathatod a gépelést a lezárásig.
+      Beírhatsz részlépéseket is, a végén az <code>=</code> jel után pedig az eredményt (pl. <code>9b+3b-6b+4b=10b</code> vagy <code>5y+15</code>).
+      Törteknél a <code>/</code> jelet (pl. <code>3a/2</code>), tizedestörteknél vesszőt (<code>,</code>), hatványnál <code>^</code> vagy <code>x²</code> / <code>x³</code> gombot használhatsz.
+      <div id="authInfo" style="margin-top:8px;color:#fbbf24;font-size:13px;">Azonosítás indítása…</div>
+    </div>
+
+    <form id="quizForm" novalidate></form>
+
+    <section id="summaryBox" class="summary-card hidden" aria-live="polite">
+      <h2 style="margin-top:0;color:#38bdf8;">Értékelés és összesítő statisztika</h2>
+      <p id="scoreText" style="font-size:18px;font-weight:800;margin-bottom:4px;"></p>
+      <p id="gradeText" style="font-size:16px;margin-top:0;margin-bottom:6px;"></p>
+      <p id="statLine" style="font-size:14px;color:#94a3b8;margin-top:0;margin-bottom:10px;"></p>
+      <p id="sendStatus" style="font-size:14px;color:#cbd5e1;margin-top:0;"></p>
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Feladat</th>
+              <th>Tanuló válasza</th>
+              <th>Helyes megoldás</th>
+              <th>Állapot</th>
+              <th>Pont</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h2 id="confirmTitle" style="margin-top:0;color:#fbbf24;">Dolgozat lezárása</h2>
+      <p id="confirmMessage" style="margin:0;color:#e2e8f0;"></p>
+      <div class="modal-actions">
+        <button type="button" id="cancelSubmitBtn" class="btn btn-secondary">Mégsem, folytatom</button>
+        <button type="button" id="confirmSubmitBtn" class="btn btn-primary">Igen, lezárom és elküldöm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="keypad" class="keypad" hidden role="group" aria-label="Matematikai billentyűzet">
+    <div id="keypadGrid" class="keypad-grid"></div>
+  </div>
+
+  <script>
+    window.UJITAS_CFG = {
+      mod: 'elo',
+      classId: '7',
+      kodEllenorzes: true,
+      assignmentType: 'Felmero',
+      taskTitle: '7. osztály – Algebra 2. dolgozat',
+      setId: '7-algebra-2-felmero'
+    };
+  </script>
+  <script src="../../../kozos/v1/betolto.js" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/ujitas/kozos/v1/betolto.js';}else{window.location.replace('../index.html');}"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TASKS = [
+        // 1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel (3 pont: 1 + 1 + 1)
+        {
+          id: 't1a',
+          group: '1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel (3 pont)',
+          label: '1. a)',
+          pts: 1,
+          promptHtml: '(4a) · (5b) =',
+          plainExpr: '(4a) * (5b)',
+          symbolicAnswers: ['20ab', '20ba'],
+          displayCorrect: '20ab'
+        },
+        {
+          id: 't1b',
+          group: '1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel (3 pont)',
+          label: '1. b)',
+          pts: 1,
+          promptHtml: '<span class="tk-f"><span class="tk-n">3a</span><span class="tk-d">14</span></span> · 7 =',
+          plainExpr: '(3a/14) * 7',
+          symbolicAnswers: ['3a/2', '3/2a', '3/2*a', '(3/2)a', '3a:2', '1,5a', '1.5a', '1,5*a', '1.5*a', '1 1/2a', '1 1/2*a'],
+          displayCorrect: '3a/2 (vagy 1,5a)'
+        },
+        {
+          id: 't1c',
+          group: '1. Egytagú kifejezés szorzása, osztása egytagú kifejezéssel (3 pont)',
+          label: '1. c)',
+          pts: 1,
+          promptHtml: '(8,4 y<sup>7</sup>) : (4 y<sup>3</sup>) =',
+          plainExpr: '(8,4 y^7) : (4 y^3)',
+          symbolicAnswers: ['2,1y^4', '2.1y^4', '2,1*y^4', '2.1*y^4', '21y^4/10', '21/10y^4', '(21/10)y^4'],
+          displayCorrect: '2,1y^4'
+        },
+
+        // 2. Zárójelfelbontás (4 pont: 2 + 2)
+        {
+          id: 't2a',
+          group: '2. Zárójelfelbontás (4 pont)',
+          label: '2. a)',
+          pts: 2,
+          promptHtml: '5 · (y + 3) =',
+          plainExpr: '5 * (y + 3)',
+          symbolicAnswers: ['5y+15', '15+5y'],
+          partialRules: [
+            { patterns: ['5y+5*3', '5*y+5*3', '5*3+5y', '5*3+5*y', 'y*5+3*5', '5y+3*5'], pts: 1, reason: 'A zárójelfelbontás jó, de a számok szorzata nincs elvégezve.' },
+            { patterns: ['15*5y', '5y*15', '15*y*5', '5*y*15'], pts: 1, reason: 'A két tag szorzata jó, de összeadás (+) helyett szorzásjel került közéjük.' }
+          ],
+          displayCorrect: '5y + 15'
+        },
+        {
+          id: 't2b',
+          group: '2. Zárójelfelbontás (4 pont)',
+          label: '2. b)',
+          pts: 2,
+          promptHtml: '(−3 + y) · 4 =',
+          plainExpr: '(-3 + y) * 4',
+          symbolicAnswers: ['4y-12', '-12+4y', '(-12)+4y', '4y+(-12)'],
+          partialRules: [
+            { patterns: ['-3*4+4y', '-3*4+y*4', '(-3)*4+4y', '(-3)*4+y*4', '4y-3*4', 'y*4-3*4', '4y+(-12)', '-12+y*4'], pts: 1, reason: 'A zárójelfelbontás jó, de a szorzat / előjel nincs összevonva.' },
+            { patterns: ['-12*4y', '4y*-12', '(-12)*4y', '4y*(-12)', '-12*y*4', '4*y*(-12)'], pts: 1, reason: 'A két tag szorzata jó, de összeadás/kivonás helyett szorzásjel került közéjük.' }
+          ],
+          displayCorrect: '4y − 12 (vagy −12 + 4y)'
+        },
+
+        // 3. Kiemelés – szorzattá alakítás (4 pont: 2 + 2)
+        {
+          id: 't3a',
+          group: '3. Kiemelés – szorzattá alakítás (4 pont)',
+          label: '3. a)',
+          pts: 2,
+          promptHtml: '6 · y + 6 · 5 =',
+          plainExpr: '6 * y + 6 * 5',
+          symbolicAnswers: ['6(y+5)', '6*(y+5)', '6(5+y)', '6*(5+y)', '(y+5)6', '(5+y)6'],
+          partialRules: [
+            { patterns: ['3(2y+10)', '3*(2y+10)', '3(10+2y)', '3*(10+2y)', '2(3y+15)', '2*(3y+15)', '2(15+3y)', '2*(15+3y)'], pts: 1, reason: 'Nem a legnagyobb közös osztót (6-ot) emelted ki.' }
+          ],
+          displayCorrect: '6(y + 5)'
+        },
+        {
+          id: 't3b',
+          group: '3. Kiemelés – szorzattá alakítás (4 pont)',
+          label: '3. b)',
+          pts: 2,
+          promptHtml: '5 · y + 20 =',
+          plainExpr: '5 * y + 20',
+          symbolicAnswers: ['5(y+4)', '5*(y+4)', '5(4+y)', '5*(4+y)', '(y+4)5', '(4+y)5'],
+          partialRules: [
+            { patterns: ['5*y+5*4', '5y+5*4', '5*y+4*5', '5y+4*5'], pts: 1, reason: 'Felbontottad szorzatokra, de még nincs kiemelve közös tényezőnek az 5.' }
+          ],
+          displayCorrect: '5(y + 4)'
+        },
+
+        // 4. Szöveges állítások felírása betűs kifejezéssel (3 pont: 1 + 2)
+        {
+          id: 't4a',
+          group: '4. Szöveges állítások felírása betűs kifejezéssel (3 pont)',
+          label: '4. a)',
+          pts: 1,
+          promptHtml: 'Az <i>m</i> szám 4-szerese:',
+          plainExpr: '4 * m',
+          symbolicAnswers: ['4m', '4*m', 'm*4'],
+          displayCorrect: '4m'
+        },
+        {
+          id: 't4b',
+          group: '4. Szöveges állítások felírása betűs kifejezéssel (3 pont)',
+          label: '4. b)',
+          pts: 2,
+          promptHtml: 'Az <i>n</i> szám a 3-szorosával megnövelve:',
+          plainExpr: 'n + 3*n',
+          symbolicAnswers: ['4n', 'n+3n', '3n+n', 'n+3*n', '3*n+n', 'n+n*3', 'n*3+n'],
+          partialRules: [
+            { patterns: ['3n', '3*n', 'n*3'], pts: 1, reason: 'Csak az n 3-szorosát írtad fel, nem adtad hozzá az n-hez.' },
+            { patterns: ['n+3', '3+n'], pts: 1, reason: '3-mal növelted meg a 3-szorosa helyett.' }
+          ],
+          displayCorrect: '4n (vagy n + 3n)'
+        },
+
+        // 5. Egynemű tagok összevonása (4 pont: 2 + 2)
+        {
+          id: 't5a',
+          group: '5. Egynemű tagok összevonása (4 pont)',
+          label: '5. a)',
+          pts: 2,
+          promptHtml: '9b + 3b − 6b + 4b =',
+          plainExpr: '9b + 3b - 6b + 4b',
+          symbolicAnswers: ['10b'],
+          partialRules: [
+            { patterns: ['12b-6b+4b', '6b+4b', '16b-6b', '12b-2b', '9b+3b+4b-6b'], pts: 1, reason: 'Részleges összevonás – még tovább összevonható.' }
+          ],
+          displayCorrect: '10b'
+        },
+        {
+          id: 't5b',
+          group: '5. Egynemű tagok összevonása (4 pont)',
+          label: '5. b)',
+          pts: 2,
+          promptHtml: '3y + 6y − 7 + 10 − 4y + 7 − 8y =',
+          plainExpr: '3y + 6y - 7 + 10 - 4y + 7 - 8y',
+          symbolicAnswers: ['-3y+10', '10-3y', '(-3y)+10', '10+(-3y)'],
+          followThroughEval: '5b',
+          partialRules: [
+            { patterns: ['-3y+3+7', '3-3y+7', '7-3y+3', '3+7-3y', '9y-12y+10', '10+9y-12y', '-3y-7+10+7', '10+3y+6y-4y-8y'], pts: 1, reason: 'Az egyik tagcsoport (y-ok vagy számok) még nincs teljesen összevonva.' }
+          ],
+          displayCorrect: '−3y + 10 (vagy 10 − 3y)'
+        },
+
+        // 6. Helyettesítési érték (4 pont: 2 + 2)
+        {
+          id: 't6a',
+          group: '6. Helyettesítési érték (4 pont)',
+          label: '6. a)',
+          pts: 2,
+          promptHtml: '7 · y − (4 + 3 · y + 10) − (6 · y + 8) : 2, ahol <i>y</i> = 3',
+          plainExpr: '7*y - (4 + 3*y + 10) - (6*y + 8) : 2, y=3',
+          expectedNum: -15,
+          expectedDen: 1,
+          followThroughEval: '6a',
+          partialRules: [
+            {
+              patterns: ['21-23-13', '21-(4+9+10)-(18+8):2', '21-23-26:2', '7*3-(4+3*3+10)-(6*3+8):2', 'y-18', '3-18'],
+              pts: 1,
+              reason: 'A helyettesítés vagy a részlépések jók, de a végeredmény nincs kiszámolva.'
+            }
+          ],
+          displayCorrect: '−15'
+        },
+        {
+          id: 't6b',
+          group: '6. Helyettesítési érték (4 pont)',
+          label: '6. b)',
+          pts: 2,
+          promptHtml: '(5 · a − 14) + (4 · a + 2 · b) − (8 + 10 · b), ahol <i>a</i> = 3 ; <i>b</i> = −1,5',
+          plainExpr: '(5*a - 14) + (4*a + 2*b) - (8 + 10*b), a=3; b=-1,5',
+          expectedNum: 17,
+          expectedDen: 1,
+          followThroughEval: '6b',
+          partialRules: [
+            {
+              patterns: ['1+9-(-7)', '1+9+7', '10+7', '9a-8b-22', '9*3-8*(-1,5)-22', '27+12-22', '1+(12-3)-(8-15)'],
+              pts: 1,
+              reason: 'A helyettesítés / összevonás jó, de a végeredmény nincs kiszámolva.'
+            }
+          ],
+          displayCorrect: '17'
+        }
+      ];
+
+      const KEYS = [
+        ['7', ''], ['8', ''], ['9', ''], ['+', 'op'], ['−', 'op'], ['/', 'op'], ['^', 'op'], ['⌫', 'act'],
+        ['4', ''], ['5', ''], ['6', ''], ['·', 'op'], [':', 'op'], [',', 'op'], ['x²', 'op'], ['x³', 'op'],
+        ['1', ''], ['2', ''], ['3', ''], ['(', 'op'], [')', 'op'], ['a', 'op'], ['b', 'op'], ['m', 'op'],
+        ['0', ''], ['n', 'op'], ['y', 'op'], ['=', 'op'], ['szóköz', 'op wide'], ['Előző', 'act'], ['Következő', 'act']
+      ];
+
+      const form = document.getElementById('quizForm');
+      const mainContainer = document.querySelector('.container');
+      const statusBadge = document.getElementById('statusBadge');
+      const submitBtn = document.getElementById('submitBtn');
+      const keypad = document.getElementById('keypad');
+      const keypadGrid = document.getElementById('keypadGrid');
+      const togglePadBtn = document.getElementById('togglePadBtn');
+      const authInfo = document.getElementById('authInfo');
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const cancelSubmitBtn = document.getElementById('cancelSubmitBtn');
+      const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+
+      const inputs = {}, previews = {}, results = {}, startedAt = {};
+      let activeInput = null, isActive = false, submitted = false, sentOnce = false, started = false;
+      const submissionId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+
+      function extractFinalSegment(raw) {
+        const str = String(raw || '').trim();
+        if (!str) return '';
+        const idx = str.lastIndexOf('=');
+        return idx === -1 ? str : str.slice(idx + 1).trim();
+      }
+
+      function formatMathHtml(str) {
+        const s = String(str || '').trim();
+        if (!s) return '';
+        return s.split('=').map(function (p) {
+          return p.trim()
+            .replace(/\^([+-]?\d+)/g, '<sup>$1</sup>')
+            .replace(/(\d+)\s+(\d+)\/(\d+)/g, '$1 <span class="tk-f"><span class="tk-n">$2</span><span class="tk-d">$3</span></span>')
+            .replace(/([^\s=<>/]+)\/([^\s=<>/]+)/g, '<span class="tk-f"><span class="tk-n">$1</span><span class="tk-d">$2</span></span>');
+        }).join(' = ');
+      }
+
+      function ensureVisibleAboveKeypad(el) {
+        if (!el) return;
+        const card = el.closest('.task-card') || el;
+        const padH = !keypad.hidden ? keypad.offsetHeight : 0;
+        const rect = card.getBoundingClientRect();
+        const avail = window.innerHeight - padH - 16;
+        if (rect.bottom > avail) window.scrollBy({ top: rect.bottom - avail, behavior: 'smooth' });
+        else if (rect.top < 72) window.scrollBy({ top: rect.top - 80, behavior: 'smooth' });
+      }
+
+      let lastGroup = '';
+      TASKS.forEach(function (t) {
+        if (t.group && t.group !== lastGroup) {
+          lastGroup = t.group;
+          const gh = document.createElement('h2');
+          gh.className = 'group-title';
+          gh.textContent = t.group;
+          form.appendChild(gh);
+        }
+
+        const card = document.createElement('section');
+        card.className = 'task-card';
+        card.id = 'card-' + t.id;
+        card.innerHTML =
+          '<div class="task-header"><div class="task-expr"><span class="task-label">' + t.label + '</span>' + t.promptHtml + '</div><span class="task-pts">' + t.pts + ' pont</span></div>' +
+          '<input type="text" class="ans-input" id="in-' + t.id + '" autocomplete="off" spellcheck="false" placeholder="Írd be a megoldást vagy levezetést…">' +
+          '<div class="live-preview" id="pv-' + t.id + '"></div>' +
+          '<div class="result-line" id="res-' + t.id + '"></div>';
+        form.appendChild(card);
+
+        const inp = card.querySelector('.ans-input');
+        inputs[t.id] = inp;
+        previews[t.id] = card.querySelector('.live-preview');
+
+        inp.addEventListener('focus', function () {
+          activeInput = inp;
+          if (!startedAt[t.id]) startedAt[t.id] = Date.now();
+          setTimeout(function () { ensureVisibleAboveKeypad(inp); }, 60);
+        });
+
+        inp.addEventListener('input', function () {
+          renderPreview(t.id, inp.value);
+          updateProgress();
+        });
+      });
+
+      KEYS.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'k-btn' + (item[1] ? ' ' + item[1] : '');
+        btn.textContent = item[0];
+        btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        btn.addEventListener('click', function () { handleKey(item[0]); });
+        keypadGrid.appendChild(btn);
+      });
+
+      let padVisible = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      function syncKeypad() {
+        keypad.hidden = !padVisible || submitted;
+        mainContainer.style.paddingBottom = !keypad.hidden ? ((keypad.offsetHeight || 220) + 80) + 'px' : '48px';
+      }
+
+      togglePadBtn.addEventListener('click', function () {
+        padVisible = !padVisible;
+        syncKeypad();
+        if (!keypad.hidden && activeInput) setTimeout(function () { ensureVisibleAboveKeypad(activeInput); }, 40);
+      });
+
+      function focusTaskByOffset(currentInp, offset) {
+        const idx = TASKS.findIndex(function (x) { return inputs[x.id] === currentInp; });
+        const nextInp = inputs[TASKS[((idx >= 0 ? idx : 0) + offset + TASKS.length) % TASKS.length].id];
+        activeInput = nextInp;
+        nextInp.focus();
+        try { nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length); } catch (_) {}
+        ensureVisibleAboveKeypad(nextInp);
+      }
+
+      function handleKey(label) {
+        if (submitted) return;
+        const target = activeInput || inputs[TASKS[0].id];
+        if (!target) return;
+        if (label === 'Következő') return focusTaskByOffset(target, 1);
+        if (label === 'Előző') return focusTaskByOffset(target, -1);
+        target.focus();
+        const s = target.selectionStart != null ? target.selectionStart : target.value.length;
+        const e = target.selectionEnd != null ? target.selectionEnd : s;
+        if (label === '⌫') {
+          const nextS = s !== e ? s : Math.max(0, s - 1);
+          const nextE = s !== e ? e : s;
+          target.value = target.value.slice(0, nextS) + target.value.slice(nextE);
+          target.setSelectionRange(nextS, nextS);
+        } else {
+          const ins = label === 'szóköz' ? ' ' : (label === 'x²' ? '^2' : (label === 'x³' ? '^3' : label));
+          target.value = target.value.slice(0, s) + ins + target.value.slice(e);
+          target.setSelectionRange(s + ins.length, s + ins.length);
+        }
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      function renderPreview(taskId, raw) {
+        const pv = previews[taskId], trimmed = String(raw || '').trim();
+        if (!trimmed) { pv.innerHTML = ''; return; }
+        const finalPart = extractFinalSegment(trimmed);
+        const finalHtml = formatMathHtml(finalPart);
+        pv.innerHTML = trimmed.indexOf('=') !== -1
+          ? 'Levezetés: ' + formatMathHtml(trimmed) + ' &nbsp;|&nbsp; Végeredmény: ' + finalHtml
+          : 'Előnézet: ' + finalHtml;
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const r = a % b; a = b; b = r; }
+        return a || 1;
+      }
+
+      function parseRational(raw) {
+        const s = String(raw || '').trim().replace(/\s+/g, ' ').replace(/[−–—]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3').replace(/,/g, '.');
+        if (!s) return null;
+        const powM = /^\(?(-?\d+(?:\.\d+)?)\)?\^(\d+)$/.exec(s);
+        if (powM) {
+          const b = parseRational(powM[1]), exp = parseInt(powM[2], 10);
+          if (!b || !isFinite(exp)) return null;
+          const n = Math.pow(b.n, exp), d = Math.pow(b.d, exp), g = gcd(n, d);
+          return { n: n / g, d: d / g };
+        }
+        const mixM = /^(-?\d+)\s+(\d+)\/(\d+)$/.exec(s);
+        if (mixM) {
+          const w = parseInt(mixM[1], 10), num = parseInt(mixM[2], 10), den = parseInt(mixM[3], 10);
+          if (!den) return null;
+          const tot = (w < 0 ? -1 : 1) * (Math.abs(w) * den + num), g = gcd(tot, den);
+          return { n: tot / g, d: den / g };
+        }
+        const frM = /^(-?\d+)\/(\d+)$/.exec(s);
+        if (frM) {
+          const num = parseInt(frM[1], 10), den = parseInt(frM[2], 10);
+          if (!den) return null;
+          const sign = den < 0 ? -1 : 1, g = gcd(num, den);
+          return { n: (sign * num) / g, d: Math.abs(den) / g };
+        }
+        const decM = /^(-?\d+)(?:\.(\d+))?$/.exec(s);
+        if (decM) {
+          const fr = decM[2] || '', sc = Math.pow(10, fr.length);
+          const val = Math.round(parseFloat(s) * sc), g = gcd(val, sc);
+          return { n: val / g, d: sc / g };
+        }
+        return null;
+      }
+
+      function normalizeSymbolic(raw) {
+        return String(raw || '')
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .replace(/[−–—]/g, '-')
+          .replace(/[·*×:]/g, '')
+          .replace(/²/g, '^2')
+          .replace(/³/g, '^3')
+          .replace(/\(\s*([-+][0-9a-z.,^]+)\s*\)/g, '$1')
+          .replace(/\+-/g, '-')
+          .replace(/--/g, '+');
+      }
+
+      function normalizePartial(raw) {
+        return String(raw || '')
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .replace(/[−–—]/g, '-')
+          .replace(/[·*×]/g, '*')
+          .replace(/²/g, '^2')
+          .replace(/³/g, '^3');
+      }
+
+      function evalNumericChain(exprRaw) {
+        let s = String(exprRaw || '')
+          .trim()
+          .replace(/[−–—]/g, '-')
+          .replace(/,/g, '.')
+          .replace(/\s+/g, '');
+        if (!s) return null;
+        if (/[a-zA-Z]/.test(s)) return null;
+        s = s.replace(/--/g, '+');
+        s = s.replace(/(\d|\))\(/g, '$1*(');
+        if (!/^[0-9+\-*/:.()]+$/.test(s)) return null;
+        s = s.replace(/:/g, '/');
+        if (/[+*/]{2,}/.test(s)) return null;
+        try {
+          const val = Function('"use strict"; return (' + s + ');')();
+          if (typeof val === 'number' && isFinite(val)) return val;
+        } catch (_) {}
+        return null;
+      }
+
+      function evaluateFollowThrough(kind, rawValue) {
+        const parts = String(rawValue || '')
+          .split('=')
+          .map(function (p) { return p.trim(); })
+          .filter(Boolean);
+        if (!parts.length) return null;
+
+        const firstExpr = parts[0];
+        const lastExpr = parts[parts.length - 1];
+        const firstVal = evalNumericChain(firstExpr);
+        const lastVal = evalNumericChain(lastExpr);
+
+        if (kind === '6a') {
+          // Expected: 7*3 - (4 + 3*3 + 10) - (6*3 + 8) : 2 = 21 - 23 - 13 = -15
+          const normFirst = normalizePartial(firstExpr);
+          const has21and23 = normFirst.indexOf('21-23') !== -1;
+
+          // Case 1: Substitution/intermediate chain evaluates to -15, e.g. "21-23-13=-10", but final answer is wrong
+          if (firstVal !== null && Math.abs(firstVal - (-15)) < 1e-9 && (lastVal === null || Math.abs(lastVal - (-15)) > 1e-9)) {
+            return {
+              pts: 1,
+              reason: 'A behelyettesítés és a részlépések (21 − 23 − 13) jók, csak a végeredmény számolása hibás (−15 helyett ' + lastExpr + ').'
+            };
+          }
+
+          // Case 2: One intermediate step was wrong, e.g. "21-23-12=-14", but carried-over calculation is consistent
+          if (firstVal !== null && lastVal !== null && Math.abs(firstVal - lastVal) < 1e-9) {
+            if (has21and23 && Math.abs(firstVal - (-15)) > 1e-9) {
+              return {
+                pts: 1,
+                reason: 'Egy részeredmény hibás volt, de a kapott értékkel a további számítás helyes (' +
+                  String(lastVal).replace('.', ',') + ').'
+              };
+            }
+          }
+
+          if (firstVal !== null && Math.abs(firstVal - (-15)) > 1e-9 && has21and23) {
+            return {
+              pts: 1,
+              reason: 'A behelyettesítés/részlépés részben jó, de a számolás hibás.'
+            };
+          }
+        }
+
+        if (kind === '6b') {
+          // Expected: (5*3 - 14) + (4*3 + 2*(-1,5)) - (8 + 10*(-1,5)) = 1 + 9 - (-7) = 17
+          const vals = parts.map(evalNumericChain).filter(function (v) { return v !== null; });
+          const normFirst = normalizePartial(firstExpr);
+          const hasStructure = normFirst.indexOf('1+') !== -1 && (normFirst.indexOf('-(-7)') !== -1 || normFirst.indexOf('+7') !== -1);
+          if (vals.length >= 2 && hasStructure) {
+            const allMatch = vals.every(function (v) { return Math.abs(v - vals[0]) < 1e-9; });
+            if (allMatch && Math.abs(vals[0] - 17) > 1e-9) {
+              return {
+                pts: 1,
+                reason: 'A középső tag hibás volt, de az előjel- és további számolás a kapott értékkel helyes (' +
+                  String(vals[0]).replace('.', ',') + ').'
+              };
+            }
+          }
+          if (firstVal !== null && hasStructure && Math.abs(firstVal - 17) > 1e-9) {
+            return {
+              pts: 1,
+              reason: 'A felírás/előjelezés részben jó, de a számolás hibás.'
+            };
+          }
+        }
+
+        if (kind === '5b') {
+          // Expected: 3y + 6y - 7 + 10 - 4y + 7 - 8y = -3y + 10
+          const expr = normalizePartial(extractFinalSegment(rawValue));
+          if (!expr) return null;
+
+          function matchSingleYCoeff(termStr) {
+            const m = /^([+-]?(?:\d+(?:[.,]\d+)?)?)\*?y$/.exec(termStr);
+            if (!m) return null;
+            const rawC = m[1];
+            if (rawC === '' || rawC === '+') return 1;
+            if (rawC === '-') return -1;
+            return parseFloat(rawC.replace(',', '.'));
+          }
+
+          const hasMinus3y = /(^|[+\-])-?3\*?y($|[+\-*/])/.test(expr) && expr.indexOf('-3y') !== -1;
+          const hasConst10 = /(^|[+\-*/])10($|[+\-*/])/.test(expr);
+          if (hasMinus3y && hasConst10) {
+            if (expr.indexOf('*') !== -1) {
+              return {
+                pts: 1,
+                reason: 'A két tag (−3y és 10) jól van összevonva, de összeadás/kivonás helyett szorzásjel került közéjük.'
+              };
+            }
+            return {
+              pts: 1,
+              reason: 'A két tag nagy része jó, de a tagok közötti előjel/művelet hibás.'
+            };
+          }
+
+          let splitIdx = -1;
+          for (let i = 1; i < expr.length; i++) {
+            const ch = expr[i];
+            const prev = expr[i - 1];
+            if ((ch === '+' || ch === '-') && prev !== '*' && prev !== '/' && prev !== '+' && prev !== '-') {
+              splitIdx = i;
+              break;
+            }
+          }
+
+          if (splitIdx !== -1) {
+            const term1 = expr.slice(0, splitIdx);
+            const term2 = expr.slice(splitIdx);
+            const y1 = matchSingleYCoeff(term1);
+            const y2 = matchSingleYCoeff(term2);
+            const c1 = evalNumericChain(term1);
+            const c2 = evalNumericChain(term2);
+
+            if (y1 !== null && c2 !== null) {
+              const yOk = Math.abs(y1 - (-3)) < 1e-9;
+              const cOk = Math.abs(c2 - 10) < 1e-9;
+              if (yOk && !cOk) {
+                return { pts: 1, reason: 'Az y-os tag (−3y) jó, de a számtag számítása hibás (10 helyett ' + String(c2).replace('.', ',') + ').' };
+              }
+              if (cOk && !yOk) {
+                return { pts: 1, reason: 'A számtag (+10) jó, de az y-os tag számítása hibás (−3y helyett ' + term1 + ').' };
+              }
+            }
+
+            if (c1 !== null && y2 !== null) {
+              const cOk = Math.abs(c1 - 10) < 1e-9;
+              const yOk = Math.abs(y2 - (-3)) < 1e-9;
+              if (yOk && !cOk) {
+                return { pts: 1, reason: 'Az y-os tag (−3y) jó, de a számtag számítása hibás (10 helyett ' + String(c1).replace('.', ',') + ').' };
+              }
+              if (cOk && !yOk) {
+                return { pts: 1, reason: 'A számtag (10) jó, de az y-os tag számítása hibás (−3y helyett ' + term2 + ').' };
+              }
+            }
+          }
+
+          const rawFinal = extractFinalSegment(rawValue).replace(/[−–—]/g, '-').trim();
+          const spParts = rawFinal.split(/\s+/);
+          if (spParts.length === 2) {
+            const p1Norm = normalizePartial(spParts[0]);
+            const ySp1 = matchSingleYCoeff(p1Norm);
+            const cSp2 = evalNumericChain(spParts[1]);
+            if (ySp1 !== null && Math.abs(ySp1 - (-3)) < 1e-9 && cSp2 !== null) {
+              if (Math.abs(cSp2 - 10) < 1e-9) {
+                return { pts: 1, reason: 'Mindkét tag (−3y és 10) jó, de hiányzik a műveleti jel (+10) közöttük.' };
+              }
+              return { pts: 1, reason: 'Az y-os tag (−3y) jó, de a számtag számítása hibás (10 helyett ' + String(cSp2).replace('.', ',') + ').' };
+            }
+          }
+
+          const singleY = matchSingleYCoeff(expr);
+          if (singleY !== null && Math.abs(singleY - (-3)) < 1e-9) {
+            return { pts: 1, reason: 'Az y-os tag (−3y) jó, de a számtag hiányzik.' };
+          }
+          const singleC = evalNumericChain(expr);
+          if (singleC !== null && Math.abs(singleC - 10) < 1e-9) {
+            return { pts: 1, reason: 'A számtag (10) jó, de az y-os tag hiányzik.' };
+          }
+
+          return null;
+        }
+
+        return null;
+      }
+
+      function evaluateTask(task, rawValue) {
+        const val = String(rawValue || '').trim();
+        if (!val) {
+          return {
+            answered: false, correct: false, partial: false,
+            earned: 0, max: task.pts, studentAnswer: '', finalPart: '', reason: ''
+          };
+        }
+
+        const finalPart = extractFinalSegment(val);
+        let isCorrect = false;
+
+        if (Array.isArray(task.symbolicAnswers)) {
+          const norm = normalizeSymbolic(finalPart);
+          isCorrect = task.symbolicAnswers.some(function (ans) { return normalizeSymbolic(ans) === norm; });
+        } else {
+          const q = parseRational(finalPart);
+          if (q) isCorrect = Math.abs(q.n * task.expectedDen - task.expectedNum * q.d) < 1e-9;
+        }
+
+        if (isCorrect) {
+          return {
+            answered: true, correct: true, partial: false,
+            earned: task.pts, max: task.pts, studentAnswer: val, finalPart: finalPart, reason: ''
+          };
+        }
+
+        if (task.pts >= 2 && task.followThroughEval) {
+          const ft = evaluateFollowThrough(task.followThroughEval, val);
+          if (ft) {
+            return {
+              answered: true, correct: false, partial: true,
+              earned: Math.min(task.pts - 1, Math.max(1, ft.pts)),
+              max: task.pts, studentAnswer: val, finalPart: finalPart,
+              reason: ft.reason
+            };
+          }
+        }
+
+        if (task.pts >= 2 && Array.isArray(task.partialRules)) {
+          const normFinalPart = normalizePartial(finalPart);
+          const normFullVal = normalizePartial(val);
+          for (let i = 0; i < task.partialRules.length; i++) {
+            const rule = task.partialRules[i];
+            const matched = rule.patterns.some(function (pat) {
+              const p = normalizePartial(pat);
+              return p === normFinalPart || p === normFullVal;
+            });
+            if (matched) {
+              const pts = Math.min(task.pts - 1, Math.max(1, Number(rule.pts) || 1));
+              return {
+                answered: true, correct: false, partial: true,
+                earned: pts, max: task.pts, studentAnswer: val, finalPart: finalPart,
+                reason: rule.reason || 'Részmegoldás.'
+              };
+            }
+          }
+        }
+
+        return {
+          answered: true, correct: false, partial: false,
+          earned: 0, max: task.pts, studentAnswer: val, finalPart: finalPart, reason: ''
+        };
+      }
+
+      function getAnsweredCount() {
+        return TASKS.filter(function (t) { return String(inputs[t.id].value || '').trim() !== ''; }).length;
+      }
+
+      function updateProgress() {
+        const count = getAnsweredCount();
+        statusBadge.textContent = 'Kitöltve: ' + count + ' / ' + TASKS.length;
+        submitBtn.disabled = submitted || count === 0;
+      }
+
+      function getGrade(percent) {
+        if (percent >= 91) return 'Jeles (5)';
+        if (percent >= 75) return 'Jó (4)';
+        if (percent >= 51) return 'Közepes (3)';
+        if (percent >= 34) return 'Elégséges (2)';
+        return 'Elégtelen (1)';
+      }
+
+      async function sendOnce(payload, csendes) {
+        if (sentOnce) return 'already-sent';
+        if (!window.UJITAS || typeof window.UJITAS.kuldes !== 'function') return 'no-kernel';
+        sentOnce = true;
+        try {
+          return await Promise.race([
+            window.UJITAS.kuldes(payload, { csendes: !!csendes }),
+            new Promise(function (resolve) { setTimeout(function () { resolve('timeout'); }, 8000); })
+          ]);
+        } catch (_) { return false; }
+      }
+
+      async function finalizeExam(reason) {
+        if (submitted) return;
+        submitted = true;
+        isActive = false;
+        syncKeypad();
+        submitBtn.disabled = true;
+        if (window.UJITAS && typeof window.UJITAS.emit === 'function') window.UJITAS.emit('lezarva');
+
+        function escapeHtml(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        let earnedSum = 0, maxSum = 0, okCount = 0, partialCount = 0, errCount = 0;
+        const rowsHtml = [];
+        const payloadTasks = TASKS.map(function (t) {
+          inputs[t.id].disabled = true;
+          const r = evaluateTask(t, inputs[t.id].value);
+          results[t.id] = r;
+          earnedSum += r.earned; maxSum += r.max;
+          if (r.correct) okCount++;
+          else if (r.partial) partialCount++;
+          else errCount++;
+
+          const card = document.getElementById('card-' + t.id), resEl = document.getElementById('res-' + t.id);
+          card.classList.remove('is-ok', 'is-partial', 'is-err');
+
+          let rowClass = 'row-err';
+          let pillClass = 'pill-err';
+          let pillText = r.answered ? 'Hibás' : 'Üres';
+
+          if (r.correct) {
+            card.classList.add('is-ok');
+            resEl.className = 'result-line ok-txt';
+            resEl.textContent = 'Helyes (' + r.earned + ' / ' + r.max + ' pont)';
+            rowClass = 'row-ok';
+            pillClass = 'pill-ok';
+            pillText = 'Helyes';
+          } else if (r.partial) {
+            card.classList.add('is-partial');
+            resEl.className = 'result-line warn-txt';
+            resEl.textContent = 'Részpont (' + r.earned + ' / ' + r.max + ' pont) – ' + r.reason + ' Helyes: ' + t.displayCorrect;
+            rowClass = 'row-partial';
+            pillClass = 'pill-partial';
+            pillText = 'Részpont';
+          } else {
+            card.classList.add('is-err');
+            resEl.className = 'result-line err-txt';
+            resEl.textContent = 'Hibás vagy üres (0 / ' + r.max + ' pont) – Helyes: ' + t.displayCorrect;
+          }
+
+          const givenDisplay = r.studentAnswer ? r.studentAnswer : '(nem adott választ)';
+          rowsHtml.push(
+            '<tr class="' + rowClass + '">' +
+              '<td><strong>' + escapeHtml(t.label) + '</strong></td>' +
+              '<td><code>' + escapeHtml(givenDisplay) + '</code></td>' +
+              '<td><strong>' + escapeHtml(t.displayCorrect) + '</strong></td>' +
+              '<td><span class="' + pillClass + '">' + pillText + '</span></td>' +
+              '<td>' + r.earned + ' / ' + r.max + '</td>' +
+            '</tr>'
+          );
+
+          return {
+            expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
+            finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
+            seconds: startedAt[t.id] ? Math.max(1, Math.round((Date.now() - startedAt[t.id]) / 1000)) : 0,
+            stepErrors: r.partial ? r.reason : '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: r.partial ? [r.reason] : []
+          };
+        });
+
+        const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
+        const grade = getGrade(pct);
+        const summaryBox = document.getElementById('summaryBox'), sendStatus = document.getElementById('sendStatus');
+        summaryBox.classList.remove('hidden');
+        document.getElementById('scoreText').textContent = 'Pontszám: ' + earnedSum + ' / ' + maxSum + ' pont (' + pct + '%)';
+        document.getElementById('gradeText').textContent = 'Érdemjegy: ' + grade;
+        document.getElementById('statLine').textContent =
+          'Teljes pont: ' + okCount + ' / ' + TASKS.length + ' · Részpont: ' + partialCount + ' / ' + TASKS.length + ' · Hibás vagy üres: ' + errCount + ' / ' + TASKS.length;
+        document.getElementById('summaryTableBody').innerHTML = rowsHtml.join('');
+        sendStatus.textContent = 'Eredmény küldése folyamatban…';
+        summaryBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        const sent = await sendOnce({
+          submissionId: submissionId, sentAt: new Date().toISOString(), score: earnedSum, total: maxSum,
+          grade: grade, reason: reason || 'befejezve', tasks: payloadTasks
+        }, reason === 'lapvaltas');
+
+        sendStatus.textContent = sent === null
+          ? 'Archív mód (táblázat szerint): nincs szerverre küldés.'
+          : 'Beküldés elküldve feldolgozásra.';
+      }
+
+      submitBtn.addEventListener('click', function () {
+        if (submitted) return;
+        confirmMessage.textContent = 'Kitöltött feladatok: ' + getAnsweredCount() + ' / ' + TASKS.length + '. Tényleg lezárod a dolgozatot és el akarod küldeni az eredményt?';
+        confirmModal.classList.remove('hidden');
+      });
+
+      cancelSubmitBtn.addEventListener('click', function () {
+        confirmModal.classList.add('hidden');
+        if (activeInput && !activeInput.disabled) activeInput.focus();
+      });
+
+      confirmSubmitBtn.addEventListener('click', function () {
+        confirmModal.classList.add('hidden');
+        finalizeExam('befejezve');
+      });
+
+      if (window.UJITAS) {
+        window.UJITAS.aktiv = function () { return isActive && !submitted && !sentOnce; };
+        window.UJITAS.on('lapvaltas', function () { if (window.UJITAS.aktiv()) finalizeExam('lapvaltas'); });
+        window.UJITAS.on('kilepes', function () {
+          if (!window.UJITAS.aktiv() || sentOnce) return;
+          isActive = false; submitted = true;
+          let earnedSum = 0, maxSum = 0;
+          const payloadTasks = TASKS.map(function (t) {
+            const r = evaluateTask(t, inputs[t.id].value);
+            earnedSum += r.earned; maxSum += r.max;
+            return {
+              expression: t.label + ' ' + t.plainExpr, correct: r.correct, earned: r.earned, max: r.max,
+              finalAnswer: r.finalPart || r.studentAnswer || '—', correctAnswer: t.displayCorrect,
+              seconds: 0, stepErrors: r.partial ? r.reason : '', studentLines: r.studentAnswer ? [r.studentAnswer] : [], correctLines: [t.displayCorrect], feedback: r.partial ? [r.reason] : []
+            };
+          });
+          const pct = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
+          sendOnce({
+            submissionId: submissionId, sentAt: new Date().toISOString(), score: earnedSum, total: maxSum,
+            grade: getGrade(pct), reason: 'lapvaltas', tasks: payloadTasks
+          }, true);
+        });
+      }
+
+      async function boot() {
+        if (started) return;
+        started = true;
+        if (window.UJITAS && typeof window.UJITAS.run === 'function') {
+          const ok = await window.UJITAS.run('indulas');
+          if (!ok) {
+            window.location.replace('../index.html');
+            return;
+          }
+          document.body.classList.remove('auth-locked');
+          isActive = true;
+          authInfo.textContent = 'Azonosítva (kód: ' + (window.UJITAS.kod || '') + ') – a dolgozat aktív.';
+        } else {
+          window.location.replace('../index.html');
+          return;
+        }
+        updateProgress();
+        syncKeypad();
+      }
+
+      if (window.UJITAS && window.UJITAS._modulok && window.UJITAS._modulok.azonosito) {
+        boot();
+      } else if (window.UJITAS && typeof window.UJITAS.on === 'function') {
+        window.UJITAS.on('kesz', boot);
+      } else {
+        window.addEventListener('load', boot);
+      }
+    })();
+  </script>
+</body>
+</html>

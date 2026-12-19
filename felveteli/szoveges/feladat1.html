@@ -102,8 +102,11 @@
     else history.back();
   }
 
-  document.addEventListener('click', next);
-  document.addEventListener('keydown', e => {
+document.addEventListener('click', e => {
+  const touch = e.pointerType === 'touch' || matchMedia('(pointer:coarse)').matches;
+  if (touch && e.clientX < innerWidth * 0.3) prev();   // bal 30%: vissza
+  else next();
+});  document.addEventListener('keydown', e => {
     if ([' ', 'Enter', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
     else if (['Backspace', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))  { e.preventDefault(); prev(); }
     else if (e.key === 'Escape') goBack();

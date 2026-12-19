@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szöveges feladat 1</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden;
+    font-family:"Open Sans","Segoe UI",Arial,sans-serif;color:#000;cursor:pointer;user-select:none}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;}
+  #stage>*{position:absolute;white-space:nowrap}
+
+  /* szöveg */
+  #text{left:24px;top:28px;font-size:48px;line-height:63px}
+
+  /* aláhúzás szövegben */
+  .hl{background:linear-gradient(var(--c),var(--c)) no-repeat left bottom/0% 7px;
+      padding-bottom:3px;transition:background-size .6s ease}
+  .hl.on{background-size:100% 7px}
+  .y{--c:#f2ee00}.t{--c:#00c4b0}.m{--c:#b5008a}
+
+  /* aláhúzás táblázatban / egyenletben */
+  .bar{height:7px;transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+  .bar.on{transform:scaleX(1)}
+
+  /* megjelenés */
+  .show{opacity:0;transition:opacity .45s ease}
+  .show.on{opacity:1}
+  .fly{opacity:0;transform:translateY(520px);transition:transform 1s ease,opacity .6s ease}
+  .fly.on{opacity:1;transform:translateY(0)}
+
+  /* színek */
+  .bx{color:#1a1aff}.gx{color:#00c853}.ox{color:#f08000;font-weight:bold}.red{color:#f00;font-weight:bold}
+
+  .h{font-size:44px}.row{font-size:46px}
+  .eq{font-size:74px;text-align:center;width:900px;left:55px}
+  .op{font-size:74px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div id="text">
+    <span class="hl y" data-s="1">Egy szám 50-nel nagyobb egy másiknál</span>.<br>
+    <span class="hl t" data-s="3">A két szám összegét</span>
+    <span class="hl m" data-s="5">3-mal megszorozva pedig 210-et kapunk</span>.<br>
+    Melyik ez a két szám?
+  </div>
+
+  <!-- táblázat -->
+  <div class="h show"   data-s="2" style="left:50px;top:240px">I.</div>
+  <div class="h show"   data-s="2" style="left:470px;top:240px">II.</div>
+  <div class="row show" data-s="2" style="left:50px;top:335px"><span class="bx">x</span></div>
+  <div class="row show" data-s="2" style="left:437px;top:335px"><span class="gx">x+50</span></div>
+  <div class="bar y" data-s="2" style="left:20px;top:394px;width:517px;background:#f2ee00"></div>
+
+  <div class="h show"   data-s="4" style="left:780px;top:240px">Összegük</div>
+  <div class="row show" data-s="4" style="left:777px;top:335px">
+    <span class="bx">x</span>+<span class="gx">x+50</span>=<span class="ox">2x+50</span></div>
+  <div class="bar t" data-s="4" style="left:777px;top:394px;width:307px;background:#00c4b0"></div>
+
+  <!-- egyenletek -->
+  <div class="eq show" data-s="6" style="top:495px">(2x+50)•3=210</div>
+  <div class="bar m"   data-s="6" style="left:278px;top:578px;width:462px;background:#b5008a"></div>
+  <div class="op show" data-s="6" style="left:955px;top:495px">/:3</div>
+
+  <div class="eq show" data-s="7" style="top:635px">2x+50=70</div>
+  <div class="op show" data-s="7" style="left:935px;top:635px">/-50</div>
+
+  <div class="eq show" data-s="8" style="top:755px">2x=20</div>
+  <div class="op show" data-s="8" style="left:950px;top:755px">/:2</div>
+
+  <div class="eq show red" data-s="9" style="top:865px">x=10</div>
+
+  <!-- felúszó eredmények -->
+  <div class="row fly" data-s="10" style="left:30px;top:415px">10</div>
+  <div class="row fly" data-s="10" style="left:370px;top:420px;font-size:42px">10+50=60</div>
+
+  <div class="show" data-s="11" style="left:0;width:1700px;top:975px;font-size:74px;font-weight:bold;text-align:center">
+    <u>Válasz</u>: <span class="red">a két szám 10 és 60!</span></div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const items = [...stage.querySelectorAll('[data-s]')];
+  const MAX = Math.max(...items.map(e => +e.dataset.s));
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  function render() { items.forEach(e => e.classList.toggle('on', +e.dataset.s <= cur)); }
+  const next = () => { if (cur < MAX) { cur++; render(); } };
+  const prev = () => { if (cur > 0)   { cur--; render(); } };
+
+  function goBack() {
+    if (parent !== window) parent.postMessage('closeTask', '*');
+    else history.back();
+  }
+
+  document.addEventListener('click', next);
+  document.addEventListener('keydown', e => {
+    if ([' ', 'Enter', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['Backspace', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))  { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') goBack();
+  });
+  addEventListener('load', () => window.focus());
+})();
+</script>
+</body>
+</html>

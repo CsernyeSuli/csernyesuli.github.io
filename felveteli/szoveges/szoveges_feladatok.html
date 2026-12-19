@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szöveges feladatok</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;display:grid;
+    grid-template-columns:min(420px,38vw) 1fr;min-height:100vh}
+
+  /* bal oldali gördíthető lista */
+  #panel{position:sticky;top:0;height:100vh;overflow-y:auto;padding:12px 14px;
+    background:#fafafa;border-right:1px solid #ddd}
+  #list{margin:0;padding:0;list-style:none}
+  #list li{padding:10px 10px 10px 12px;margin-bottom:6px;border-left:4px solid #ddd;
+    border-radius:4px;background:#fff;font-size:16px;line-height:1.4}
+  #list li b{margin-right:6px}
+  #list li.empty{color:#999;font-style:italic}
+  #list li.solved{border-left-color:#2e9e4f;cursor:pointer}
+  #list li.solved:hover{background:#e6f7ea}
+  #list li.flash{outline:3px solid #f2c200;background:#fff8d6}
+
+  /* jobb oldal: rács */
+  main{padding:20px 24px}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;
+    padding:0;list-style:none}
+  #grid button{width:100%;padding:12px 0;font-size:18px;border-radius:8px;border:1px solid #ccc;
+    background:#f3f3f3;color:#777;cursor:pointer}
+  #grid button.solved{background:#e6f7ea;border-color:#2e9e4f;color:#116b2b;font-weight:bold}
+  #grid button.solved:hover{background:#cdeed6}
+
+  /* modal */
+  #taskModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;
+    align-items:center;justify-content:center}
+  #taskWrap{position:relative;width:min(95vw,calc(84vh*16/9))}
+  #taskBox{aspect-ratio:16/9;background:#fff;border-radius:8px;overflow:hidden}
+  #taskFrame{width:100%;height:100%;border:0}
+  #closeTask{position:absolute;top:-46px;right:0;width:38px;height:38px;border:0;border-radius:50%;
+    background:#fff;color:#000;font-size:20px;cursor:pointer}
+
+  @media (max-width:760px){
+    body{grid-template-columns:1fr}
+    #panel{position:static;height:40vh;border-right:0;border-bottom:1px solid #ddd}
+  }
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+      font-size:.85em;line-height:1.1;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em}
+#taskHint{margin:10px 0 0;color:#fff;text-align:center;font-size:15px}
+.hint-touch{display:none}
+@media (hover:none) and (pointer:coarse){
+  .hint-desktop{display:none}
+  .hint-touch{display:inline}
+}
+</style>
+</head>
+<body>
+
+<aside id="panel"><ol id="list"></ol></aside>
+
+<main>
+  <h1>Elsőfokú egyenletre visszavezethető szöveges feladatok</h1>
+  <p>A zölddel jelölt feladatokhoz van megoldás, kattints rájuk. A többi számra kattintva a lista a feladat szövegéhez görget.</p>
+  <ol id="grid"></ol>
+</main>
+
+<div id="taskModal">
+  <div id="taskWrap">
+    <button id="closeTask" aria-label="Bezárás">✕</button>
+    <div id="taskBox"><iframe id="taskFrame" title="Feladat megoldása"></iframe></div>
+    <p id="taskHint">
+      <span class="hint-desktop">Szóköz, Enter vagy kattintás: tovább &nbsp;•&nbsp; Backspace vagy ←: vissza &nbsp;•&nbsp; Esc: bezárás</span>
+      <span class="hint-touch">Koppints: tovább &nbsp;•&nbsp; a bal szélére koppintva visszalépsz</span>
+    </p>
+  </div>
+</div>
+<script src="feladatok.js"></script>
+<script>
+  
+  const TOTAL = 88;
+
+  // feladat száma -> megoldás fájlja; új megoldásnál ide írd be
+  const SOLVED = {
+    1: 'feladat1.html',
+    // 2: 'feladat2.html',
+  };
+
+  const list  = document.getElementById('list');
+  const grid  = document.getElementById('grid');
+  const panel = document.getElementById('panel');
+  const modal = document.getElementById('taskModal');
+  const frame = document.getElementById('taskFrame');
+
+  for (let n = 1; n <= TOTAL; n++) {
+    const text = TASKS[n - 1];
+
+    // lista elem
+    const li = document.createElement('li');
+    li.id = 't' + n;
+    const num = document.createElement('b');
+    num.textContent = n + '.';
+    const t = document.createElement('span');
+t.innerHTML = text || (n + '. feladat');
+li.append(num, t);
+    if (!text) li.classList.add('empty');
+    if (SOLVED[n]) {
+      li.classList.add('solved');
+      li.title = 'Kattints a megoldás megnyitásához';
+      li.onclick = () => openTask(SOLVED[n]);
+    }
+    list.appendChild(li);
+
+    // rács gomb
+    const item = document.createElement('li');
+    const b = document.createElement('button');
+    b.textContent = n;
+    if (SOLVED[n]) {
+      b.className = 'solved';
+      b.title = n + '. feladat megoldása';
+      b.onclick = () => openTask(SOLVED[n]);
+    } else {
+      b.title = 'Ehhez még nincs megoldás';
+      b.onclick = () => showInList(n);
+    }
+    item.appendChild(b);
+    grid.appendChild(item);
+  }
+
+  function showInList(n) {
+    const li = document.getElementById('t' + n);
+    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    li.classList.add('flash');
+    setTimeout(() => li.classList.remove('flash'), 1500);
+  }
+
+  function openTask(file) {
+    frame.onload = () => frame.contentWindow.focus();
+    frame.src = file;
+    modal.style.display = 'flex';
+  }
+  function closeTask() {
+    modal.style.display = 'none';
+    frame.src = 'about:blank';   // következő megnyitáskor elölről indul
+  }
+
+  document.getElementById('closeTask').onclick = closeTask;
+  modal.onclick = e => { if (e.target === modal) closeTask(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTask(); });
+  addEventListener('message', e => { if (e.data === 'closeTask') closeTask(); });
+</script>
+</body>
+</html>

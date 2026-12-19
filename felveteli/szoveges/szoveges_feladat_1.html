@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Szöveges feladat levezetése</title>
+</head>
+<body>
+
+  <button id="openTask">Feladat megnyitása</button>
+  <button id="closeTask">Bezárás</button>
+
+  <script>
+    let win = null;
+
+    document.getElementById('openTask').addEventListener('click', () => {
+      // Ha már nyitva van, csak előre hozzuk, különben újat nyitunk
+      if (win && !win.closed) {
+        win.focus();
+      } else {
+        win = window.open(
+          'https://manatee-7lk2n6.my.canva.site/',
+          'canvaTask',
+          'popup,width=1280,height=760'
+        );
+      }
+    });
+
+    document.getElementById('closeTask').addEventListener('click', () => {
+      if (win && !win.closed) win.close();
+    });
+  </script>
+
+</body>
+</html>

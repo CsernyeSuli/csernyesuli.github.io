@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szöveges feladatok</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding-top:52px;font-family:"Segoe UI",Arial,sans-serif;display:grid;
+    grid-template-columns:min(420px,38vw) 1fr;min-height:100vh}
+
+  /* bal oldali gördíthető lista */
+  #panel{position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;padding:12px 14px;
+    background:#fafafa;border-right:1px solid #ddd}
+  #list{margin:0;padding:0;list-style:none}
+  #list li{padding:10px 10px 10px 12px;margin-bottom:6px;border-left:4px solid #ddd;
+    border-radius:4px;background:#fff;font-size:16px;line-height:1.4}
+  #list li b{margin-right:6px}
+  #list li.empty{color:#999;font-style:italic}
+  #list li.solved{border-left-color:#2e9e4f;cursor:pointer}
+  #list li.solved:hover{background:#e6f7ea}
+  #list li.flash{outline:3px solid #f2c200;background:#fff8d6}
+
+  /* jobb oldal: rács */
+  main{padding:20px 24px}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;
+    padding:0;list-style:none}
+  #grid button{width:100%;padding:12px 0;font-size:18px;border-radius:8px;border:1px solid #ccc;
+    background:#f3f3f3;color:#777;cursor:pointer}
+  #grid button.solved{background:#e6f7ea;border-color:#2e9e4f;color:#116b2b;font-weight:bold}
+  #grid button.solved:hover{background:#cdeed6}
+
+  /* modal */
+  #taskModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;
+    align-items:center;justify-content:center}
+#taskWrap{position:relative;width:min(95vw,calc((100vh - 130px)*16/9))}
+@supports (height:100dvh){
+  #taskWrap{width:min(95vw,calc((100dvh - 130px)*16/9))}
+}  #taskBox{aspect-ratio:16/9;background:#fff;border-radius:8px;overflow:hidden}
+  #taskFrame{width:100%;height:100%;border:0}
+  #closeTask{position:absolute;top:-46px;right:0;width:38px;height:38px;border:0;border-radius:50%;
+    background:#fff;color:#000;font-size:20px;cursor:pointer}
+
+  @media (max-width:760px){
+    body{grid-template-columns:1fr}
+    #panel{position:static;height:40vh;border-right:0;border-bottom:1px solid #ddd}
+  }
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+      font-size:.85em;line-height:1.1;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em}
+#taskHint{margin:10px 0 0;color:#fff;text-align:center;font-size:15px}
+.hint-touch{display:none}
+@media (hover:none) and (pointer:coarse){
+  .hint-desktop{display:none}
+  .hint-touch{display:inline}
+}
+#rotateMsg{display:none;color:#fff;text-align:center;font-size:15px;margin:0 0 10px}
+
+@media (orientation:portrait) and (max-width:700px){
+  #rotateMsg{display:block}
+  #taskHint{display:none}
+}
+
+@media (orientation:landscape) and (max-height:520px){
+  #taskWrap{position:fixed;inset:0;width:auto}
+  #taskBox{aspect-ratio:auto;width:100%;height:100%;border-radius:0}
+  #closeTask{top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff}
+  #taskHint{position:absolute;left:0;right:0;bottom:0;margin:0;padding:4px 8px;
+    background:rgba(0,0,0,.6);font-size:12px;pointer-events:none;transition:opacity .6s}
+  #taskHint.fade{opacity:0}
+}
+
+/* rögzített fejléc */
+#fejlec{position:fixed;top:0;left:0;right:0;height:52px;z-index:100;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:#1e293b;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#fejlec a.vissza{display:inline-block;padding:8px 14px;border-radius:8px;background:#334155;color:#fff;
+  text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+#fejlec a.vissza:hover{background:#475569}
+#fejlec .cim{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* belépés előtt a tartalom rejtett */
+body.zarolt #panel, body.zarolt main{visibility:hidden}
+</style>
+</head>
+<body class="zarolt">
+
+<header id="fejlec">
+  <a class="vissza" href="../../index.html">⬅ Vissza a főoldalra</a>
+  <span class="cim">Szöveges feladatok</span>
+</header>
+
+<aside id="panel"><ol id="list"></ol></aside>
+
+<main>
+  <h1>Elsőfokú egyenletre visszavezethető szöveges feladatok</h1>
+  <p>A zölddel jelölt feladatokhoz van megoldás, kattints rájuk. A többi számra kattintva a lista a feladat szövegéhez görget.</p>
+  <ol id="grid"></ol>
+</main>
+
+<div id="taskModal">
+  <div id="taskWrap">
+    <button id="closeTask" aria-label="Bezárás">✕</button>
+    <p id="rotateMsg">↻ Fordítsd fekvő helyzetbe a telefont, így nagyobb a betűméret.</p>
+    <div id="taskBox"><iframe id="taskFrame" title="Feladat megoldása"></iframe></div>
+    <p id="taskHint">
+      <span class="hint-desktop">Szóköz, Enter vagy kattintás: tovább &nbsp;•&nbsp; Backspace vagy ←: vissza &nbsp;•&nbsp; Esc: bezárás</span>
+      <span class="hint-touch">Koppints: tovább &nbsp;•&nbsp; a bal szélére koppintva visszalépsz</span>
+    </p>
+  </div>
+</div>
+<script src="feladatok.js"></script>
+<script>
+  
+  const TOTAL = 88;
+
+  // feladat száma -> megoldás fájlja; új megoldásnál ide írd be
+  const SOLVED = {
+    1: 'feladat1.html',
+    6: 'feladat6.html',
+    // 2: 'feladat2.html',
+  };
+
+  const list  = document.getElementById('list');
+  const grid  = document.getElementById('grid');
+  const panel = document.getElementById('panel');
+  const modal = document.getElementById('taskModal');
+  const frame = document.getElementById('taskFrame');
+
+  for (let n = 1; n <= TOTAL; n++) {
+    const text = TASKS[n - 1];
+
+    // lista elem
+    const li = document.createElement('li');
+    li.id = 't' + n;
+    const num = document.createElement('b');
+    num.textContent = n + '.';
+    const t = document.createElement('span');
+t.innerHTML = text || (n + '. feladat');
+li.append(num, t);
+    if (!text) li.classList.add('empty');
+    if (SOLVED[n]) {
+      li.classList.add('solved');
+      li.title = 'Kattints a megoldás megnyitásához';
+      li.onclick = () => openTask(SOLVED[n]);
+    }
+    list.appendChild(li);
+
+    // rács gomb
+    const item = document.createElement('li');
+    const b = document.createElement('button');
+    b.textContent = n;
+    if (SOLVED[n]) {
+      b.className = 'solved';
+      b.title = n + '. feladat megoldása';
+      b.onclick = () => openTask(SOLVED[n]);
+    } else {
+      b.title = 'Ehhez még nincs megoldás';
+      b.onclick = () => showInList(n);
+    }
+    item.appendChild(b);
+    grid.appendChild(item);
+  }
+
+  function showInList(n) {
+    const li = document.getElementById('t' + n);
+    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    li.classList.add('flash');
+    setTimeout(() => li.classList.remove('flash'), 1500);
+  }
+
+let hintTimer;
+function openTask(file) {
+  frame.onload = () => frame.contentWindow.focus();
+  frame.src = file;
+  modal.style.display = 'flex';
+  const hint = document.getElementById('taskHint');
+  hint.classList.remove('fade');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => hint.classList.add('fade'), 5000);
+}
+  function closeTask() {
+    modal.style.display = 'none';
+    frame.src = 'about:blank';   // következő megnyitáskor elölről indul
+  }
+
+  document.getElementById('closeTask').onclick = closeTask;
+  modal.onclick = e => { if (e.target === modal) closeTask(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTask(); });
+  addEventListener('message', e => { if (e.data === 'closeTask') closeTask(); });
+</script>
+
+<!-- Belépés személyes kóddal (kozos/v1 keret) -->
+<div id="zar" class="uj-ov" hidden>
+  <div class="uj-box">
+    <h2>🔑 Belépés szükséges</h2>
+    <p>Az oldal személyes kóddal használható. A kódot a tanárodtól kaptad.</p>
+    <button type="button" class="uj-btn" id="zarGomb">Belépés kóddal</button> <a href="../../index.html" class="uj-btn uj-masodlagos" style="text-decoration:underline;display:inline-block">Vissza a főoldalra</a>
+  </div>
+</div>
+
+<script>
+window.UJITAS_CFG = {
+  mod: 'elo',
+  classId: '8',                                   // 8. osztályos felvételi oldal: a 7. osztályos kód is elfogadott
+  assignmentType: 'Belepes',
+  taskTitle: 'Szöveges feladatok – belépés',
+  setId: 'szoveges',
+  kodEllenorzes: true                             // a szerver is megmondja, hogy a kód létezik-e és ehhez az oldalhoz jó-e
+};
+</script>
+<script src="../../ujitas/kozos/v1/betolto.js"></script>
+<script>
+(function () {
+  const zar = document.getElementById('zar');
+  const gomb = document.getElementById('zarGomb');
+
+  async function belepes() {
+    const U = window.UJITAS;
+    const ok = await U.run('indulas');            // kód bekérése és ellenőrzése
+    if (!ok) { zar.hidden = false; return; }      // nem adott meg érvényes kódot: az oldal zárva marad
+    zar.hidden = true;
+    document.body.classList.remove('zarolt');
+
+    // belépés naplózása (tábla + e-mail): minden oldalmegnyitáskor
+    await U.kuldes({ score: 0, total: 0, grade: 'Belépés a szöveges feladatok oldalára', reason: 'befejezve', tasks: [] });
+  }
+
+  gomb.addEventListener('click', belepes);
+  window.UJITAS.on('kesz', belepes);              // a modulok betöltése után indul
+})();
+</script>
+</body>
+</html>

@@ -6,11 +6,11 @@
 <title>Szöveges feladatok</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;display:grid;
+  body{margin:0;padding-top:52px;font-family:"Segoe UI",Arial,sans-serif;display:grid;
     grid-template-columns:min(420px,38vw) 1fr;min-height:100vh}
 
   /* bal oldali gördíthető lista */
-  #panel{position:sticky;top:0;height:100vh;overflow-y:auto;padding:12px 14px;
+  #panel{position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;padding:12px 14px;
     background:#fafafa;border-right:1px solid #ddd}
   #list{margin:0;padding:0;list-style:none}
   #list li{padding:10px 10px 10px 12px;margin-bottom:6px;border-left:4px solid #ddd;
@@ -70,11 +70,24 @@
   #taskHint.fade{opacity:0}
 }
 
+/* rögzített fejléc */
+#fejlec{position:fixed;top:0;left:0;right:0;height:52px;z-index:100;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:#1e293b;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#fejlec a.vissza{display:inline-block;padding:8px 14px;border-radius:8px;background:#334155;color:#fff;
+  text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+#fejlec a.vissza:hover{background:#475569}
+#fejlec .cim{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* belépés előtt a tartalom rejtett */
 body.zarolt #panel, body.zarolt main{visibility:hidden}
 </style>
 </head>
 <body class="zarolt">
+
+<header id="fejlec">
+  <a class="vissza" href="../../index.html">⬅ Vissza a főoldalra</a>
+  <span class="cim">Szöveges feladatok</span>
+</header>
 
 <aside id="panel"><ol id="list"></ol></aside>
 
@@ -181,7 +194,7 @@ function openTask(file) {
   <div class="uj-box">
     <h2>🔑 Belépés szükséges</h2>
     <p>Az oldal személyes kóddal használható. A kódot a tanárodtól kaptad.</p>
-    <button type="button" class="uj-btn" id="zarGomb">Belépés kóddal</button>
+    <button type="button" class="uj-btn" id="zarGomb">Belépés kóddal</button> <a href="../../index.html" class="uj-btn uj-masodlagos" style="text-decoration:underline;display:inline-block">Vissza a főoldalra</a>
   </div>
 </div>
 

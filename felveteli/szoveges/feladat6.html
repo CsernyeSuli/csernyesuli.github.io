@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szöveges feladat 6</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden;
+    font-family:"Open Sans","Segoe UI",Arial,sans-serif;color:#000;cursor:pointer;user-select:none}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
+  #stage>*{position:absolute;white-space:nowrap}
+  .c{transform:translateY(-50%)}
+
+  /* megjelenés */
+  .show{opacity:0;transition:opacity .45s ease}
+  .show.on{opacity:1}
+  .bar{height:5px;transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+  .bar.on{transform:scaleX(1)}
+
+  .green{color:#0b7a25}
+  .red{color:#ee2222}
+  .blue{color:#1a1ae8}
+
+  .box{background:#c8d1db;display:flex;align-items:center;justify-content:center;font-size:56px}
+
+  /* matematikai sorok */
+  .mt{display:flex;align-items:center;gap:.3em;
+      font-family:"Cambria Math","Latin Modern Roman","STIX Two Text","Times New Roman",serif}
+  .mt>span{display:inline-flex;align-items:center;gap:.3em}
+  .mt i{font-style:italic}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.3}
+  .frac>span{padding:0 .16em}
+  .frac>span:first-child{border-bottom:.06em solid currentColor}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. feladat szövege -->
+  <div class="show c" data-s="1" style="left:14px;top:52px;font-size:54px">Egy telket Antal egyedül 4 óra, Béla egyedül 6 óra alatt ás fel.</div>
+
+  <!-- 2. Antal -->
+  <div class="show c" data-s="2" style="left:252px;top:210px;font-size:62px">Antal</div>
+  <div class="show box" data-s="2" style="left:252px;top:285px;width:149px;height:236px">4 ó</div>
+
+  <!-- 3. Béla -->
+  <div class="show c" data-s="3" style="left:676px;top:210px;font-size:62px">Béla</div>
+  <div class="show box" data-s="3" style="left:674px;top:280px;width:150px;height:236px">6 ó</div>
+
+  <!-- 4. 1 óra alatt, Antal -->
+  <div class="show c" data-s="4" style="left:9px;top:595px;width:200px;text-align:center;font-size:62px;line-height:50px">1 óra<br>alatt</div>
+  <div class="show mt c" data-s="4" style="left:285px;top:607px;font-size:56px"><span>[1/4] <i>rész</i></span></div>
+
+  <!-- 5. Béla -->
+  <div class="show mt c" data-s="5" style="left:658px;top:607px;font-size:56px"><span>[1/6] <i>rész</i></span></div>
+
+  <!-- 6. kérdés -->
+  <div class="show c green" data-s="6" style="left:8px;top:135px;font-size:58px">Hány óra alatt készülnek el a munkával, ha együtt dolgoznak?</div>
+
+  <!-- 7. Együtt -->
+  <div class="show c green" data-s="7" style="left:1050px;top:204px;font-size:60px">Együtt</div>
+
+  <!-- 8. piros aláhúzás a kérdésen -->
+  <div class="bar" data-s="8" style="left:0;top:170px;width:845px;background:#ff3b3b"></div>
+
+  <!-- 9. x óra alatt -->
+  <div class="show c red" data-s="9" style="left:9px;top:762px;width:220px;text-align:center;font-size:60px;line-height:57px">x óra<br>alatt</div>
+  <div class="bar" data-s="9" style="left:7px;top:826px;width:208px;background:#ff3b3b"></div>
+
+  <!-- 10. x ó doboz -->
+  <div class="show box red" data-s="10" style="left:1064px;top:277px;width:150px;height:238px">x ó</div>
+
+  <!-- 11. = 12/12 rész -->
+  <div class="mt c" style="left:1217px;top:400px;font-size:56px">
+    <span class="show" data-s="11">= [12/12] <i>rész</i></span>
+  </div>
+
+  <!-- 12–14. összeadás -->
+  <div class="mt c" style="left:1056px;top:603px;font-size:56px">
+    <span class="show" data-s="12">[1/4] + [1/6]</span>
+    <span class="show" data-s="13">= [3/12] + [2/12] =</span>
+    <span class="show" data-s="14">[5/12] <i>rész</i></span>
+  </div>
+
+  <!-- 15. egyenlet -->
+  <div class="show mt c" data-s="15" style="left:1108px;top:767px;font-size:56px"><span>[5/12] <i>x</i> = [12/12]</span></div>
+
+  <!-- 16. osztás -->
+  <div class="show mt c" data-s="16" style="left:1515px;top:767px;font-size:56px"><span>/ : [5/12]</span></div>
+
+  <!-- 17. megoldás piros -->
+  <div class="show mt c red" data-s="17" style="left:1020px;top:908px;font-size:50px;gap:.2em">
+    <span style="gap:.2em"><i>x</i> = [12/12] : [5/12] = [12/12] • [12/5] = [12/5] = 2 [2/5] <i>óra</i></span>
+  </div>
+
+  <!-- 18. átváltás kék -->
+  <div class="show mt c blue" data-s="18" style="left:1040px;top:1029px;font-size:50px">
+    <span style="gap:.2em">[2/5] <i>óra</i> = [2/5] • 60 <i>perc</i> = 24 <i>perc</i></span>
+  </div>
+
+  <!-- 19. válasz -->
+  <div class="show red" data-s="19" style="left:30px;top:881px;font-size:60px;font-weight:bold;line-height:92px;text-decoration:underline;color:#ff2a2a">Ketten együtt 2 óra 24 perc<br>alatt készülnek el.</div>
+
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+
+  // [a/b] -> tört
+  document.querySelectorAll('.mt').forEach(el => {
+    el.innerHTML = el.innerHTML.replace(/\[(\d+)\/(\d+)\]/g,
+      (m, a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`);
+  });
+
+  const items = [...stage.querySelectorAll('[data-s]')];
+  const MAX = Math.max(...items.map(e => +e.dataset.s));
+  let cur = 1;   // az első sor rögtön látszik
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  function render() { items.forEach(e => e.classList.toggle('on', +e.dataset.s <= cur)); }
+  const next = () => { if (cur < MAX) { cur++; render(); } };
+  const prev = () => { if (cur > 1)   { cur--; render(); } };
+  render();
+
+  function goBack() {
+    if (parent !== window) parent.postMessage('closeTask', '*');
+    else history.back();
+  }
+
+  document.addEventListener('click', e => {
+    const touch = e.pointerType === 'touch' || matchMedia('(pointer:coarse)').matches;
+    if (touch && e.clientX < innerWidth * 0.3) prev();   // bal 30%: vissza (érintőn)
+    else next();
+  });
+  document.addEventListener('keydown', e => {
+    if ([' ', 'Enter', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['Backspace', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))  { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') goBack();
+  });
+  addEventListener('load', () => window.focus());
+})();
+</script>
+</body>
+</html>

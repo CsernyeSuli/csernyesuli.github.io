@@ -69,9 +69,12 @@
     background:rgba(0,0,0,.6);font-size:12px;pointer-events:none;transition:opacity .6s}
   #taskHint.fade{opacity:0}
 }
+
+/* belépés előtt a tartalom rejtett */
+body.zarolt #panel, body.zarolt main{visibility:hidden}
 </style>
 </head>
-<body>
+<body class="zarolt">
 
 <aside id="panel"><ol id="list"></ol></aside>
 
@@ -171,6 +174,47 @@ function openTask(file) {
   modal.onclick = e => { if (e.target === modal) closeTask(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTask(); });
   addEventListener('message', e => { if (e.data === 'closeTask') closeTask(); });
+</script>
+
+<!-- Belépés személyes kóddal (kozos/v1 keret) -->
+<div id="zar" class="uj-ov" hidden>
+  <div class="uj-box">
+    <h2>🔑 Belépés szükséges</h2>
+    <p>Az oldal személyes kóddal használható. A kódot a tanárodtól kaptad.</p>
+    <button type="button" class="uj-btn" id="zarGomb">Belépés kóddal</button>
+  </div>
+</div>
+
+<script>
+window.UJITAS_CFG = {
+  mod: 'elo',
+  classId: '8',                                   // 8. osztályos felvételi oldal: a 7. osztályos kód is elfogadott
+  assignmentType: 'Belepes',
+  taskTitle: 'Szöveges feladatok – belépés',
+  setId: 'szoveges',
+  kodEllenorzes: true                             // a szerver is megmondja, hogy a kód létezik-e és ehhez az oldalhoz jó-e
+};
+</script>
+<script src="../../ujitas/kozos/v1/betolto.js"></script>
+<script>
+(function () {
+  const zar = document.getElementById('zar');
+  const gomb = document.getElementById('zarGomb');
+
+  async function belepes() {
+    const U = window.UJITAS;
+    const ok = await U.run('indulas');            // kód bekérése és ellenőrzése
+    if (!ok) { zar.hidden = false; return; }      // nem adott meg érvényes kódot: az oldal zárva marad
+    zar.hidden = true;
+    document.body.classList.remove('zarolt');
+
+    // belépés naplózása (tábla + e-mail): minden oldalmegnyitáskor
+    await U.kuldes({ score: 0, total: 0, grade: 'Belépés a szöveges feladatok oldalára', reason: 'befejezve', tasks: [] });
+  }
+
+  gomb.addEventListener('click', belepes);
+  window.UJITAS.on('kesz', belepes);              // a modulok betöltése után indul
+})();
 </script>
 </body>
 </html>

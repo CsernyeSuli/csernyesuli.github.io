@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szöveges feladat 8</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden;
+    font-family:"Open Sans","Segoe UI",Arial,sans-serif;color:#000;cursor:pointer;user-select:none}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
+  #stage>*{position:absolute;white-space:nowrap}
+  .c{transform:translateY(-50%)}
+
+  /* megjelenés */
+  .show{opacity:0;transition:opacity .45s ease}
+  .show.on{opacity:1}
+
+  /* aláhúzás a szövegben: a betűtípustól függetlenül követi a szöveget */
+  .hl{background:linear-gradient(var(--c),var(--c)) no-repeat left bottom/0% 6px;
+      transition:background-size .6s ease}
+  .hl.on{background-size:100% 6px}
+  .b{--c:#1010e0}.g{--c:#00c864}.p{--c:#8b50ff}.o{--c:#ff7a20}
+
+  /* színek */
+  .blue{color:#1a1ae8}
+  .green{color:#00c25a}
+  .purple{color:#8a4dff}
+  .orange{color:#ff7a1a}
+  .red{color:#ff2d2d}
+
+  .lab{font-size:66px}
+  .small{font-size:52px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. a feladat szövege; 2., 5., 8., 11. lépés: aláhúzások -->
+  <div id="text" class="show" data-s="1" style="left:4px;top:8px;font-size:60px;line-height:93px">
+    <span class="hl g" data-s="5">Gyöngyi 17 évvel fiatalabb a szomszédasszonynál</span>. <span class="hl p" data-s="8">Ha Gyöngyi</span><br>
+    <span class="hl p" data-s="8">kétszer annyi idős lenne, mint amennyi</span>, <span class="hl o" data-s="11">épp 1 évvel volna</span><br>
+    <span class="hl o" data-s="11">öregebb a szomszédasszonynál</span>. <span class="hl b" data-s="2">Hány éves Gyöngyi </span>és<br>
+    hány éves a szomszédasszony?
+  </div>
+
+  <!-- 3. Gyöngyi, életkor -->
+  <div class="show c lab blue" data-s="3" style="left:395px;top:428px">Gyöngyi</div>
+  <div class="show c small"    data-s="3" style="left:56px;top:515px">életkor</div>
+
+  <!-- 4. x -->
+  <div class="show c lab blue" data-s="4" style="left:503px;top:515px">x</div>
+
+  <!-- 6. Szomszéd, -17< -->
+  <div class="show c lab green" data-s="6" style="left:826px;top:428px">Szomszéd</div>
+  <div class="show c lab"       data-s="6" style="left:670px;top:515px"><span class="blue">-17</span><span class="green">&lt;</span></div>
+
+  <!-- 7. x+17 -->
+  <div class="show c lab green" data-s="7" style="left:907px;top:515px">x+17</div>
+
+  <!-- 9. 2-szer annyi -->
+  <div class="show c small purple" data-s="9" style="left:20px;top:632px;width:220px;text-align:center;line-height:76px">2-szer<br>annyi</div>
+
+  <!-- 10. 2x -->
+  <div class="show c lab purple" data-s="10" style="left:500px;top:632px;font-weight:700">2x</div>
+
+  <!-- 12. +1> és x+17 -->
+  <div class="show c lab orange" data-s="12" style="left:683px;top:632px">+1&gt;</div>
+  <div class="show c lab green"  data-s="12" style="left:907px;top:632px">x+17</div>
+
+  <!-- 13. Egyenlet -->
+  <div class="show c small" data-s="13" style="left:37px;top:770px">Egyenlet</div>
+
+  <!-- 14. egyenlet -->
+  <div class="show c lab" data-s="14" style="left:473px;top:766px"><span class="purple">2x = </span>(<span class="green">x+17</span>)+1= <span class="purple" style="font-weight:700">x+18</span></div>
+
+  <!-- 15. /-x -->
+  <div class="show c lab" data-s="15" style="left:1307px;top:766px">/-x</div>
+
+  <!-- 16. x = 18 -->
+  <div class="show c lab red" data-s="16" style="left:833px;top:881px;font-weight:700">x = 18</div>
+
+  <!-- 17. válasz -->
+  <div class="show c" data-s="17" style="left:4px;top:1000px;font-size:62px"><span class="red">Gyöngyi 18 éves és a szomszédasszony </span>(18+17=)<span class="red"> 35 éves.</span></div>
+
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+
+  const items = [...stage.querySelectorAll('[data-s]')];
+  const MAX = Math.max(...items.map(e => +e.dataset.s));
+  let cur = 1;   // az első rész rögtön látszik
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  function render() { items.forEach(e => e.classList.toggle('on', +e.dataset.s <= cur)); }
+  const next = () => { if (cur < MAX) { cur++; render(); } };
+  const prev = () => { if (cur > 1)   { cur--; render(); } };
+  render();
+
+  function goBack() {
+    if (parent !== window) parent.postMessage('closeTask', '*');
+    else history.back();
+  }
+
+  document.addEventListener('click', e => {
+    const touch = e.pointerType === 'touch' || matchMedia('(pointer:coarse)').matches;
+    if (touch && e.clientX < innerWidth * 0.3) prev();   // bal 30%: vissza (érintőn)
+    else next();
+  });
+  document.addEventListener('keydown', e => {
+    if ([' ', 'Enter', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['Backspace', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))  { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') goBack();
+  });
+  addEventListener('load', () => window.focus());
+})();
+</script>
+</body>
+</html>

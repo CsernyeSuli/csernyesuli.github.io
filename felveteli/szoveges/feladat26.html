@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szöveges feladat 26</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden;
+    font-family:"Open Sans","Segoe UI",Arial,sans-serif;color:#000;cursor:pointer;user-select:none}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
+  #stage>*,.grp>*{position:absolute;white-space:nowrap}
+  #stage>.grp{left:0;top:0;width:0;height:0;transition:opacity .45s ease}
+  #stage>.grp.gone{opacity:0}
+  .m{transform:translate(-50%,-50%)}
+  .l{transform:translateY(-50%)}
+  .r{transform:translate(-100%,-50%)}
+  .show{opacity:0;transition:opacity .45s ease}
+  .show.on{opacity:1}
+  .blue{color:#1a1ae8}
+  .orange{color:#d96800}
+  i{font-family:"Cambria Math","STIX Two Text","Times New Roman",serif;font-size:1.08em}
+
+  /* kiemelések */
+  .mark{transition:color .4s,background-color .4s,text-decoration-color .4s}
+  .mb.on{color:#1a1ae8;text-decoration:underline}
+  .mo.on{color:#d96800;text-decoration:underline}
+  .ul{text-decoration:underline transparent 5px;text-underline-offset:10px}
+  .ul.on{text-decoration-color:#000}
+  .ring{display:inline-block;min-width:1.4em;text-align:center;border-radius:.7em}
+  .ring.on{color:#d96800;background:#ffe8cc}
+</style>
+</head>
+<body>
+<div id="stage">
+<!-- feladat szövege: végig látszik -->
+<div class="show l " data-s="1" style="left:20px;top:45px;font-size:46px">Egy parkolóban <span class="mark mb" data-s="7">50 jármű</span> áll: autók, motorkerékpárok és buszok. A járművek</div>
+<div class="show l " data-s="1" style="left:20px;top:105px;font-size:46px">kerekeinek száma rendre <span class="mark mo" data-s="12">4, 2, illetve 6</span>; összesen <span class="mark mo" data-s="16">184</span> kerekük van.</div>
+<div class="show l " data-s="1" style="left:20px;top:168px;font-size:46px">Hány darab van egy-egy járműtípusból, ha tudjuk, hogy</div>
+<div class="show l " data-s="1" style="left:20px;top:228px;font-size:46px"><span class="mark ul" data-s="2">a buszok száma egyötöde az autók számának</span>?</div>
+<!-- táblázat -->
+<div class="grp" data-h="22">
+<div class="show m " data-s="5" style="left:330px;top:335px;font-size:42px">kerék / jármű</div>
+<div class="show l " data-s="5" style="left:20px;top:420px;font-size:52px">Autó:</div>
+<div class="show l " data-s="5" style="left:20px;top:505px;font-size:52px">Motor:</div>
+<div class="show l " data-s="5" style="left:20px;top:590px;font-size:52px">Busz:</div>
+<div class="show l " data-s="5" style="left:20px;top:680px;font-size:52px">Összesen:</div>
+<div class="show m " data-s="5" style="left:330px;top:420px;font-size:52px"><span class="mark ring" data-s="13">4</span></div>
+<div class="show m " data-s="5" style="left:330px;top:505px;font-size:52px"><span class="mark ring" data-s="14">2</span></div>
+<div class="show m " data-s="5" style="left:330px;top:590px;font-size:52px"><span class="mark ring" data-s="15">6</span></div>
+<div class="show m " data-s="5" style="left:630px;top:335px;font-size:42px"><span class="blue">járművek</span></div>
+<div class="show m " data-s="6" style="left:630px;top:420px;font-size:52px"><span class="blue">5<i>x</i></span></div>
+<div class="show m " data-s="11" style="left:630px;top:505px;font-size:52px"><span class="blue">50 − 6<i>x</i></span></div>
+<div class="show m " data-s="5" style="left:630px;top:590px;font-size:52px"><span class="blue"><i>x</i></span></div>
+<div class="show m " data-s="7" style="left:630px;top:680px;font-size:52px"><span class="blue">50</span></div>
+<div class="show m " data-s="12" style="left:945px;top:335px;font-size:42px"><span class="orange">összes kerék</span></div>
+<div class="show m " data-s="13" style="left:945px;top:420px;font-size:52px"><span class="orange">4 · 5<i>x</i></span></div>
+<div class="show m " data-s="14" style="left:945px;top:505px;font-size:52px"><span class="orange">2 · (50 − 6<i>x</i>)</span></div>
+<div class="show m " data-s="15" style="left:945px;top:590px;font-size:52px"><span class="orange">6 · <i>x</i></span></div>
+<div class="show m " data-s="16" style="left:945px;top:680px;font-size:52px"><span class="orange"><b>184</b></span></div>
+</div>
+<!-- jobb oldali levezetés: az egyenletnél eltűnik -->
+<div class="grp" data-h="17">
+<div class="show m " data-s="3" style="left:1540px;top:335px;font-size:52px">autók : 5 = buszok</div>
+<div class="show m " data-s="4" style="left:1540px;top:410px;font-size:46px">ez azt is jelenti:</div>
+<div class="show m " data-s="4" style="left:1540px;top:485px;font-size:52px">autók = 5 · buszok</div>
+<div class="show m " data-s="5" style="left:1540px;top:580px;font-size:52px">buszok száma: <span class="blue"><i>x</i></span></div>
+<div class="show m " data-s="6" style="left:1540px;top:650px;font-size:52px">autók száma: <span class="blue">5<i>x</i></span></div>
+<div class="show m " data-s="8" style="left:1540px;top:750px;font-size:52px">autó + motor + busz = 50</div>
+<div class="show m " data-s="9" style="left:1540px;top:825px;font-size:52px"><span class="blue">5<i>x</i></span> + motor + <span class="blue"><i>x</i></span> = 50</div>
+<div class="show m " data-s="10" style="left:1540px;top:900px;font-size:52px">motor = 50 − <span class="blue"><i>x</i></span> − <span class="blue">5<i>x</i></span></div>
+<div class="show m " data-s="11" style="left:1540px;top:975px;font-size:52px">motor = <span class="blue">50 − 6<i>x</i></span></div>
+</div>
+<!-- egyenlet -->
+<div class="grp" data-h="22">
+<div class="show r " data-s="17" style="left:800px;top:775px;font-size:52px">20<i>x</i> + 2 · (50 − 6<i>x</i>) + 6<i>x</i></div>
+<div class="show m " data-s="17" style="left:840px;top:775px;font-size:52px">=</div>
+<div class="show l " data-s="17" style="left:885px;top:775px;font-size:52px">184</div>
+<div class="show l " data-s="17" style="left:1100px;top:775px;font-size:44px">/ zárójelfelbontás</div>
+<div class="show r " data-s="18" style="left:800px;top:845px;font-size:52px">20<i>x</i> + 100 − 12<i>x</i> + 6<i>x</i></div>
+<div class="show m " data-s="18" style="left:840px;top:845px;font-size:52px">=</div>
+<div class="show l " data-s="18" style="left:885px;top:845px;font-size:52px">184</div>
+<div class="show l " data-s="18" style="left:1100px;top:845px;font-size:44px">/ összevonás</div>
+<div class="show r " data-s="19" style="left:800px;top:915px;font-size:52px">100 + 14<i>x</i></div>
+<div class="show m " data-s="19" style="left:840px;top:915px;font-size:52px">=</div>
+<div class="show l " data-s="19" style="left:885px;top:915px;font-size:52px">184</div>
+<div class="show l " data-s="19" style="left:1100px;top:915px;font-size:44px">/ − 100</div>
+<div class="show r " data-s="20" style="left:800px;top:985px;font-size:52px">14<i>x</i></div>
+<div class="show m " data-s="20" style="left:840px;top:985px;font-size:52px">=</div>
+<div class="show l " data-s="20" style="left:885px;top:985px;font-size:52px">84</div>
+<div class="show l " data-s="20" style="left:1100px;top:985px;font-size:44px">/ : 14</div>
+<div class="show r " data-s="21" style="left:800px;top:1045px;font-size:52px"><i>x</i></div>
+<div class="show m " data-s="21" style="left:840px;top:1045px;font-size:52px">=</div>
+<div class="show l " data-s="21" style="left:885px;top:1045px;font-size:52px"><b>6</b></div>
+</div>
+<!-- eredmény, ellenőrzés, válasz -->
+<div class="show l " data-s="22" style="left:60px;top:350px;font-size:52px">Buszok száma: <i>x</i> = <span class="blue">6</span></div>
+<div class="show l " data-s="23" style="left:60px;top:430px;font-size:52px">Autók száma: 5<i>x</i> = 5 · 6 = <span class="blue">30</span></div>
+<div class="show l " data-s="24" style="left:60px;top:510px;font-size:52px">Motorkerékpárok száma: 50 − 6<i>x</i> = 50 − 36 = <span class="blue">14</span></div>
+<div class="show l " data-s="25" style="left:60px;top:630px;font-size:52px"><b>Ellenőrzés:</b> járművek: <span class="blue">30 + 14 + 6 = 50</span> ✓</div>
+<div class="show l " data-s="26" style="left:60px;top:710px;font-size:52px">kerekek: <span class="orange">30 · 4 + 14 · 2 + 6 · 6 = 120 + 28 + 36 = 184</span> ✓</div>
+<div class="show l " data-s="27" style="left:60px;top:790px;font-size:52px">buszok az autókhoz képest: 30 : 5 = 6 ✓</div>
+<div class="show l " data-s="28" style="left:60px;top:940px;font-size:60px"><b>A parkolóban 30 autó, 14 motorkerékpár és 6 busz áll.</b></div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+
+  const items = [...stage.querySelectorAll('[data-s]')];
+  const MAX = Math.max(...items.map(e => +e.dataset.s));
+  let cur = 1;   // az első sor rögtön látszik
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  function render() {
+    items.forEach(e => e.classList.toggle('on', +e.dataset.s <= cur));
+    stage.querySelectorAll('[data-h]').forEach(e => e.classList.toggle('gone', cur >= +e.dataset.h));
+  }
+  const next = () => { if (cur < MAX) { cur++; render(); } };
+  const prev = () => { if (cur > 1)   { cur--; render(); } };
+  render();
+
+  function goBack() {
+    if (parent !== window) parent.postMessage('closeTask', '*');
+    else history.back();
+  }
+
+  document.addEventListener('click', e => {
+    const touch = e.pointerType === 'touch' || matchMedia('(pointer:coarse)').matches;
+    if (touch && e.clientX < innerWidth * 0.3) prev();   // bal 30%: vissza (érintőn)
+    else next();
+  });
+  document.addEventListener('keydown', e => {
+    if ([' ', 'Enter', 'ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['Backspace', 'ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))  { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') goBack();
+  });
+  addEventListener('load', () => window.focus());
+})();
+</script>
+</body>
+</html>

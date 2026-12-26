@@ -1,5 +1,5 @@
 // Mérlegelv service worker: hálózatról frissít, internet nélkül a mentett példányt adja.
-const CACHE = 'merlegelv-v1';
+const CACHE = 'merlegelv-v2';
 const FILES = ['merlegelv.html', 'merlegelv.webmanifest', 'merlegelv-192.png', 'merlegelv-512.png'];
 const URLS = FILES.map(f => new URL(f, self.location).href);
 

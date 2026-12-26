@@ -64,10 +64,10 @@
     .op-group { display: flex; flex-direction: column; gap: 4px; }
     .op-group span { color: #bfe3df; font-size: 12px; }
     .op-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    select, input[type="text"] {
+    select, input[type="text"]:not(.uj-kod) {
       padding: 6px 8px; border-radius: 4px; border: none; font-size: 15px; outline: none;
     }
-    input[type="text"] { width: 85px; text-align: center; font-weight: bold; }
+    input[type="text"]:not(.uj-kod) { width: 85px; text-align: center; font-weight: bold; }
     .op-btn {
       border: none; border-radius: 4px; padding: 7px 10px; font-size: 14px;
       font-weight: bold; color: #0b3d3a; cursor: pointer; transition: filter 0.15s;
@@ -1164,6 +1164,7 @@ newEquation = function () { stopAnim(); document.getElementById('numInput').valu
   <h2>⚖️ Mérlegelv</h2>
   <p id="gateMsg">A használathoz személyes kód szükséges (6., 7. és 8. osztály).</p>
   <button id="gateBtn" style="padding:12px 26px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer">🔑 Belépés</button>
+  <a href="../index.html" style="padding:12px 26px;border-radius:10px;background:#334155;color:#fff;font-weight:700;text-decoration:none">⬅ Vissza a főoldalra</a>
 </div>
 <script>
 window.UJITAS_CFG = { mod: 'elo', classId: 'merleg', assignmentType: 'Belepes', taskTitle: 'Mérlegelv', setId: 'merlegelv', kodEllenorzes: true };

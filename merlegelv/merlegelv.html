@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mérlegelv – Egyenletek megoldása</title>
+  <title>Mérlegelv – Egyenletek és egyenlőtlenségek</title>
   <link rel="manifest" href="merlegelv.webmanifest">
   <meta name="theme-color" content="#16213e">
   <link rel="icon" href="merlegelv-192.png">
@@ -126,7 +126,7 @@
   <!-- RÖGZÍTETT FEJLÉC -->
   <header class="top-navbar">
     <a href="../index.html" class="nav-btn btn-back">⬅ Vissza a főoldalra</a>
-    <div class="nav-title">⚖️ Mérlegelv – Egyenletek megoldása</div>
+    <div class="nav-title">⚖️ Mérlegelv – Egyenletek és egyenlőtlenségek</div>
     <button class="nav-btn btn-download-open" onclick="openModal('dlModal')">📲 Telepítés / Letöltés</button>
   </header>
 
@@ -135,7 +135,8 @@
     <label><input type="radio" name="mode" value="int" checked onchange="newEquation()"> Egész számok</label>
     <label><input type="radio" name="mode" value="frac" onchange="newEquation()"> Törtek</label>
     <label><input type="checkbox" id="bracketsChk" onchange="newEquation()"> Zárójeles egyenletek</label>
-    <button class="btn-new" onclick="newEquation()">Új egyenlet generálása</button>
+    <button class="btn-new" onclick="newEquation()">Új feladat generálása</button>
+    <label>Feladat: <select id="taskSel" onchange="newEquation()"><option value="eq">Egyenlet</option><option value="ineq">Egyenlőtlenség</option></select></label>
     <label>Animáció: <select id="speedSel"><option value="slow">Lassú</option><option value="normal" selected>Normál</option><option value="fast">Gyors</option><option value="off">Nincs</option></select></label>
     <button class="btn-help" onclick="openModal('helpModal')">? Súgó</button>
   </div>
@@ -189,7 +190,7 @@
   <div class="modal-backdrop" id="dlModal" onclick="if(event.target===this) closeModal('dlModal')">
     <div class="modal-card">
       <h2>📲 Telepítés alkalmazásként</h2>
-      <p>Telefonra, tabletre és számítógépre is telepíthető: saját ikonja lesz, külön ablakban fut, és az első megnyitás után internet nélkül is használható.</p>
+      <p>Telefonra, tabletre és számítógépre is telepíthető: saját ikonja lesz, külön ablakban fut, a belépéshez internetkapcsolat szükséges.</p>
       <p><button class="btn-start-dl" id="installBtn" style="display:none;border:0;cursor:pointer">📲 Telepítés most</button></p>
       <ul>
         <li><strong>Android (Chrome, Brave):</strong> ⋮ menü → „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.</li>
@@ -229,6 +230,14 @@
   <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-card">
       <h2>❓ Súgó – Hogyan működik a mérleg?</h2>
+      <h3>Egyenlőtlenségek (új)</h3>
+      <ul style="margin:0 0 14px 20px">
+        <li>A „Feladat” listában válaszd az <strong>Egyenlőtlenség</strong> lehetőséget.</li>
+        <li>A mérleg ferdén áll: a nagyobb oldal van lejjebb.</li>
+        <li>A lépéseket mindkét oldalon kell elvégezni.</li>
+        <li><strong>Negatív számmal szorzáskor és osztáskor a relációs jel megfordul.</strong></li>
+        <li>A megoldást számegyenes is mutatja: az üres karika (&lt;, &gt;) azt jelenti, hogy a határ nem megoldás, a teli karika (≤, ≥) azt, hogy megoldás.</li>
+      </ul>
       <p>A mérleg két oldala az egyenlet két oldala. Ha mindkét oldalon ugyanazt csinálod, a mérleg egyensúlyban marad.</p>
       <ul>
         <li><strong>Dobozok (X vagy 1):</strong> pozitív értékek, súlyként lenyomják a serpenyőt.</li>
@@ -786,11 +795,12 @@
 
       // Egyenlet kiírása
       const toks = fr
-        ? [...sideTokens(fr.eq[0], fr.eq[2], fr.eq[3]), ["t", "   =   "], ...sideTokens(fr.eq[1], fr.eq[2], fr.eq[3])]
-        : [...sideTokens(L, cd, cdf), ["t", "   =   "], ...sideTokens(R, cd, cdf)];
+        ? [...sideTokens(fr.eq[0], fr.eq[2], fr.eq[3]), ["t", `   ${relation(fr.eq[0], fr.eq[1])}   `], ...sideTokens(fr.eq[1], fr.eq[2], fr.eq[3])]
+        : [...sideTokens(L, cd, cdf), ["t", `   ${relation(L, R)}   `], ...sideTokens(R, cd, cdf)];
       drawTokens(cx, eqY, toks, eqFontSize, false, w - 16);
 
       // Visszajelző üzenet
+      if (ineq() && !fr && isolated()) drawNumberLine(cx, 34, ...isolated());
       if (msg && !fr) {
         ctx.fillStyle = msgColor;
         ctx.font = msgFont;
@@ -1142,7 +1152,7 @@ doOp = withAnim(doOp, kind => {
   if (unit && n.eq(F1)) num = "";
   const scaling = kind === "mul" || kind === "div";
   return {
-    caption: `${sel.options[sel.selectedIndex].text}: ${sign} ${num}${unit}`,
+    caption: `${sel.options[sel.selectedIndex].text}: ${sign} ${num}${unit}` + (ineq() && scaling && n.lt(F0) ? " – a jel megfordul!" : ""),
     factor: kind === "mul" ? n : (kind === "div" && !n.eq(F0) ? F1.div(n) : null),
     delta: scaling || n.eq(F0) ? null : { kind: unit ? "x" : "1", c: n, sub: kind.startsWith("sub") }
   };
@@ -1154,12 +1164,92 @@ redo = withAnim(redo, () => ({ caption: "Újra végrehajtás" }));
 const baseNew = newEquation;
 newEquation = function () { stopAnim(); document.getElementById('numInput').value = "1"; baseNew(); };
 
+// ---------------- egyenlőtlenség ----------------
+let strict = true;
+const ineq = () => document.getElementById('taskSel').value === 'ineq';
+// csak mindkét oldalas lépés engedett, ezért a jel a próbaértékből (x0, egy megoldás) adódik
+function relation(l, r) {
+  if (!ineq()) return "=";
+  const less = l.value(x0).lt(r.value(x0));
+  return strict ? (less ? "<" : ">") : (less ? "≤" : "≥");
+}
+function isolated() {
+  const rel = relation(L, R), mirror = { "<": ">", ">": "<", "≤": "≥", "≥": "≤" };
+  for (const [x, num, sign] of [[L, R, rel], [R, L, mirror[rel]]])
+    if (!x.k && !num.k && !x.terms && !num.terms && x.a.eq(F1) && x.b.eq(F0) && num.a.eq(F0)) return [sign, num.b];
+  return null;
+}
+function drawNumberLine(cx, y, sign, bound) {
+  const step = Math.min(45, (2 * cx - 30) / 12), mid = Math.floor(bound.val());
+  const px = cx + (bound.val() - mid) * step, dir = sign === ">" || sign === "≥" ? 1 : -1;
+  const line = (x1, y1, x2, y2, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  line(cx - 6 * step, y, cx + 6 * step, y, 2, "#333");
+  ctx.font = '11px "Segoe UI", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = -5; i <= 5; i++) {
+    line(cx + i * step, y - 4, cx + i * step, y + 4, 1, "#333");
+    ctx.fillStyle = "#222"; ctx.fillText(mid + i, cx + i * step, y + 14);
+  }
+  const end = cx + 6 * step * dir;
+  line(px, y - 10, end, y - 10, 4, "#0b5e59");
+  line(end - 9 * dir, y - 16, end, y - 10, 3, "#0b5e59"); line(end - 9 * dir, y - 4, end, y - 10, 3, "#0b5e59");
+  ctx.fillStyle = sign === "<" || sign === ">" ? "#fff" : "#0b5e59"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(px, y - 10, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (bound.d !== 1) { ctx.fillStyle = "#0b5e59"; ctx.fillText(`${bound.n}/${bound.d}`, px, y - 25); }
+}
+const eqNew = newEquation;
+newEquation = function () {
+  eqNew();
+  if (!ineq()) return;
+  const offs = [-1, 1].filter(d => !x0.add(new Frac(d)).eq(F0));
+  x0 = x0.add(new Frac(offs[Math.floor(Math.random() * offs.length)]));
+  strict = Math.random() < 0.5;
+  redraw();
+};
+const eqAfter = afterChange;
+afterChange = function () {
+  if (!ineq()) return eqAfter();
+  fixCd();
+  const done = isolated();
+  msg = done ? `✔ Megoldottad! x ${done[0]} ${done[1].toString()}` : "";
+  msgColor = "#1e8449";
+  redraw();
+};
+const eqOp = doOp;
+doOp = function (kind) {
+  if (ineq() && document.getElementById('targetSel').value !== "0") {
+    say("Egyenlőtlenségnél a lépést mindkét oldalon végezd el!"); return;
+  }
+  const before = L;
+  eqOp(kind);
+  const n = Frac.parse(document.getElementById('numInput').value);
+  if (ineq() && L !== before && (kind === "mul" || kind === "div") && n.lt(F0) && !isolated()) {
+    msg = "⚠ Negatív számmal szoroztál/osztottál: a jel megfordult!"; msgColor = "#c0392b";
+    if (!animId) redraw();
+  }
+};
     newEquation();
     setTimeout(resizeCanvas, 50);
   </script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('merlegelv-sw.js');
   </script>
+<div id="info" style="position:fixed;inset:0;z-index:100001;background:#0b5e59;color:#fff;overflow:auto;padding:20px;display:flex">
+  <div style="margin:auto;max-width:560px;line-height:1.5">
+    <h2 style="text-align:center;margin-bottom:12px">⚖️ Mérlegelv – Tájékoztató</h2>
+    <p>Ezen az oldalon egyenletek és egyenlőtlenségek megoldását gyakorolhatod mérlegen, animációval.</p>
+    <ul style="margin:12px 0 12px 20px">
+      <li>A használathoz személyes kód kell (6., 7. és 8. osztály).</li>
+      <li>A belépésről a tanár e-mailben értesítést kap (név, osztály, időpont).</li>
+      <li>A belépéshez internetkapcsolat szükséges.</li>
+      <li>Az oldal alkalmazásként is telepíthető: belépés után a „Telepítés / Letöltés” gombbal.</li>
+      <li>A feladatok leírása a „Súgó” gomb alatt található.</li>
+    </ul>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="../index.html" style="padding:12px 26px;border-radius:10px;background:#334155;color:#fff;font-weight:700;text-decoration:none">⬅ Vissza a főoldalra</a>
+      <button id="infoBtn" style="padding:12px 26px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer">Tovább ➜</button>
+    </div>
+  </div>
+</div>
 <div id="gate" style="position:fixed;inset:0;z-index:100000;background:#0b5e59;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px">
   <h2>⚖️ Mérlegelv</h2>
   <p id="gateMsg">A használathoz személyes kód szükséges (6., 7. és 8. osztály).</p>
@@ -1173,6 +1263,9 @@ window.UJITAS_CFG = { mod: 'elo', classId: 'merleg', assignmentType: 'Belepes', 
 <script>
 (function () {
   const gate = document.getElementById('gate'), btn = document.getElementById('gateBtn'), msg = document.getElementById('gateMsg');
+  const info = document.getElementById('info');
+  let accepted = false, start = function () {};
+  document.getElementById('infoBtn').addEventListener('click', function () { accepted = true; info.style.display = 'none'; start(); });
   if (!window.UJITAS) { msg.textContent = 'A belépéshez internetkapcsolat kell. Ellenőrizd, majd frissítsd az oldalt.'; btn.hidden = true; return; }
   const U = window.UJITAS;
   let ready = false, busy = false;
@@ -1189,7 +1282,8 @@ window.UJITAS_CFG = { mod: 'elo', classId: 'merleg', assignmentType: 'Belepes', 
     }
     busy = false;
   }
-  U.on('kesz', function () { ready = true; belep(); });
+  start = belep;
+  U.on('kesz', function () { ready = true; if (accepted) belep(); });
   btn.addEventListener('click', belep);
 })();
 </script>
